@@ -1590,7 +1590,17 @@ describe("the methodology page no longer contradicts itself", () => {
     expect(PAGE_TEXT).toMatch(/underpowered to tell/i);
     expect(PAGE_TEXT).toContain(MEASURED.tractability.genePropertyDelta);
     expect(PAGE_TEXT).toContain(MEASURED.tractability.compoundCount);
-    expect(PAGE_TEXT).toMatch(/No score was shipped on this result/i);
+    // A prior-chemistry score IS now shipped on the Task 8 result. What the
+    // page must still do is name the objection that kept it unshipped for so
+    // long, and say how the presentation answers it — a separate column
+    // rather than folded into the evidence ranking, and unknown rather than
+    // zero for a target with no tractability record.
+    expect(PAGE_TEXT).toMatch(/prior-chemistry column/i);
+    expect(PAGE_TEXT).toMatch(/already picked/i);
+    expect(PAGE_TEXT).toMatch(/unknown rather than\s*zero/i);
+    expect(PAGE_TEXT).toContain(MEASURED.tractability.shipped.roc);
+    // And it must not present M3's figure as the shipped one.
+    expect(PAGE_TEXT).toMatch(/cannot be computed for a live query/i);
   });
 
   test("the two repurposing engines are not conflated", () => {

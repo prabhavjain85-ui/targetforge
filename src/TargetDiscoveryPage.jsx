@@ -62,6 +62,17 @@ function compareDiscoveryField(a, b, key) {
     if (bv === null) return 1;
     return av - bv;
   }
+  if (key === "tractabilityScore") {
+    // Same treatment as progression: a target with no tractability record has
+    // UNKNOWN prior chemistry, so it sorts last in either direction rather
+    // than as 0, which would read as "no compounds" instead of "no record".
+    const av = a.tractabilityScore ?? null;
+    const bv = b.tractabilityScore ?? null;
+    if (av === null && bv === null) return 0;
+    if (av === null) return -1;
+    if (bv === null) return 1;
+    return av - bv;
+  }
   if (key === "understudyScore") return (a.understudyScore ?? 0) - (b.understudyScore ?? 0);
   return (a.noveltyScore ?? 0) - (b.noveltyScore ?? 0);
 }
@@ -190,6 +201,7 @@ function DiscoveryTable({
     { key: "symbol", label: "Target / gene", sortable: true },
     { key: "understudyScore", label: "Understudy", sortable: true, chip: SCORE_CHIPS.understudy },
     { key: "progressionScore", label: "Progression", sortable: true, chip: SCORE_CHIPS.progression },
+    { key: "tractabilityScore", label: "Prior chemistry", sortable: true, chip: SCORE_CHIPS.tractability },
     { key: "publicationCount", label: "Publications", sortable: true, chip: SCORE_CHIPS.publications },
     { key: "geneticScore", label: "Genetic evidence", sortable: true },
     { key: "drugCount", label: "Drugs (any indication)", sortable: true },
@@ -411,6 +423,24 @@ function DiscoveryTable({
                       </span>
                     ) : (
                       r.progressionScore.toFixed(1)
+                    )}
+                  </td>
+                  <td className="mono score-num">
+                    {/*
+                      Blank means Open Targets 21.04 recorded no tractability for this
+                      gene, which is UNKNOWN prior chemistry, not zero. Showing 0 here
+                      would rank an unrecorded target as though no compounds existed
+                      for it — the understudied targets most likely to be mis-read.
+                    */}
+                    {r.tractabilityScore === null || r.tractabilityScore === undefined ? (
+                      <span
+                        className="score-out-of-scope"
+                        title="Prior chemistry unknown: Open Targets 21.04 recorded no tractability for this target. Unknown is not the same as none."
+                      >
+                        unknown
+                      </span>
+                    ) : (
+                      r.tractabilityScore.toFixed(1)
                     )}
                   </td>
                   <td className="mono">{(r.publicationCount ?? 0).toLocaleString()}</td>

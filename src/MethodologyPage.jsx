@@ -626,10 +626,26 @@ export default function MethodologyPage() {
                 is not publication count again (R² {MEASURED.tractability.compoundCountAttentionR2} against
                 attention, {MEASURED.tractability.compoundCountResidualised} residualised), but it is not biology
                 either: it records medicinal chemistry already done.{" "}
-                <strong>No score was shipped on this result</strong>, and the reason is the point. A target with a
-                hundred compounds and no drug is one the field has already picked, so such a score would rank
-                highest the targets a user could have found without it, and rank a genuinely unstudied target last
-                by construction. Source: <code>{VALIDATION_SOURCES.task8Json}</code>.
+                A score <em>is</em> now shipped on this result — the <strong>prior-chemistry column</strong> on the
+                discovery page — but not the {MEASURED.tractability.everything} model above. Seven of that model&apos;s
+                features (pLI, LOEUF, three DepMap measures, two GTEx measures) exist only in the benchmark feature
+                table and cannot be computed for a live query, so what ships is the runtime-available subset:
+                held-out ROC-AUC <strong>{MEASURED.tractability.shipped.roc}</strong> against{" "}
+                {MEASURED.tractability.shipped.evidenceModelSameRows} for the evidence model refitted on the same
+                rows, a gain of {MEASURED.tractability.shipped.gain} (95% CI {MEASURED.tractability.shipped.gainCi}).
+                Measured on the {MEASURED.tractability.shipped.coverage} of targets with a tractability record
+                ({MEASURED.tractability.shipped.heldOutPairsScored} pairs,{" "}
+                {MEASURED.tractability.shipped.heldOutPositives} positives), with nothing imputed.
+              </p>
+              <p className="section-text">
+                The original objection has not gone away, and it decides how the score is presented. A target with a
+                hundred compounds and no drug is one the field has already picked, so this score ranks highest the
+                targets a user could have found without it. It is therefore a separate column, never folded into the
+                evidence ranking, and a target with no tractability record reads <strong>unknown rather than
+                zero</strong> — imputing zero would score an unrecorded target as though no compounds existed for
+                it, flattering precisely the understudied targets this app is most used to look at. The neglect
+                screen deliberately inverts this signal and is unchanged. Source:{" "}
+                <code>{VALIDATION_SOURCES.task8Json}</code>.
               </p>
             </div>
 

@@ -39,6 +39,9 @@ NODE_HARNESSES=(
   "build_target_features.mjs"
   "tractability_models.mjs"
   "repurposing_validation.mjs"
+  # Reads the same snapshot as attention_control.mjs and reproduces its M1 as
+  # the reference, so it must run after it.
+  "model_class_comparison.mjs"
   "end_to_end_pipeline.mjs"
 )
 

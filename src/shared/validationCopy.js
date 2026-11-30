@@ -132,6 +132,39 @@ export const MEASURED = {
     compoundCountAttentionR2: "0.002",
     bestGeneProperty: "0.621",
     tractabilityJoinRate: "72.8%",
+    /**
+     * The model that actually shipped (M5), and the figures that describe it.
+     *
+     * NOT M3's 0.807. Seven of M3's features — pLI, LOEUF, three DepMap
+     * measures, two GTEx measures — exist only in the benchmark feature
+     * table and cannot be computed for a live query, so M3 was never
+     * shippable. M5 is the runtime-available subset, and it is measured on
+     * the rows whose effort features actually joined, with nothing imputed,
+     * because that is how the shipped score behaves: a target with no
+     * tractability record scores null rather than being given a filled-in
+     * value.
+     *
+     * The baseline is the evidence model REFITTED on those same rows.
+     * Comparing against the full-cohort 0.721 would credit the cohort
+     * restriction to the model.
+     */
+    shipped: {
+      // Quoted at the artifact's own precision. These were first written
+      // rounded to three decimals by hand, and the CI upper bound came out
+      // one unit too high: 0.1025 rounds down at that precision, not up. The
+      // traceability guard caught it, which is what it is for. Quoting the
+      // artifact verbatim removes the chance of doing it again.
+      roc: "0.7894",
+      pr: "0.1685",
+      precisionAt25: "0.44",
+      evidenceModelSameRows: "0.7225",
+      gain: "+0.0669",
+      gainCi: "+0.0327 to +0.1025",
+      coverage: "72%",
+      heldOutPairsScored: "8,447",
+      heldOutPositives: "248",
+      unshippableM3: "0.807",
+    },
   },
 
   /** Task 10: the fitted model that replaced the hand-weighted formula. */
@@ -201,6 +234,20 @@ export const SCORE_CHIPS = {
     "Progression score — held-out ROC-AUC 0.708 (PR-AUC 0.052), precision@25 " +
     "0.12, Open Targets 21.04 → 26.09, 11 held-out diseases. Fitted on 11 " +
     "training diseases. Modest: about 3 true positives in a top-25 list.",
+  /**
+   * Task 8's M5, shipped. Deliberately worded so the first thing a reader
+   * learns is what the score records, not how well it performs: its gain
+   * comes from prior medicinal chemistry, so it ranks highest the targets
+   * the field has already picked.
+   */
+  tractability:
+    "Prior-chemistry score — held-out ROC-AUC 0.7894 (PR-AUC 0.1685), precision@25 " +
+    "0.44, against 0.7225 for the evidence model refitted on the same rows: a gain of " +
+    "+0.0669 (95% CI +0.0327 to +0.1025). Measured on the 72% of targets Open Targets " +
+    "21.04 recorded tractability for, with nothing imputed. It is not a biology " +
+    "measure — the gain comes from medicinal chemistry already done, so it ranks " +
+    "highest the targets the field has already picked. Blank means prior chemistry " +
+    "is unknown, which is not the same as none.",
   publications:
     "Publication count — held-out ROC-AUC 0.667 (PR-AUC 0.057) on the same " +
     "benchmark, higher than the hand-weighted evidence score. Shown so you can " +
@@ -472,7 +519,18 @@ export const VALIDATION_SECTIONS = [
       "attention its R² is 0.002, and residualised against attention it still " +
       "scores 0.699. It is an independent predictor. What it is not is biology — it " +
       "records medicinal chemistry already done. A target with a hundred compounds " +
-      "and no drug is one the field has already picked, so no score was promoted on " +
+      "and no drug is one the field has already picked. That objection has not gone " +
+      "away, and it is why this score is shown as a separate column rather than " +
+      "folded into the evidence ranking: a prior-chemistry score IS now shipped, as " +
+      `the prior-chemistry column, at held-out ROC-AUC ${MEASURED.tractability.shipped.roc} ` +
+      `against ${MEASURED.tractability.shipped.evidenceModelSameRows} for the evidence ` +
+      `model refitted on the same rows (gain ${MEASURED.tractability.shipped.gain}, 95% CI ` +
+      `${MEASURED.tractability.shipped.gainCi}). It is not M3's ` +
+      `${MEASURED.tractability.shipped.unshippableM3}: seven of M3's features exist only ` +
+      "in the benchmark feature table and cannot be computed for a live query. Scored on " +
+      `the ${MEASURED.tractability.shipped.coverage} of targets with a tractability ` +
+      "record; the rest read unknown, never zero. The original caveat still stands on " +
+      "its own terms: no score was promoted into the evidence ranking on " +
       "this result: it would rank highest the targets you could have found without " +
       "it, and rank an under-studied target last by construction.\n" +
       "On the 9 held-out cancers the tractability features do add over the biology " +

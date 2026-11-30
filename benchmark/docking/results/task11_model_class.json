@@ -1,0 +1,467 @@
+{
+  "task": "task11_model_class_comparison",
+  "generated_at": "2026-11-30T12:59:11.040Z",
+  "question": "Is the shipped progression model limited by its model class, or by the data?",
+  "protocol": {
+    "cohort": "Cohort 2 — targets with drugCount_2021 === 0",
+    "label": "acquired_global_from_zero",
+    "n_train_rows": 12869,
+    "n_train_positives": 399,
+    "n_test_rows": 11711,
+    "n_test_positives": 258,
+    "selection": "leave-one-disease-out CV within the 11 training diseases; the held-out diseases are scored once per model after selection",
+    "ship_rule": "disease-clustered paired CI must exclude zero, the same bar Task 8 used when it declined to ship a compound-count score",
+    "n_boot": 2000,
+    "seed": 42,
+    "train_diseases": [
+      "oral cavity squamous cell carcinoma",
+      "adenoid cystic carcinoma",
+      "astrocytoma (excluding glioblastoma)",
+      "breast adenocarcinoma",
+      "Burkitt lymphoma",
+      "cardiomyopathy",
+      "congestive heart failure",
+      "diabetic kidney disease",
+      "Infertility",
+      "papillary renal cell carcinoma",
+      "HIV infectious disease"
+    ],
+    "cv_fold_diseases": [
+      "oral cavity squamous cell carcinoma",
+      "adenoid cystic carcinoma",
+      "astrocytoma (excluding glioblastoma)",
+      "breast adenocarcinoma",
+      "Burkitt lymphoma",
+      "cardiomyopathy",
+      "congestive heart failure",
+      "diabetic kidney disease",
+      "Infertility",
+      "papillary renal cell carcinoma",
+      "HIV infectious disease"
+    ]
+  },
+  "selection": {
+    "logistic_l2": {
+      "grid": [
+        0.0005,
+        0.002,
+        0.01,
+        0.05,
+        0.2,
+        1
+      ],
+      "chosen": 0.01,
+      "cv": [
+        {
+          "l2": 0.0005,
+          "mean": 0.6873173704577284,
+          "folds": 11
+        },
+        {
+          "l2": 0.002,
+          "mean": 0.6873290152239349,
+          "folds": 11
+        },
+        {
+          "l2": 0.01,
+          "mean": 0.6877981100983672,
+          "folds": 11
+        },
+        {
+          "l2": 0.05,
+          "mean": 0.6876290553139073,
+          "folds": 11
+        },
+        {
+          "l2": 0.2,
+          "mean": 0.6814621431089665,
+          "folds": 11
+        },
+        {
+          "l2": 1,
+          "mean": 0.6804478055208184,
+          "folds": 11
+        }
+      ]
+    },
+    "gbdt": {
+      "grid_size": 36,
+      "chosen": {
+        "depth": 2,
+        "rounds": 100,
+        "lr": 0.12
+      },
+      "cv": [
+        {
+          "depth": 2,
+          "lr": 0.05,
+          "rounds": 50,
+          "mean": 0.6954589401687513,
+          "folds": 11
+        },
+        {
+          "depth": 2,
+          "lr": 0.05,
+          "rounds": 100,
+          "mean": 0.6966193115152678,
+          "folds": 11
+        },
+        {
+          "depth": 2,
+          "lr": 0.05,
+          "rounds": 150,
+          "mean": 0.6986478685896688,
+          "folds": 11
+        },
+        {
+          "depth": 2,
+          "lr": 0.05,
+          "rounds": 200,
+          "mean": 0.6984140616976164,
+          "folds": 11
+        },
+        {
+          "depth": 2,
+          "lr": 0.05,
+          "rounds": 250,
+          "mean": 0.6977619992462756,
+          "folds": 11
+        },
+        {
+          "depth": 2,
+          "lr": 0.05,
+          "rounds": 300,
+          "mean": 0.6975983796360385,
+          "folds": 11
+        },
+        {
+          "depth": 2,
+          "lr": 0.12,
+          "rounds": 50,
+          "mean": 0.6945902971324269,
+          "folds": 11
+        },
+        {
+          "depth": 2,
+          "lr": 0.12,
+          "rounds": 100,
+          "mean": 0.698737795662296,
+          "folds": 11
+        },
+        {
+          "depth": 2,
+          "lr": 0.12,
+          "rounds": 150,
+          "mean": 0.696274862711125,
+          "folds": 11
+        },
+        {
+          "depth": 2,
+          "lr": 0.12,
+          "rounds": 200,
+          "mean": 0.6956486858339962,
+          "folds": 11
+        },
+        {
+          "depth": 2,
+          "lr": 0.12,
+          "rounds": 250,
+          "mean": 0.695790440167348,
+          "folds": 11
+        },
+        {
+          "depth": 2,
+          "lr": 0.12,
+          "rounds": 300,
+          "mean": 0.695440743952595,
+          "folds": 11
+        },
+        {
+          "depth": 3,
+          "lr": 0.05,
+          "rounds": 50,
+          "mean": 0.6946441205964372,
+          "folds": 11
+        },
+        {
+          "depth": 3,
+          "lr": 0.05,
+          "rounds": 100,
+          "mean": 0.6951774194141984,
+          "folds": 11
+        },
+        {
+          "depth": 3,
+          "lr": 0.05,
+          "rounds": 150,
+          "mean": 0.6963441583171849,
+          "folds": 11
+        },
+        {
+          "depth": 3,
+          "lr": 0.05,
+          "rounds": 200,
+          "mean": 0.693054327737554,
+          "folds": 11
+        },
+        {
+          "depth": 3,
+          "lr": 0.05,
+          "rounds": 250,
+          "mean": 0.6883438845883952,
+          "folds": 11
+        },
+        {
+          "depth": 3,
+          "lr": 0.05,
+          "rounds": 300,
+          "mean": 0.6857872771481065,
+          "folds": 11
+        },
+        {
+          "depth": 3,
+          "lr": 0.12,
+          "rounds": 50,
+          "mean": 0.6902309290995884,
+          "folds": 11
+        },
+        {
+          "depth": 3,
+          "lr": 0.12,
+          "rounds": 100,
+          "mean": 0.6865895245609661,
+          "folds": 11
+        },
+        {
+          "depth": 3,
+          "lr": 0.12,
+          "rounds": 150,
+          "mean": 0.6787226398590499,
+          "folds": 11
+        },
+        {
+          "depth": 3,
+          "lr": 0.12,
+          "rounds": 200,
+          "mean": 0.6777615885964212,
+          "folds": 11
+        },
+        {
+          "depth": 3,
+          "lr": 0.12,
+          "rounds": 250,
+          "mean": 0.6716621854512542,
+          "folds": 11
+        },
+        {
+          "depth": 3,
+          "lr": 0.12,
+          "rounds": 300,
+          "mean": 0.6663830546436558,
+          "folds": 11
+        },
+        {
+          "depth": 4,
+          "lr": 0.05,
+          "rounds": 50,
+          "mean": 0.6860573659569243,
+          "folds": 11
+        },
+        {
+          "depth": 4,
+          "lr": 0.05,
+          "rounds": 100,
+          "mean": 0.6809179824792143,
+          "folds": 11
+        },
+        {
+          "depth": 4,
+          "lr": 0.05,
+          "rounds": 150,
+          "mean": 0.6782907786247493,
+          "folds": 11
+        },
+        {
+          "depth": 4,
+          "lr": 0.05,
+          "rounds": 200,
+          "mean": 0.6763129347045701,
+          "folds": 11
+        },
+        {
+          "depth": 4,
+          "lr": 0.05,
+          "rounds": 250,
+          "mean": 0.6719315657988036,
+          "folds": 11
+        },
+        {
+          "depth": 4,
+          "lr": 0.05,
+          "rounds": 300,
+          "mean": 0.6681848777742876,
+          "folds": 11
+        },
+        {
+          "depth": 4,
+          "lr": 0.12,
+          "rounds": 50,
+          "mean": 0.6705561180186276,
+          "folds": 11
+        },
+        {
+          "depth": 4,
+          "lr": 0.12,
+          "rounds": 100,
+          "mean": 0.6625424676278372,
+          "folds": 11
+        },
+        {
+          "depth": 4,
+          "lr": 0.12,
+          "rounds": 150,
+          "mean": 0.6567169570284325,
+          "folds": 11
+        },
+        {
+          "depth": 4,
+          "lr": 0.12,
+          "rounds": 200,
+          "mean": 0.6493219141259593,
+          "folds": 11
+        },
+        {
+          "depth": 4,
+          "lr": 0.12,
+          "rounds": 250,
+          "mean": 0.6429135540878431,
+          "folds": 11
+        },
+        {
+          "depth": 4,
+          "lr": 0.12,
+          "rounds": 300,
+          "mean": 0.624040257337878,
+          "folds": 11
+        }
+      ]
+    }
+  },
+  "held_out": {
+    "L_base": {
+      "label": "committed logistic (Task 4 M1), reproduced",
+      "roc_auc": 0.7214,
+      "pr_auc": 0.069,
+      "precision_at_25": 0.24,
+      "recall_at_25": 0.0233
+    },
+    "L_tuned": {
+      "label": "standardised converged logistic, L2 0.01 by grouped CV",
+      "roc_auc": 0.715,
+      "pr_auc": 0.0691,
+      "precision_at_25": 0.12,
+      "recall_at_25": 0.0116
+    },
+    "GBDT": {
+      "label": "gradient-boosted trees, depth 2 / 100 rounds / lr 0.12 by grouped CV",
+      "roc_auc": 0.7131,
+      "pr_auc": 0.058,
+      "precision_at_25": 0.16,
+      "recall_at_25": 0.0155
+    }
+  },
+  "paired_deltas": {
+    "L_tuned_vs_L_base": {
+      "pairs": {
+        "n_boot_requested": 2000,
+        "n_boot_skipped_degenerate": 0,
+        "roc_auc": {
+          "delta": -0.0064,
+          "ci_low": -0.0207,
+          "ci_high": 0.0059,
+          "includes_zero": true,
+          "frac_resamples_delta_le_zero": 0.8295,
+          "n_resamples_used": 2000
+        },
+        "pr_auc": {
+          "delta": 0.0001,
+          "ci_low": -0.0085,
+          "ci_high": 0.008,
+          "includes_zero": true,
+          "frac_resamples_delta_le_zero": 0.501,
+          "n_resamples_used": 2000
+        }
+      },
+      "diseases": {
+        "resampling_unit": "disease (cluster)",
+        "n_clusters": 10,
+        "n_boot_requested": 2000,
+        "roc_auc": {
+          "median_delta": -0.0061,
+          "ci_low": -0.0193,
+          "ci_high": 0.0077,
+          "includes_zero": true,
+          "n_resamples_used": 2000
+        },
+        "pr_auc": {
+          "median_delta": 0.0002,
+          "ci_low": -0.0063,
+          "ci_high": 0.0083,
+          "includes_zero": true,
+          "n_resamples_used": 2000
+        }
+      }
+    },
+    "GBDT_vs_L_base": {
+      "pairs": {
+        "n_boot_requested": 2000,
+        "n_boot_skipped_degenerate": 0,
+        "roc_auc": {
+          "delta": -0.0082,
+          "ci_low": -0.0286,
+          "ci_high": 0.0099,
+          "includes_zero": true,
+          "frac_resamples_delta_le_zero": 0.81,
+          "n_resamples_used": 2000
+        },
+        "pr_auc": {
+          "delta": -0.011,
+          "ci_low": -0.0235,
+          "ci_high": 0.0003,
+          "includes_zero": true,
+          "frac_resamples_delta_le_zero": 0.9725,
+          "n_resamples_used": 2000
+        }
+      },
+      "diseases": {
+        "resampling_unit": "disease (cluster)",
+        "n_clusters": 10,
+        "n_boot_requested": 2000,
+        "roc_auc": {
+          "median_delta": -0.0085,
+          "ci_low": -0.0339,
+          "ci_high": 0.0142,
+          "includes_zero": true,
+          "n_resamples_used": 2000
+        },
+        "pr_auc": {
+          "median_delta": -0.0101,
+          "ci_low": -0.0253,
+          "ci_high": 0.0055,
+          "includes_zero": true,
+          "n_resamples_used": 2000
+        }
+      }
+    }
+  },
+  "recommendation": {
+    "L_tuned_vs_L_base": {
+      "ship": false,
+      "reason": "disease-clustered CI includes zero, so the apparent difference is not distinguishable from noise at the level the data supports"
+    },
+    "GBDT_vs_L_base": {
+      "ship": false,
+      "reason": "disease-clustered CI includes zero, so the apparent difference is not distinguishable from noise at the level the data supports"
+    }
+  }
+}

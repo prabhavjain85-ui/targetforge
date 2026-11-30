@@ -74,6 +74,14 @@ const TASK10 = path.join(
 );
 
 const OUT_M1 = path.join(repoRoot, "server", "data", "novelty", "fitted-m1-weights.json");
+const TASK8 = path.join(repoRoot, "benchmark", "docking", "results", "task8_tractability.json");
+const OUT_TRACTABILITY = path.join(
+  repoRoot,
+  "server",
+  "data",
+  "novelty",
+  "fitted-tractability-weights.json"
+);
 const OUT_REPURPOSING = path.join(
   repoRoot,
   "server",
@@ -87,6 +95,91 @@ const OUT_BURDEN = path.join(repoRoot, "server", "data", "burden", "india-burden
 const OUT_EFFORT = path.join(repoRoot, "server", "data", "effort", "pre2021-effort.json.gz");
 
 const readJson = (p) => JSON.parse(fs.readFileSync(p, "utf8"));
+
+/**
+ * Fitted weights for the shipped tractability score (Task 8's M5_known).
+ *
+ * Built from `shippable_runtime_model`, NOT from the headline M3. M3 scores
+ * higher but seven of its features (pLI, LOEUF, three DepMap measures, two
+ * GTEx measures) exist only in the benchmark feature table, so M3 cannot be
+ * computed for a live query at all. M5 is the subset production can actually
+ * evaluate.
+ *
+ * The figures come from the effort-known rows with nothing imputed, because
+ * that is how the score behaves: a target with no Open Targets 21.04
+ * tractability record is shown as unknown rather than given a filled-in
+ * value. The M1 baseline in `comparators` is refitted on those same rows —
+ * comparing against the full-cohort M1 would credit the cohort restriction
+ * to the model.
+ */
+export function buildTractability(task8) {
+  const s = task8.shippable_runtime_model;
+  if (!s) throw new Error("task8 JSON has no shippable_runtime_model block");
+  if (s.error) throw new Error(`task8 shippable model unusable: ${s.error}`);
+  if (!s.fitted?.coefficients) throw new Error("task8 shippable block has no fitted coefficients");
+  const m5 = s.models?.M5_known;
+  const m1 = s.models?.M1_known;
+  if (!m5 || !m1) throw new Error("task8 shippable block is missing M5_known / M1_known metrics");
+
+  const delta = s.paired_delta_M5_vs_M1?.roc_auc;
+  if (!delta) throw new Error("task8 shippable block has no paired delta");
+  if (delta.includes_zero !== false) {
+    // The ship rule, enforced at build time: if the gain stops excluding
+    // zero on a future run, the asset fails to build instead of quietly
+    // shipping a score the data no longer supports.
+    throw new Error(
+      `M5_known no longer beats M1 with an interval excluding zero ` +
+        `(delta ${delta.delta}, CI ${delta.ci_low} to ${delta.ci_high}); refusing to build the asset`
+    );
+  }
+
+  return {
+    schemaVersion: 1,
+    id: "tractability-m5",
+    description:
+      "Fitted M5 coefficients: log1p(publication_count) / 8, the eight Open Targets biology datatype scores, and the five Open Targets 21.04 tractability features that record prior medicinal-chemistry effort. Unlike the evidence score, this model DOES contain effort terms — that is where its gain comes from. A target with no tractability record scores null, never zero.",
+    feature_order: s.fitted.featureNames,
+    intercept: s.fitted.intercept,
+    coefficients: s.fitted.coefficients,
+    pub_count_scale: 8.0,
+    // Scales applied to the raw effort values before the dot product, taken
+    // from the CANDIDATES table in tractability_models.mjs.
+    effort_feature_scale: {
+      tract_sm_clinical_precedence: 1,
+      tract_ab_clinical_precedence: 1,
+      tract_sm_predicted_tractable: 1,
+      tract_sm_high_quality_compounds: 0.1,
+      tract_sm_genome_member: 1,
+    },
+    heldOutPerformance: {
+      rocAuc: m5.roc_auc,
+      prAuc: m5.pr_auc,
+      precisionAt25: m5.precision_at_25,
+      recallAt25: m5.recall_at_25,
+      nPairs: s.n_test_rows,
+      nPositives: s.n_test_positives,
+    },
+    coverage: {
+      fractionOfCohort: s.coverage_of_test_cohort,
+      note:
+        "Open Targets 21.04 tractability joined this fraction of the held-out cohort. " +
+        "Targets outside it have unknown prior chemistry and are scored null, not zero: " +
+        "imputing zero would rank an unrecorded target as if no compounds existed for it, " +
+        "which is exactly the group most likely to be mis-ranked.",
+    },
+    comparators: {
+      evidenceModelOnSameRows: m1.roc_auc,
+      fullCohortM3WhichCannotBeShipped: task8.held_out?.models?.M3?.roc_auc ?? null,
+    },
+    gainOverEvidenceModel: {
+      rocAucDelta: delta.delta,
+      ciPairs: [delta.ci_low, delta.ci_high],
+      excludesZero: delta.includes_zero === false,
+    },
+    whatThisIsNot:
+      "Not a measure of biology. Its gain comes from features recording medicinal chemistry already done, so it ranks highest the targets the field has already picked. It is shown alongside the evidence score, never instead of it.",
+  };
+}
 
 export function buildM1(task4, task7) {
   const m1 = task4.coefficients?.M1;
@@ -670,6 +763,21 @@ function main() {
       "[screen-assets] task10 result absent; skipping fitted-repurposing-weights.json " +
         "(run benchmark/docking/scripts/repurposing_validation.mjs)\n"
     );
+  }
+
+  // Only built when Task 8's shippable block exists AND still clears the
+  // ship rule; buildTractability throws rather than emitting a score the
+  // measurement no longer supports.
+  if (fs.existsSync(TASK8)) {
+    const task8 = readJson(TASK8);
+    if (task8.shippable_runtime_model?.fitted) {
+      ok = writeIfChanged(OUT_TRACTABILITY, buildTractability(task8), { check }) && ok;
+    } else {
+      process.stderr.write(
+        "[screen-assets] task8 has no shippable_runtime_model.fitted block; skipping " +
+          "fitted-tractability-weights.json (re-run benchmark/docking/scripts/tractability_models.mjs)\n"
+      );
+    }
   }
 
   const burdenPresent = fs.existsSync(BURDEN) && fs.existsSync(MAPPING);
