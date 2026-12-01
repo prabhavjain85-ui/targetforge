@@ -37,3 +37,6 @@ benchmark/docking/data/sources/
 # WHO GHE source workbook (12MB), refetchable by
 # benchmark/burden/scripts/build_india_burden.mjs. Derived JSON is committed.
 benchmark/burden/sources/
+
+# Resume file for scripts/build-disease-index.mjs; regenerated, never shipped.
+benchmark/docking/data/.disease_index_partial.json

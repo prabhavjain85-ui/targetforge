@@ -1,5 +1,83 @@
 {
-  "generated_at": "2026-11-17T17:04:32.612Z",
+  "shippable_runtime_model": {
+    "note": "Measured on rows where the five effort features joined, with nothing imputed, because a shipped score shows 'unknown' for a target with no tractability record rather than filling one in. The M1 baseline is recomputed on the same rows so the comparison does not credit the cohort restriction to the model.",
+    "n_test_rows": 8447,
+    "n_test_positives": 248,
+    "coverage_of_test_cohort": 0.7213,
+    "n_train_rows": 9435,
+    "models": {
+      "M1_known": {
+        "label": "M1 refitted on the effort-known rows",
+        "roc_auc": 0.7225,
+        "pr_auc": 0.0904,
+        "precision_at_25": 0.2,
+        "recall_at_25": 0.0202
+      },
+      "M5_known": {
+        "label": "runtime-available model (M1 + effort features), effort-known rows only",
+        "roc_auc": 0.7894,
+        "pr_auc": 0.1685,
+        "precision_at_25": 0.44,
+        "recall_at_25": 0.0444
+      }
+    },
+    "paired_delta_M5_vs_M1": {
+      "n_boot_requested": 2000,
+      "n_boot_skipped_degenerate": 0,
+      "roc_auc": {
+        "delta": 0.0669,
+        "ci_low": 0.0327,
+        "ci_high": 0.1025,
+        "includes_zero": false,
+        "frac_resamples_delta_le_zero": 0,
+        "n_resamples_used": 2000
+      },
+      "pr_auc": {
+        "delta": 0.0781,
+        "ci_low": 0.0421,
+        "ci_high": 0.1181,
+        "includes_zero": false,
+        "frac_resamples_delta_le_zero": 0,
+        "n_resamples_used": 2000
+      }
+    },
+    "fitted": {
+      "intercept": -1.0025,
+      "coefficients": {
+        "log1p_pub_count": 1.0962,
+        "genetic_association": 0.0257,
+        "genetic_literature": -0.0081,
+        "somatic_mutation": 0.3939,
+        "overall": 0.3058,
+        "literature": 0.2008,
+        "affected_pathway": -0.2474,
+        "animal_model": 0,
+        "rna_expression": -0.032,
+        "tract_sm_clinical_precedence": 0.3755,
+        "tract_ab_clinical_precedence": 1.255,
+        "tract_sm_predicted_tractable": 0.6206,
+        "tract_sm_high_quality_compounds": 0.0451,
+        "tract_sm_genome_member": 0.4894
+      },
+      "featureNames": [
+        "log1p_pub_count",
+        "genetic_association",
+        "genetic_literature",
+        "somatic_mutation",
+        "overall",
+        "literature",
+        "affected_pathway",
+        "animal_model",
+        "rna_expression",
+        "tract_sm_clinical_precedence",
+        "tract_ab_clinical_precedence",
+        "tract_sm_predicted_tractable",
+        "tract_sm_high_quality_compounds",
+        "tract_sm_genome_member"
+      ]
+    }
+  },
+  "generated_at": "2026-11-30T14:02:26.630Z",
   "task": "Task 8 — pre-2021 tractability features vs attention",
   "historical_release": "21.04 (2021-05-05)",
   "current_release": "26.09 (2026-09)",
@@ -674,6 +752,25 @@
         "gtex_tau",
         "gtex_n_tissues_above_1tpm"
       ]
+    },
+    "M5": {
+      "label": "publication_count + 8 biology features + effort features only (the runtime-available subset of M3)",
+      "features": [
+        "log1p_pub_count",
+        "genetic_association",
+        "genetic_literature",
+        "somatic_mutation",
+        "overall",
+        "literature",
+        "affected_pathway",
+        "animal_model",
+        "rna_expression",
+        "tract_sm_clinical_precedence",
+        "tract_ab_clinical_precedence",
+        "tract_sm_predicted_tractable",
+        "tract_sm_high_quality_compounds",
+        "tract_sm_genome_member"
+      ]
     }
   },
   "train": {
@@ -707,6 +804,13 @@
         "pr_auc": 0.072,
         "precision_at_25": 0.08,
         "recall_at_25": 0.005
+      },
+      "M5": {
+        "label": "publication_count + 8 biology features + effort features only (the runtime-available subset of M3)",
+        "roc_auc": 0.8314,
+        "pr_auc": 0.2144,
+        "precision_at_25": 0.52,
+        "recall_at_25": 0.0326
       }
     }
   },
@@ -746,6 +850,14 @@
         "pr_auc": 0.0731,
         "precision_at_25": 0.2,
         "recall_at_25": 0.0194
+      },
+      "M5": {
+        "label": "publication_count + 8 biology features + effort features only (the runtime-available subset of M3)",
+        "n_features": 14,
+        "roc_auc": 0.807,
+        "pr_auc": 0.149,
+        "precision_at_25": 0.4,
+        "recall_at_25": 0.0388
       }
     }
   },
@@ -987,6 +1099,25 @@
         "depmap_common_essential": -0.4447,
         "gtex_tau": -0.0637,
         "gtex_n_tissues_above_1tpm": 0.0706
+      }
+    },
+    "M5": {
+      "intercept": -1.0214,
+      "coefficients": {
+        "log1p_pub_count": 1.066,
+        "genetic_association": 0.0262,
+        "genetic_literature": -0.0074,
+        "somatic_mutation": 0.3257,
+        "overall": 0.2399,
+        "literature": 0.2002,
+        "affected_pathway": -0.2371,
+        "animal_model": 0,
+        "rna_expression": -0.0275,
+        "tract_sm_clinical_precedence": 0.3301,
+        "tract_ab_clinical_precedence": 1.2186,
+        "tract_sm_predicted_tractable": 0.9057,
+        "tract_sm_high_quality_compounds": 0.0713,
+        "tract_sm_genome_member": 0.5196
       }
     }
   },

@@ -1,6 +1,6 @@
 # Task 8 — Do Pre-2021 Tractability Features Beat Attention?
 
-Generated: 2026-11-17T17:04:32.612Z
+Generated: 2026-11-30T14:02:26.630Z
 
 Cohort 2 (`drugCount_2021 == 0`), Open Targets 21.04 (2021-05-05) → 26.09 (2026-09). Fitted on 11 training diseases (12869 pairs, 399 positives); evaluated on 11 held-out diseases (11711 pairs, 258 positives, base rate 0.022).
 

@@ -284,6 +284,34 @@ export async function runTractabilityModels({ refresh = false } = {}) {
   const biologyOnlyCandidates = usedCandidates.filter((c) => c.kind === "biology");
   const extractBiologyOnly = makeExtractor(biologyOnlyCandidates, false);
 
+  // The mirror of the above: only the features that record work already done
+  // on a target. These are the ones the production asset actually carries, so
+  // they define the model that could be shipped (M5).
+  const effortOnlyCandidates = usedCandidates.filter((c) => c.kind === "effort");
+  const extractEffortOnly = makeExtractor(effortOnlyCandidates, false);
+
+  /**
+   * Rows whose effort features actually joined, with nothing imputed.
+   *
+   * Everywhere else in this harness a failed join is filled with the training
+   * median, which is the right choice for measuring whether a feature group
+   * carries signal. It is the wrong basis for a SHIPPED score: in production
+   * a target with no tractability record is shown as unknown rather than
+   * given a fabricated value, so the figure published for that score has to
+   * be measured the same way — on the rows it can actually score.
+   *
+   * The baseline is recomputed on this same restricted cohort. Comparing a
+   * restricted-cohort model against a full-cohort baseline would measure the
+   * cohort change as if it were a model gain.
+   */
+  const effortKnown = (r) => {
+    const f = featOf(r);
+    return effortOnlyCandidates.every((c) => {
+      const raw = c.get(f);
+      return raw !== null && Number.isFinite(Number(raw));
+    });
+  };
+
   const MODELS = {
     M0: {
       label: "publication_count alone",
@@ -317,12 +345,37 @@ export async function runTractabilityModels({ refresh = false } = {}) {
         ...extractTract(r),
       ],
     },
+    /**
+     * M5 — the subset of M3 that can actually be computed in production.
+     *
+     * M3 scores 0.807 but cannot be shipped: seven of its features (pLI,
+     * LOEUF, three DepMap measures, two GTEx measures) exist only in the
+     * benchmark feature table. The app ships `server/data/effort/
+     * pre2021-effort.json.gz`, which carries the five EFFORT features and
+     * nothing else.
+     *
+     * Quoting 0.807 for a model missing a third of its inputs would be
+     * reporting a figure for something that was never run, so the shippable
+     * model is fitted and measured separately here. M4 showed the
+     * gene-property features add nothing (-0.002), so M5 is expected to land
+     * near M3 — but "expected to" is not a measurement.
+     */
+    M5: {
+      label:
+        "publication_count + 8 biology features + effort features only (the runtime-available subset of M3)",
+      featureNames: ["log1p_pub_count", ...BIOLOGY_FEATURE_KEYS, ...effortOnlyCandidates.map((c) => c.name)],
+      extractX: (r) => [
+        logPub(r) / 8.0,
+        ...BIOLOGY_FEATURE_KEYS.map((k) => biologyFeature(r, k)),
+        ...extractEffortOnly(r),
+      ],
+    },
   };
 
   const fitted = {};
   const testScores = {};
   const trainScores = {};
-  for (const id of ["M0", "M1", "M3", "M4"]) {
+  for (const id of ["M0", "M1", "M3", "M4", "M5"]) {
     fitted[id] = fitLogistic(trainRows, LABEL_KEY, MODELS[id].extractX, MODELS[id].featureNames);
     testScores[id] = testRows.map((r) => fitted[id].predict(r));
     trainScores[id] = trainRows.map((r) => fitted[id].predict(r));
@@ -333,7 +386,7 @@ export async function runTractabilityModels({ refresh = false } = {}) {
 
   const heldOutModels = {};
   const trainModels = {};
-  for (const id of ["M0", "M1", "M3", "M4"]) {
+  for (const id of ["M0", "M1", "M3", "M4", "M5"]) {
     heldOutModels[id] = { label: MODELS[id].label, n_features: MODELS[id].featureNames.length, ...evaluate(testLabels, testScores[id]) };
     trainModels[id] = { label: MODELS[id].label, ...evaluate(trainLabels, trainScores[id]) };
   }
@@ -536,7 +589,49 @@ export async function runTractabilityModels({ refresh = false } = {}) {
 
   const nPosTest = testLabels.reduce((a, b) => a + b, 0);
 
+  // --- The shippable cohort: rows whose effort features actually joined ----
+  const trainKnown = trainRows.filter(effortKnown);
+  const testKnown = testRows.filter(effortKnown);
+  const testKnownLabels = testKnown.map((r) => (r[LABEL_KEY] ? 1 : 0));
+  const nPosKnown = testKnownLabels.reduce((a, b) => a + b, 0);
+
+  let shippable = {
+    note:
+      "Measured on rows where the five effort features joined, with nothing imputed, " +
+      "because a shipped score shows 'unknown' for a target with no tractability record " +
+      "rather than filling one in. The M1 baseline is recomputed on the same rows so the " +
+      "comparison does not credit the cohort restriction to the model.",
+    n_test_rows: testKnown.length,
+    n_test_positives: nPosKnown,
+    coverage_of_test_cohort: Number((testKnown.length / testRows.length).toFixed(4)),
+  };
+
+  if (testKnown.length && nPosKnown > 0 && nPosKnown < testKnown.length) {
+    const fitM5k = fitLogistic(trainKnown, LABEL_KEY, MODELS.M5.extractX, MODELS.M5.featureNames);
+    const fitM1k = fitLogistic(trainKnown, LABEL_KEY, MODELS.M1.extractX, MODELS.M1.featureNames);
+    const sM5k = testKnown.map((r) => fitM5k.predict(r));
+    const sM1k = testKnown.map((r) => fitM1k.predict(r));
+    shippable = {
+      ...shippable,
+      n_train_rows: trainKnown.length,
+      models: {
+        M1_known: { label: "M1 refitted on the effort-known rows", ...evaluate(testKnownLabels, sM1k) },
+        M5_known: {
+          label: "runtime-available model (M1 + effort features), effort-known rows only",
+          ...evaluate(testKnownLabels, sM5k),
+        },
+      },
+      paired_delta_M5_vs_M1: pairedDeltaCi(testKnownLabels, sM1k, sM5k),
+      // Emitted so the production asset is built from the exact fit measured
+      // here, not re-fitted elsewhere and assumed identical.
+      fitted: { intercept: fitM5k.intercept, coefficients: fitM5k.coefficients, featureNames: MODELS.M5.featureNames },
+    };
+  } else {
+    shippable.error = "effort-known cohort is empty or single-class; no shippable figure produced";
+  }
+
   const report = {
+    shippable_runtime_model: shippable,
     generated_at: new Date().toISOString(),
     task: "Task 8 — pre-2021 tractability features vs attention",
     historical_release: snapshot.historical_release,
