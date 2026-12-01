@@ -1,168 +1,3115 @@
 {
-  "schemaVersion": 1,
-  "description": "Cancer / non-cancer labelling of the 22-disease retrospective panel, committed separately from the analysis script so the stratification is auditable and can be disputed without reading code.",
-  "labelled_by": "EFO term semantics: a disease is 'cancer' if its EFO label denotes a malignant neoplasm or a haematological malignancy.",
-  "cutoff_note": "The labelling uses only the disease name, which is fixed in the 21.04 snapshot. It introduces no post-2021 information.",
-  "counts": {
-    "cancer": 15,
-    "non_cancer": 7,
-    "total": 22
+  "schemaVersion": 2,
+  "description": "Cancer / non-cancer labelling of the 300-disease retrospective panel, derived from Open Targets 21.04 therapeutic areas so the stratification needs no per-disease judgement and can be checked against the upstream data.",
+  "labelled_by": "A disease is \"cancer\" if its 21.04 therapeutic areas include MONDO_0045024 (cell proliferation disorder).",
+  "cutoff_note": "The therapeutic areas come from the 21.04 release, the same one the association rows come from, so this introduces no post-2021 information.",
+  "supersedes": "Schema 1 was 22 hand-written judgements. Those 22 labels are retained in this script as a check on the derivation, which reproduces all of them. At 300 diseases a hand-made call on the split that decides whether the headline result is oncology-scoped is not auditable.",
+  "derivation_check": {
+    "n_hand_labels": 22,
+    "n_reproduced": 22,
+    "disagreements": []
   },
-  "known_limitation": "The held-out non-cancer stratum is 2 diseases, and one of them (chronic obstructive pulmonary disease) contributes zero cohort-2 target-disease pairs, leaving amyotrophic lateral sclerosis as the only held-out non-cancer disease with data. A disease-level bootstrap over one cluster carries no information. See TASK7_CANCER_STRATIFICATION.md.",
+  "counts": {
+    "cancer": 111,
+    "non_cancer": 189,
+    "total": 300
+  },
+  "held_out_counts": {
+    "cancer": 59,
+    "non_cancer": 90,
+    "total": 149
+  },
   "diseases": [
     {
       "disease_id_2021": "EFO_0000199",
-      "disease_name": "oral cavity squamous cell carcinoma",
+      "disease_name": "oral squamous cell carcinoma",
       "split": "train",
       "stratum": "cancer",
-      "rationale": "squamous cell carcinoma — malignant epithelial neoplasm"
+      "therapeutic_areas_2021": [
+        "MONDO_0045024",
+        "EFO_0010285",
+        "EFO_0010282"
+      ]
     },
     {
       "disease_id_2021": "EFO_0000222",
       "disease_name": "acute myeloid leukemia",
       "split": "test",
       "stratum": "cancer",
-      "rationale": "haematological malignancy"
+      "therapeutic_areas_2021": [
+        "OTAR_0000006",
+        "EFO_0005803",
+        "OTAR_0000018",
+        "MONDO_0045024",
+        "EFO_0000540"
+      ]
     },
     {
       "disease_id_2021": "EFO_0000231",
       "disease_name": "adenoid cystic carcinoma",
       "split": "train",
       "stratum": "cancer",
-      "rationale": "carcinoma — malignant epithelial neoplasm"
+      "therapeutic_areas_2021": [
+        "MONDO_0045024"
+      ]
     },
     {
       "disease_id_2021": "EFO_0000253",
       "disease_name": "amyotrophic lateral sclerosis",
       "split": "test",
       "stratum": "non_cancer",
-      "rationale": "neurodegenerative motor neuron disease"
+      "therapeutic_areas_2021": [
+        "EFO_0000618"
+      ]
     },
     {
       "disease_id_2021": "EFO_0000272",
-      "disease_name": "astrocytoma (excluding glioblastoma)",
+      "disease_name": "astrocytoma",
       "split": "train",
       "stratum": "cancer",
-      "rationale": "astrocytoma — primary CNS neoplasm"
+      "therapeutic_areas_2021": [
+        "EFO_0000618",
+        "MONDO_0045024"
+      ]
     },
     {
       "disease_id_2021": "EFO_0000294",
-      "disease_name": "urinary bladder neoplasm",
+      "disease_name": "bladder tumor",
       "split": "test",
       "stratum": "cancer",
-      "rationale": "neoplasm of the bladder; the EFO term covers malignant bladder tumours. Labelled cancer, and flagged as the least clear-cut call in this file because 'neoplasm' does not by itself assert malignancy."
+      "therapeutic_areas_2021": [
+        "EFO_0009690",
+        "MONDO_0045024"
+      ]
     },
     {
       "disease_id_2021": "EFO_0000304",
       "disease_name": "breast adenocarcinoma",
       "split": "train",
       "stratum": "cancer",
-      "rationale": "adenocarcinoma — malignant glandular neoplasm"
+      "therapeutic_areas_2021": [
+        "OTAR_0000017",
+        "OTAR_0000010",
+        "MONDO_0045024",
+        "EFO_0010285"
+      ]
     },
     {
       "disease_id_2021": "EFO_0000308",
-      "disease_name": "bronchioloalveolar carcinoma",
+      "disease_name": "bronchoalveolar adenocarcinoma",
       "split": "test",
       "stratum": "cancer",
-      "rationale": "carcinoma — lung adenocarcinoma subtype"
+      "therapeutic_areas_2021": [
+        "OTAR_0000010",
+        "MONDO_0045024"
+      ]
     },
     {
       "disease_id_2021": "EFO_0000309",
-      "disease_name": "Burkitt lymphoma",
+      "disease_name": "Burkitts lymphoma",
       "split": "train",
       "stratum": "cancer",
-      "rationale": "B-cell non-Hodgkin lymphoma — haematological malignancy"
+      "therapeutic_areas_2021": [
+        "EFO_0005803",
+        "OTAR_0000018",
+        "EFO_0005741",
+        "MONDO_0045024",
+        "EFO_0000540"
+      ]
     },
     {
       "disease_id_2021": "EFO_0000313",
       "disease_name": "carcinoma",
       "split": "test",
       "stratum": "cancer",
-      "rationale": "generic malignant epithelial neoplasm term"
+      "therapeutic_areas_2021": [
+        "MONDO_0045024"
+      ]
     },
     {
       "disease_id_2021": "EFO_0000318",
       "disease_name": "cardiomyopathy",
       "split": "train",
       "stratum": "non_cancer",
-      "rationale": "structural myocardial disease"
+      "therapeutic_areas_2021": [
+        "OTAR_0000006",
+        "OTAR_0000010",
+        "EFO_0000319"
+      ]
     },
     {
       "disease_id_2021": "EFO_0000341",
       "disease_name": "chronic obstructive pulmonary disease",
       "split": "test",
       "stratum": "non_cancer",
-      "rationale": "chronic inflammatory airway disease. Contributes zero cohort-2 pairs, so it adds no data to the held-out non-cancer stratum."
+      "therapeutic_areas_2021": [
+        "OTAR_0000010"
+      ]
     },
     {
       "disease_id_2021": "EFO_0000373",
       "disease_name": "congestive heart failure",
       "split": "train",
       "stratum": "non_cancer",
-      "rationale": "cardiovascular syndrome"
+      "therapeutic_areas_2021": [
+        "OTAR_0000010",
+        "EFO_0000319"
+      ]
     },
     {
       "disease_id_2021": "EFO_0000389",
       "disease_name": "cutaneous melanoma",
       "split": "test",
       "stratum": "cancer",
-      "rationale": "melanoma — malignant melanocytic neoplasm"
+      "therapeutic_areas_2021": [
+        "MONDO_0045024",
+        "EFO_0001379",
+        "EFO_0010285"
+      ]
     },
     {
       "disease_id_2021": "EFO_0000401",
-      "disease_name": "diabetic kidney disease",
+      "disease_name": "diabetic nephropathy",
       "split": "train",
       "stratum": "non_cancer",
-      "rationale": "microvascular complication of diabetes"
+      "therapeutic_areas_2021": [
+        "MONDO_0024297",
+        "EFO_0009690"
+      ]
     },
     {
       "disease_id_2021": "EFO_0000519",
-      "disease_name": "glioblastoma",
+      "disease_name": "glioblastoma multiforme",
       "split": "test",
       "stratum": "cancer",
-      "rationale": "grade IV astrocytoma — malignant CNS neoplasm"
+      "therapeutic_areas_2021": [
+        "MONDO_0045024",
+        "EFO_0000618"
+      ]
     },
     {
       "disease_id_2021": "EFO_0000545",
-      "disease_name": "Infertility",
+      "disease_name": "infertility",
       "split": "train",
       "stratum": "non_cancer",
-      "rationale": "reproductive disorder"
+      "therapeutic_areas_2021": [
+        "OTAR_0000017",
+        "EFO_0009690"
+      ]
     },
     {
       "disease_id_2021": "EFO_0000588",
       "disease_name": "mesothelioma",
       "split": "test",
       "stratum": "cancer",
-      "rationale": "malignant neoplasm of the mesothelium"
+      "therapeutic_areas_2021": [
+        "MONDO_0045024"
+      ]
     },
     {
       "disease_id_2021": "EFO_0000640",
       "disease_name": "papillary renal cell carcinoma",
       "split": "train",
       "stratum": "cancer",
-      "rationale": "renal cell carcinoma subtype"
+      "therapeutic_areas_2021": [
+        "EFO_0009690",
+        "MONDO_0045024"
+      ]
     },
     {
       "disease_id_2021": "EFO_0000702",
       "disease_name": "small cell lung carcinoma",
       "split": "test",
       "stratum": "cancer",
-      "rationale": "carcinoma — neuroendocrine lung malignancy"
+      "therapeutic_areas_2021": [
+        "OTAR_0000010",
+        "MONDO_0045024",
+        "EFO_0001379"
+      ]
     },
     {
       "disease_id_2021": "EFO_0000764",
-      "disease_name": "HIV infectious disease",
+      "disease_name": "HIV infection",
       "split": "train",
       "stratum": "non_cancer",
-      "rationale": "chronic viral infection"
+      "therapeutic_areas_2021": [
+        "OTAR_0000017",
+        "EFO_0005741",
+        "EFO_0009690"
+      ]
     },
     {
       "disease_id_2021": "EFO_0001378",
-      "disease_name": "plasma cell myeloma",
+      "disease_name": "multiple myeloma",
       "split": "test",
       "stratum": "cancer",
-      "rationale": "multiple myeloma — haematological malignancy"
+      "therapeutic_areas_2021": [
+        "OTAR_0000018",
+        "MONDO_0045024",
+        "EFO_0000540",
+        "EFO_0005803"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0005319",
+      "disease_name": "contact dermatitis",
+      "split": "train",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "EFO_0000540",
+        "EFO_0010285"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0005562",
+      "disease_name": "hydronephrosis",
+      "split": "test",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "EFO_0009690"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0000773",
+      "disease_name": "temporal lobe epilepsy",
+      "split": "train",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "OTAR_0000018",
+        "EFO_0000618"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0004226",
+      "disease_name": "Creutzfeldt Jacob Disease",
+      "split": "test",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "EFO_0005741",
+        "EFO_0000618"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0005687",
+      "disease_name": "fibromyalgia",
+      "split": "train",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "OTAR_0000006",
+        "EFO_0000540"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0003931",
+      "disease_name": "bone fracture",
+      "split": "test",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "OTAR_0000006",
+        "OTAR_0000009"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0004243",
+      "disease_name": "carcinoid tumor",
+      "split": "train",
+      "stratum": "cancer",
+      "therapeutic_areas_2021": [
+        "EFO_0001379",
+        "MONDO_0045024"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0003911",
+      "disease_name": "atrial flutter",
+      "split": "test",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "OTAR_0000010",
+        "EFO_0000319"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0004266",
+      "disease_name": "primary ovarian insufficiency",
+      "split": "train",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "OTAR_0000017",
+        "EFO_0001379",
+        "EFO_0009690"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0000255",
+      "disease_name": "angioimmunoblastic T-cell lymphoma",
+      "split": "test",
+      "stratum": "cancer",
+      "therapeutic_areas_2021": [
+        "OTAR_0000018",
+        "MONDO_0045024",
+        "EFO_0005803"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0000233",
+      "disease_name": "adenosquamous lung carcinoma",
+      "split": "train",
+      "stratum": "cancer",
+      "therapeutic_areas_2021": [
+        "OTAR_0000010",
+        "MONDO_0045024",
+        "EFO_0010285"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0000759",
+      "disease_name": "lipoma",
+      "split": "test",
+      "stratum": "cancer",
+      "therapeutic_areas_2021": [
+        "OTAR_0000006",
+        "MONDO_0045024"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0005558",
+      "disease_name": "hemolytic anemia",
+      "split": "train",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "EFO_0000651",
+        "EFO_0005803"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0000762",
+      "disease_name": "hepatocellular adenoma",
+      "split": "test",
+      "stratum": "cancer",
+      "therapeutic_areas_2021": [
+        "MONDO_0045024",
+        "EFO_0001379",
+        "EFO_0010282"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0004256",
+      "disease_name": "neuromyelitis optica",
+      "split": "train",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "EFO_0000540",
+        "EFO_0000618"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0004263",
+      "disease_name": "partial epilepsy",
+      "split": "test",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "EFO_0000618"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0000499",
+      "disease_name": "follicular thyroid adenoma",
+      "split": "train",
+      "stratum": "cancer",
+      "therapeutic_areas_2021": [
+        "MONDO_0045024",
+        "EFO_0001379"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0004283",
+      "disease_name": "goiter",
+      "split": "test",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "EFO_0001379"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0005802",
+      "disease_name": "cartilage disease",
+      "split": "train",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "OTAR_0000006"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0005917",
+      "disease_name": "generalised epilepsy",
+      "split": "test",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "OTAR_0000018",
+        "EFO_0000618"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0003820",
+      "disease_name": "bone neoplasm",
+      "split": "train",
+      "stratum": "cancer",
+      "therapeutic_areas_2021": [
+        "OTAR_0000006",
+        "MONDO_0045024"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0003083",
+      "disease_name": "pleomorphic liposarcoma",
+      "split": "test",
+      "stratum": "cancer",
+      "therapeutic_areas_2021": [
+        "OTAR_0000006",
+        "MONDO_0045024"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0004992",
+      "disease_name": "Otitis media",
+      "split": "train",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "MONDO_0021205",
+        "EFO_0000618"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0002610",
+      "disease_name": "cocaine dependence",
+      "split": "test",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "MONDO_0002025",
+        "EFO_0000618"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0004997",
+      "disease_name": "type 2 diabetes nephropathy",
+      "split": "train",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "MONDO_0024297",
+        "EFO_0009690"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0000553",
+      "disease_name": "invasive lobular carcinoma",
+      "split": "test",
+      "stratum": "cancer",
+      "therapeutic_areas_2021": [
+        "OTAR_0000017",
+        "OTAR_0000010",
+        "MONDO_0045024",
+        "EFO_0010285"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0004196",
+      "disease_name": "viral human hepatitis infection",
+      "split": "train",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "EFO_0001379",
+        "EFO_0005741",
+        "EFO_0010282"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0002622",
+      "disease_name": "rotavirus infection",
+      "split": "test",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "EFO_0005741",
+        "EFO_0010282"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0000504",
+      "disease_name": "gastric intestinal type adenocarcinoma",
+      "split": "train",
+      "stratum": "cancer",
+      "therapeutic_areas_2021": [
+        "MONDO_0045024",
+        "EFO_0010282"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0005203",
+      "disease_name": "eating disorder",
+      "split": "test",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "MONDO_0024297",
+        "MONDO_0002025",
+        "EFO_0000618"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0000221",
+      "disease_name": "acute monocytic leukemia",
+      "split": "train",
+      "stratum": "cancer",
+      "therapeutic_areas_2021": [
+        "OTAR_0000006",
+        "EFO_0005803",
+        "OTAR_0000018",
+        "MONDO_0045024",
+        "EFO_0000540"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0002430",
+      "disease_name": "primary myelofibrosis",
+      "split": "test",
+      "stratum": "cancer",
+      "therapeutic_areas_2021": [
+        "OTAR_0000006",
+        "EFO_0005803",
+        "OTAR_0000018",
+        "MONDO_0045024",
+        "EFO_0000540"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0000437",
+      "disease_name": "embryonal rhabdomyosarcoma",
+      "split": "train",
+      "stratum": "cancer",
+      "therapeutic_areas_2021": [
+        "OTAR_0000006",
+        "EFO_0000618",
+        "OTAR_0000018",
+        "MONDO_0045024"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0004259",
+      "disease_name": "osteonecrosis",
+      "split": "test",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "OTAR_0000006"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0000197",
+      "disease_name": "mucinous carcinoma",
+      "split": "train",
+      "stratum": "cancer",
+      "therapeutic_areas_2021": [
+        "MONDO_0045024"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0000734",
+      "disease_name": "vitamin B12 deficiency",
+      "split": "test",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "MONDO_0024297",
+        "EFO_0000651"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0003956",
+      "disease_name": "seasonal allergic rhinitis",
+      "split": "train",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "EFO_0000540",
+        "OTAR_0000010"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0001425",
+      "disease_name": "ischemic cardiomyopathy",
+      "split": "test",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "OTAR_0000006",
+        "OTAR_0000010",
+        "EFO_0000319"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0004143",
+      "disease_name": "carpal tunnel syndrome",
+      "split": "train",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "OTAR_0000018",
+        "EFO_0000618"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0004277",
+      "disease_name": "brain infarction",
+      "split": "test",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "EFO_0000618",
+        "EFO_0000319"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0005251",
+      "disease_name": "hypotension",
+      "split": "train",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "EFO_0000319"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0005895",
+      "disease_name": "ossification of the posterior longitudinal ligament of the spine",
+      "split": "test",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "OTAR_0000006",
+        "OTAR_0000018"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0003902",
+      "disease_name": "spinal fracture",
+      "split": "train",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "OTAR_0000006",
+        "OTAR_0000009"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0003769",
+      "disease_name": "endocrine neoplasm",
+      "split": "test",
+      "stratum": "cancer",
+      "therapeutic_areas_2021": [
+        "EFO_0001379",
+        "MONDO_0045024"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0004210",
+      "disease_name": "gallstones",
+      "split": "train",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "OTAR_0000018",
+        "EFO_0010282"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0003877",
+      "disease_name": "sleep apnea",
+      "split": "test",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "MONDO_0002025",
+        "EFO_0000618",
+        "OTAR_0000010"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0000203",
+      "disease_name": "monoclonal gammopathy",
+      "split": "train",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "EFO_0005803"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0000337",
+      "disease_name": "chronic gastritis",
+      "split": "test",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "EFO_0010282"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0003850",
+      "disease_name": "adrenal gland neoplasm",
+      "split": "train",
+      "stratum": "cancer",
+      "therapeutic_areas_2021": [
+        "EFO_0001379",
+        "MONDO_0045024"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0000500",
+      "disease_name": "ganglioneuroma",
+      "split": "test",
+      "stratum": "cancer",
+      "therapeutic_areas_2021": [
+        "MONDO_0045024",
+        "EFO_0000618"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0004270",
+      "disease_name": "restless legs syndrome",
+      "split": "train",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "OTAR_0000018",
+        "EFO_0000618"
+      ]
+    },
+    {
+      "disease_id_2021": "DOID_13406",
+      "disease_name": "pulmonary sarcoidosis",
+      "split": "test",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "OTAR_0000006",
+        "OTAR_0000010"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0004209",
+      "disease_name": "hypospadias",
+      "split": "train",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "OTAR_0000017",
+        "OTAR_0000018",
+        "EFO_0009690"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0003768",
+      "disease_name": "nicotine dependence",
+      "split": "test",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "MONDO_0002025",
+        "OTAR_0000018",
+        "EFO_0000618"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0003870",
+      "disease_name": "brain aneurysm",
+      "split": "train",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "EFO_0000618",
+        "EFO_0000319"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0003827",
+      "disease_name": "pulmonary embolism",
+      "split": "test",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "EFO_0000319"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0002689",
+      "disease_name": "antiphospholipid syndrome",
+      "split": "train",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "EFO_0000540"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0004718",
+      "disease_name": "vascular dementia",
+      "split": "test",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "MONDO_0002025",
+        "EFO_0000618",
+        "EFO_0000319"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0000666",
+      "disease_name": "portal hypertension",
+      "split": "train",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "EFO_0001379",
+        "EFO_0000319",
+        "EFO_0010282"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0000731",
+      "disease_name": "uterine fibroid",
+      "split": "test",
+      "stratum": "cancer",
+      "therapeutic_areas_2021": [
+        "OTAR_0000006",
+        "EFO_0009690",
+        "OTAR_0000017",
+        "OTAR_0000018",
+        "MONDO_0045024"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0002608",
+      "disease_name": "AIDS dementia",
+      "split": "train",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "MONDO_0002025",
+        "EFO_0005741",
+        "EFO_0000618"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0003104",
+      "disease_name": "adrenocortical adenoma",
+      "split": "test",
+      "stratum": "cancer",
+      "therapeutic_areas_2021": [
+        "MONDO_0045024",
+        "EFO_0001379"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0003014",
+      "disease_name": "breast fibrocystic disease",
+      "split": "train",
+      "stratum": "cancer",
+      "therapeutic_areas_2021": [
+        "OTAR_0000017",
+        "OTAR_0000010",
+        "MONDO_0045024",
+        "EFO_0010285"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0004607",
+      "disease_name": "duodenal ulcer",
+      "split": "test",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "OTAR_0000009",
+        "EFO_0010282"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0004254",
+      "disease_name": "membranous glomerulonephritis",
+      "split": "train",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "EFO_0009690"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0005411",
+      "disease_name": "schizoaffective disorder",
+      "split": "test",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "MONDO_0002025",
+        "EFO_0000618"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0005681",
+      "disease_name": "Staphylococcus aureus infection",
+      "split": "train",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "EFO_0005741"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0004234",
+      "disease_name": "erectile dysfunction",
+      "split": "test",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "OTAR_0000017",
+        "EFO_0009690"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0004278",
+      "disease_name": "sudden cardiac arrest",
+      "split": "train",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "OTAR_0000010",
+        "EFO_0000319"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0004253",
+      "disease_name": "nephrolithiasis",
+      "split": "test",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "EFO_0009690"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0005631",
+      "disease_name": "rectal adenocarcinoma",
+      "split": "train",
+      "stratum": "cancer",
+      "therapeutic_areas_2021": [
+        "MONDO_0045024",
+        "EFO_0010282"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0004991",
+      "disease_name": "Myasthenia gravis",
+      "split": "test",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "OTAR_0000006",
+        "OTAR_0000018",
+        "EFO_0000540",
+        "EFO_0000618"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0005755",
+      "disease_name": "rheumatic disease",
+      "split": "train",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "OTAR_0000006"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0005676",
+      "disease_name": "Autoimmune Hepatitis",
+      "split": "test",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "EFO_0000540",
+        "EFO_0001379",
+        "EFO_0010282"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0003763",
+      "disease_name": "cerebrovascular disorder",
+      "split": "train",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "EFO_0000618",
+        "EFO_0000319"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0000514",
+      "disease_name": "germ cell tumor",
+      "split": "test",
+      "stratum": "cancer",
+      "therapeutic_areas_2021": [
+        "MONDO_0045024"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0003764",
+      "disease_name": "transient ischemic attack",
+      "split": "train",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "EFO_0000618",
+        "EFO_0000319"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0003830",
+      "disease_name": "prostatitis",
+      "split": "test",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "OTAR_0000017",
+        "EFO_0005741",
+        "EFO_0009690"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0004214",
+      "disease_name": "Abdominal Aortic Aneurysm",
+      "split": "train",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "EFO_0000319"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0005578",
+      "disease_name": "pituitary cancer",
+      "split": "test",
+      "stratum": "cancer",
+      "therapeutic_areas_2021": [
+        "OTAR_0000006",
+        "EFO_0000618",
+        "MONDO_0045024",
+        "EFO_0001379"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0001063",
+      "disease_name": "deafness",
+      "split": "train",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "EFO_0000618"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0001358",
+      "disease_name": "post-traumatic stress disorder",
+      "split": "test",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "MONDO_0002025",
+        "EFO_0000618"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0000196",
+      "disease_name": "metastatic prostate cancer",
+      "split": "train",
+      "stratum": "cancer",
+      "therapeutic_areas_2021": [
+        "OTAR_0000017",
+        "EFO_0009690",
+        "MONDO_0045024"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0004236",
+      "disease_name": "focal segmental glomerulosclerosis",
+      "split": "test",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "OTAR_0000018",
+        "EFO_0009690"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0005815",
+      "disease_name": "tauopathy",
+      "split": "train",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "EFO_0000618"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0005546",
+      "disease_name": "congenital disorder of glycosylation type II",
+      "split": "test",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "MONDO_0024297",
+        "OTAR_0000018"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0000713",
+      "disease_name": "subarachnoid hemorrhage",
+      "split": "train",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "EFO_0000618",
+        "EFO_0000319"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0004994",
+      "disease_name": "lumbar disc degeneration",
+      "split": "test",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "OTAR_0000006",
+        "OTAR_0000018"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0000501",
+      "disease_name": "follicular thyroid carcinoma",
+      "split": "train",
+      "stratum": "cancer",
+      "therapeutic_areas_2021": [
+        "MONDO_0045024",
+        "EFO_0001379"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0000549",
+      "disease_name": "insulinoma",
+      "split": "test",
+      "stratum": "cancer",
+      "therapeutic_areas_2021": [
+        "MONDO_0045024",
+        "EFO_0001379",
+        "EFO_0009605",
+        "EFO_0010282"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0003819",
+      "disease_name": "dental caries",
+      "split": "train",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "OTAR_0000006",
+        "EFO_0010282"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0004237",
+      "disease_name": "Graves disease",
+      "split": "test",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "EFO_0001379",
+        "EFO_0000540"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0003929",
+      "disease_name": "relapsing-remitting multiple sclerosis",
+      "split": "train",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "EFO_0000540",
+        "EFO_0000618"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0000191",
+      "disease_name": "MALT lymphoma",
+      "split": "test",
+      "stratum": "cancer",
+      "therapeutic_areas_2021": [
+        "EFO_0005803",
+        "OTAR_0000018",
+        "MONDO_0045024",
+        "EFO_0000540",
+        "EFO_0010282"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0003966",
+      "disease_name": "eye disease",
+      "split": "train",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "MONDO_0024458"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0004190",
+      "disease_name": "open-angle glaucoma",
+      "split": "test",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "MONDO_0024458"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0004255",
+      "disease_name": "nephrotic syndrome",
+      "split": "train",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "EFO_0009690"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0004242",
+      "disease_name": "obsessive-compulsive disorder",
+      "split": "test",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "MONDO_0002025",
+        "OTAR_0000018",
+        "EFO_0000618"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0004268",
+      "disease_name": "sclerosing cholangitis",
+      "split": "train",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "EFO_0001379",
+        "EFO_0010282"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0000783",
+      "disease_name": "myositis",
+      "split": "test",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "OTAR_0000006",
+        "EFO_0000540"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0000564",
+      "disease_name": "leiomyosarcoma",
+      "split": "train",
+      "stratum": "cancer",
+      "therapeutic_areas_2021": [
+        "OTAR_0000006",
+        "EFO_0005741",
+        "MONDO_0045024"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0004265",
+      "disease_name": "peripheral arterial disease",
+      "split": "test",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "EFO_0000319"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0004698",
+      "disease_name": "insomnia",
+      "split": "train",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "MONDO_0002025",
+        "EFO_0000618"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0003105",
+      "disease_name": "spina bifida",
+      "split": "test",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "OTAR_0000018",
+        "EFO_0000618"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0003968",
+      "disease_name": "angiosarcoma",
+      "split": "train",
+      "stratum": "cancer",
+      "therapeutic_areas_2021": [
+        "MONDO_0045024",
+        "EFO_0000319"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0003103",
+      "disease_name": "urinary tract infection",
+      "split": "test",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "EFO_0005741",
+        "EFO_0009690"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0004280",
+      "disease_name": "movement disorder",
+      "split": "train",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "EFO_0000618"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0000693",
+      "disease_name": "schwannoma",
+      "split": "test",
+      "stratum": "cancer",
+      "therapeutic_areas_2021": [
+        "MONDO_0045024",
+        "EFO_0000618"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0000706",
+      "disease_name": "spondyloarthropathy",
+      "split": "train",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "OTAR_0000006",
+        "EFO_0000540"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0004719",
+      "disease_name": "pemphigus vulgaris",
+      "split": "test",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "EFO_0000540",
+        "EFO_0010285"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0003030",
+      "disease_name": "abscess",
+      "split": "train",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "EFO_0005741"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0003035",
+      "disease_name": "cellulitis",
+      "split": "test",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "EFO_0005741",
+        "EFO_0010285"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0001059",
+      "disease_name": "cataract",
+      "split": "train",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "OTAR_0000018",
+        "MONDO_0024458"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0003100",
+      "disease_name": "peripheral neuropathy",
+      "split": "test",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "EFO_0000618"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0000569",
+      "disease_name": "liposarcoma",
+      "split": "train",
+      "stratum": "cancer",
+      "therapeutic_areas_2021": [
+        "OTAR_0000006",
+        "MONDO_0045024"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0003032",
+      "disease_name": "anaplastic large cell lymphoma",
+      "split": "test",
+      "stratum": "cancer",
+      "therapeutic_areas_2021": [
+        "OTAR_0000018",
+        "MONDO_0045024",
+        "EFO_0005803"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0003900",
+      "disease_name": "ciliopathy",
+      "split": "train",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "OTAR_0000018"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0005761",
+      "disease_name": "lupus nephritis",
+      "split": "test",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "EFO_0009690",
+        "EFO_0001444",
+        "EFO_0000540"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0002913",
+      "disease_name": "Cutaneous T-cell lymphoma",
+      "split": "train",
+      "stratum": "cancer",
+      "therapeutic_areas_2021": [
+        "OTAR_0000018",
+        "MONDO_0045024",
+        "EFO_0010285",
+        "EFO_0005803"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0000333",
+      "disease_name": "chondrosarcoma",
+      "split": "test",
+      "stratum": "cancer",
+      "therapeutic_areas_2021": [
+        "OTAR_0000006",
+        "MONDO_0045024"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0003875",
+      "disease_name": "peripheral vascular disease",
+      "split": "train",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "EFO_0000319"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0004239",
+      "disease_name": "chronic hepatitis B virus infection",
+      "split": "test",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "EFO_0001379",
+        "EFO_0005741",
+        "EFO_0010282"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0005407",
+      "disease_name": "psychosis",
+      "split": "train",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "MONDO_0002025",
+        "EFO_0000618"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0003817",
+      "disease_name": "laryngeal neoplasm",
+      "split": "test",
+      "stratum": "cancer",
+      "therapeutic_areas_2021": [
+        "OTAR_0000010",
+        "MONDO_0045024"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0001666",
+      "disease_name": "aortic aneurysm",
+      "split": "train",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "EFO_0000319"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0004220",
+      "disease_name": "chronic hepatitis C virus infection",
+      "split": "test",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "EFO_0001379",
+        "EFO_0005741",
+        "EFO_0010282"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0003825",
+      "disease_name": "serous adenocarcinoma",
+      "split": "train",
+      "stratum": "cancer",
+      "therapeutic_areas_2021": [
+        "MONDO_0045024"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0004274",
+      "disease_name": "gout",
+      "split": "test",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "MONDO_0024297",
+        "OTAR_0000006"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0000342",
+      "disease_name": "chronic pancreatitis",
+      "split": "train",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "EFO_0001379",
+        "EFO_0009605",
+        "EFO_0010282"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0002428",
+      "disease_name": "chronic myeloproliferative disorder",
+      "split": "test",
+      "stratum": "cancer",
+      "therapeutic_areas_2021": [
+        "OTAR_0000006",
+        "EFO_0005803",
+        "OTAR_0000018",
+        "MONDO_0045024",
+        "EFO_0000540"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0002621",
+      "disease_name": "prostate intraepithelial neoplasia",
+      "split": "train",
+      "stratum": "cancer",
+      "therapeutic_areas_2021": [
+        "OTAR_0000017",
+        "EFO_0009690",
+        "MONDO_0045024"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0000094",
+      "disease_name": "B-cell acute lymphoblastic leukemia",
+      "split": "test",
+      "stratum": "cancer",
+      "therapeutic_areas_2021": [
+        "OTAR_0000006",
+        "EFO_0005803",
+        "OTAR_0000018",
+        "MONDO_0045024",
+        "EFO_0000540"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0000694",
+      "disease_name": "severe acute respiratory syndrome",
+      "split": "train",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "EFO_0005741",
+        "OTAR_0000010"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0003779",
+      "disease_name": "Hashimoto's thyroiditis",
+      "split": "test",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "EFO_0001379",
+        "EFO_0000540"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0004198",
+      "disease_name": "skin neoplasm",
+      "split": "train",
+      "stratum": "cancer",
+      "therapeutic_areas_2021": [
+        "MONDO_0045024",
+        "EFO_0010285"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0003047",
+      "disease_name": "hepatitis C virus infection",
+      "split": "test",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "EFO_0001379",
+        "EFO_0005741",
+        "EFO_0010282"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0000760",
+      "disease_name": "malignant peripheral nerve sheath tumor",
+      "split": "train",
+      "stratum": "cancer",
+      "therapeutic_areas_2021": [
+        "MONDO_0045024",
+        "EFO_0000618"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0004289",
+      "disease_name": "lymphoid leukemia",
+      "split": "test",
+      "stratum": "cancer",
+      "therapeutic_areas_2021": [
+        "OTAR_0000006",
+        "MONDO_0045024",
+        "EFO_0000540",
+        "EFO_0005803"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0000584",
+      "disease_name": "infectious meningitis",
+      "split": "train",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "EFO_0005741",
+        "EFO_0000618"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0005569",
+      "disease_name": "microphthalmia",
+      "split": "test",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "OTAR_0000018",
+        "MONDO_0024458"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0004260",
+      "disease_name": "bone disease",
+      "split": "train",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "OTAR_0000006"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0004193",
+      "disease_name": "basal cell carcinoma",
+      "split": "test",
+      "stratum": "cancer",
+      "therapeutic_areas_2021": [
+        "MONDO_0045024",
+        "EFO_0010285"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0003829",
+      "disease_name": "alcohol dependence",
+      "split": "train",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "MONDO_0002025",
+        "EFO_0000618"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0005423",
+      "disease_name": "adolescent idiopathic scoliosis",
+      "split": "test",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "OTAR_0000006"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0005774",
+      "disease_name": "brain disease",
+      "split": "train",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "EFO_0000618"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0001062",
+      "disease_name": "cytomegalovirus infection",
+      "split": "test",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "EFO_0005741"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0003778",
+      "disease_name": "psoriatic arthritis",
+      "split": "train",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "OTAR_0000006",
+        "EFO_0000540"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0000096",
+      "disease_name": "neoplasm of mature B-cells",
+      "split": "test",
+      "stratum": "cancer",
+      "therapeutic_areas_2021": [
+        "OTAR_0000018",
+        "MONDO_0045024",
+        "EFO_0000540",
+        "EFO_0005803"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0004197",
+      "disease_name": "hepatitis B virus infection",
+      "split": "train",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "EFO_0001379",
+        "EFO_0005741",
+        "EFO_0010282"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0000174",
+      "disease_name": "Ewing sarcoma",
+      "split": "test",
+      "stratum": "cancer",
+      "therapeutic_areas_2021": [
+        "MONDO_0045024"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0005809",
+      "disease_name": "type II hypersensitivity reaction disease",
+      "split": "train",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "EFO_0000540"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0005045",
+      "disease_name": "visceral Leishmaniasis",
+      "split": "test",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "OTAR_0000018",
+        "EFO_0005741"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0005207",
+      "disease_name": "congenital heart disease",
+      "split": "train",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "OTAR_0000018",
+        "OTAR_0000010",
+        "EFO_0000319"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0000558",
+      "disease_name": "Kaposi's sarcoma",
+      "split": "test",
+      "stratum": "cancer",
+      "therapeutic_areas_2021": [
+        "EFO_0000319",
+        "EFO_0005741",
+        "MONDO_0045024",
+        "EFO_0010285"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0003928",
+      "disease_name": "necrotizing enterocolitis",
+      "split": "train",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "OTAR_0000018",
+        "EFO_0010282"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0002890",
+      "disease_name": "renal carcinoma",
+      "split": "test",
+      "stratum": "cancer",
+      "therapeutic_areas_2021": [
+        "EFO_0009690",
+        "MONDO_0045024"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0000326",
+      "disease_name": "central nervous system cancer",
+      "split": "train",
+      "stratum": "cancer",
+      "therapeutic_areas_2021": [
+        "EFO_0000618",
+        "MONDO_0045024"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0000538",
+      "disease_name": "hypertrophic cardiomyopathy",
+      "split": "test",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "OTAR_0000006",
+        "OTAR_0000010",
+        "EFO_0000319"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0004149",
+      "disease_name": "neuropathy",
+      "split": "train",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "EFO_0000618"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0003096",
+      "disease_name": "Pick disease",
+      "split": "test",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "MONDO_0002025",
+        "OTAR_0000018",
+        "EFO_0000618"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0000280",
+      "disease_name": "Barrett's esophagus",
+      "split": "train",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "OTAR_0000010",
+        "EFO_0010282"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0003898",
+      "disease_name": "ankylosing spondylitis",
+      "split": "test",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "OTAR_0000006",
+        "EFO_0000540"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0005235",
+      "disease_name": "primitive neuroectodermal tumor",
+      "split": "train",
+      "stratum": "cancer",
+      "therapeutic_areas_2021": [
+        "EFO_0000618",
+        "MONDO_0045024"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0002916",
+      "disease_name": "esophageal carcinoma",
+      "split": "test",
+      "stratum": "cancer",
+      "therapeutic_areas_2021": [
+        "OTAR_0000010",
+        "MONDO_0045024",
+        "EFO_0010282"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0004248",
+      "disease_name": "male infertility",
+      "split": "train",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "OTAR_0000017",
+        "EFO_0009690"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0002917",
+      "disease_name": "ovarian serous adenocarcinoma",
+      "split": "test",
+      "stratum": "cancer",
+      "therapeutic_areas_2021": [
+        "EFO_0009690",
+        "OTAR_0000017",
+        "MONDO_0045024",
+        "EFO_0001379"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0001068",
+      "disease_name": "malaria",
+      "split": "train",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "EFO_0001379",
+        "EFO_0005741",
+        "EFO_0005803",
+        "EFO_0010282"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0000289",
+      "disease_name": "bipolar disorder",
+      "split": "test",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "MONDO_0002025",
+        "EFO_0000618"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0000540",
+      "disease_name": "immune system disease",
+      "split": "train",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "EFO_0000540"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0000180",
+      "disease_name": "HIV-1 infection",
+      "split": "test",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "OTAR_0000017",
+        "EFO_0005741",
+        "EFO_0009690"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0003894",
+      "disease_name": "acne",
+      "split": "train",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "OTAR_0000018",
+        "EFO_0010285"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0003033",
+      "disease_name": "bacteriemia",
+      "split": "test",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "EFO_0005741"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0000479",
+      "disease_name": "essential thrombocythemia",
+      "split": "train",
+      "stratum": "cancer",
+      "therapeutic_areas_2021": [
+        "OTAR_0000006",
+        "EFO_0005803",
+        "EFO_0000319",
+        "OTAR_0000018",
+        "MONDO_0045024",
+        "EFO_0000540"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0000701",
+      "disease_name": "skin disease",
+      "split": "test",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "EFO_0010285"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0002609",
+      "disease_name": "juvenile idiopathic arthritis",
+      "split": "train",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "OTAR_0000006",
+        "EFO_0000540"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0004145",
+      "disease_name": "myopathy",
+      "split": "test",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "OTAR_0000006"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0003839",
+      "disease_name": "retinopathy",
+      "split": "train",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "EFO_0000618",
+        "MONDO_0024458"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0000495",
+      "disease_name": "fetal growth restriction",
+      "split": "test",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "OTAR_0000017",
+        "OTAR_0000014",
+        "EFO_0009690"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0000684",
+      "disease_name": "respiratory system disease",
+      "split": "train",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "OTAR_0000010"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0000717",
+      "disease_name": "systemic scleroderma",
+      "split": "test",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "OTAR_0000006",
+        "EFO_0009690",
+        "MONDO_0024458",
+        "EFO_0000319",
+        "OTAR_0000018",
+        "OTAR_0000010",
+        "EFO_0000540",
+        "EFO_0010285"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0002892",
+      "disease_name": "thyroid carcinoma",
+      "split": "train",
+      "stratum": "cancer",
+      "therapeutic_areas_2021": [
+        "EFO_0001379",
+        "MONDO_0045024"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0003871",
+      "disease_name": "tongue neoplasm",
+      "split": "test",
+      "stratum": "cancer",
+      "therapeutic_areas_2021": [
+        "MONDO_0045024",
+        "EFO_0010282"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0003821",
+      "disease_name": "migraine disorder",
+      "split": "train",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "EFO_0000618",
+        "EFO_0000319"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0003770",
+      "disease_name": "diabetic retinopathy",
+      "split": "test",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "MONDO_0024297",
+        "MONDO_0024458",
+        "EFO_0000618",
+        "EFO_0000319"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0000464",
+      "disease_name": "emphysema",
+      "split": "train",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "OTAR_0000010"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0003834",
+      "disease_name": "cutaneous lupus erythematosus",
+      "split": "test",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "OTAR_0000006",
+        "EFO_0000540"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0003785",
+      "disease_name": "allergy",
+      "split": "train",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "EFO_0000540"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0000279",
+      "disease_name": "azoospermia",
+      "split": "test",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "OTAR_0000017",
+        "OTAR_0000018",
+        "EFO_0009690"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0000278",
+      "disease_name": "pancreatitis",
+      "split": "train",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "EFO_0001379",
+        "EFO_0009605",
+        "EFO_0010282"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0004986",
+      "disease_name": "embryonal carcinoma",
+      "split": "test",
+      "stratum": "cancer",
+      "therapeutic_areas_2021": [
+        "MONDO_0045024"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0000516",
+      "disease_name": "glaucoma",
+      "split": "train",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "MONDO_0024458"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0000239",
+      "disease_name": "adrenal gland pheochromocytoma",
+      "split": "test",
+      "stratum": "cancer",
+      "therapeutic_areas_2021": [
+        "OTAR_0000018",
+        "MONDO_0045024",
+        "EFO_0001379",
+        "EFO_0000618"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0004284",
+      "disease_name": "upper aerodigestive tract neoplasm",
+      "split": "train",
+      "stratum": "cancer",
+      "therapeutic_areas_2021": [
+        "MONDO_0045024"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0000266",
+      "disease_name": "aortic stenosis",
+      "split": "test",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "OTAR_0000010",
+        "EFO_0000319"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0001065",
+      "disease_name": "endometriosis",
+      "split": "train",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "OTAR_0000017",
+        "EFO_0009690"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0003780",
+      "disease_name": "Behcet's syndrome",
+      "split": "test",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "OTAR_0000006",
+        "EFO_0009690",
+        "EFO_0000618",
+        "EFO_0000319",
+        "EFO_0000540",
+        "EFO_0010285"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0000660",
+      "disease_name": "polycystic ovary syndrome",
+      "split": "train",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "OTAR_0000017",
+        "OTAR_0000018",
+        "EFO_0001379",
+        "EFO_0009690"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0004610",
+      "disease_name": "acute lung injury",
+      "split": "test",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "OTAR_0000010"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0001061",
+      "disease_name": "cervical carcinoma",
+      "split": "train",
+      "stratum": "cancer",
+      "therapeutic_areas_2021": [
+        "OTAR_0000017",
+        "EFO_0009690",
+        "MONDO_0045024"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0004593",
+      "disease_name": "gestational diabetes",
+      "split": "test",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "MONDO_0024297",
+        "EFO_0001379",
+        "OTAR_0000014",
+        "EFO_0009605",
+        "EFO_0010282"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0000649",
+      "disease_name": "periodontitis",
+      "split": "train",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "OTAR_0000006",
+        "EFO_0010282"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0002422",
+      "disease_name": "benign neoplasm",
+      "split": "test",
+      "stratum": "cancer",
+      "therapeutic_areas_2021": [
+        "MONDO_0045024"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0004269",
+      "disease_name": "cardiac arrhythmia",
+      "split": "train",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "OTAR_0000010",
+        "EFO_0000319"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0000209",
+      "disease_name": "T-cell acute lymphoblastic leukemia",
+      "split": "test",
+      "stratum": "cancer",
+      "therapeutic_areas_2021": [
+        "OTAR_0000006",
+        "EFO_0005803",
+        "OTAR_0000018",
+        "MONDO_0045024",
+        "EFO_0000540"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0003106",
+      "disease_name": "pneumonia",
+      "split": "train",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "EFO_0005741",
+        "OTAR_0000010"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0003095",
+      "disease_name": "non-alcoholic fatty liver disease",
+      "split": "test",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "EFO_0001379",
+        "EFO_0010282"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0003818",
+      "disease_name": "lung disease",
+      "split": "train",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "OTAR_0000010"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0000632",
+      "disease_name": "oligodendroglioma",
+      "split": "test",
+      "stratum": "cancer",
+      "therapeutic_areas_2021": [
+        "MONDO_0045024",
+        "EFO_0000618"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0000284",
+      "disease_name": "benign prostatic hyperplasia",
+      "split": "train",
+      "stratum": "cancer",
+      "therapeutic_areas_2021": [
+        "OTAR_0000017",
+        "EFO_0009690",
+        "MONDO_0045024"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0000729",
+      "disease_name": "ulcerative colitis",
+      "split": "train",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "OTAR_0000018",
+        "EFO_0000540",
+        "EFO_0010282"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0000228",
+      "disease_name": "adenocarcinoma",
+      "split": "test",
+      "stratum": "cancer",
+      "therapeutic_areas_2021": [
+        "MONDO_0045024"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0000565",
+      "disease_name": "leukemia",
+      "split": "train",
+      "stratum": "cancer",
+      "therapeutic_areas_2021": [
+        "OTAR_0000006",
+        "MONDO_0045024",
+        "EFO_0000540",
+        "EFO_0005803"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0000574",
+      "disease_name": "lymphoma",
+      "split": "test",
+      "stratum": "cancer",
+      "therapeutic_areas_2021": [
+        "OTAR_0000018",
+        "MONDO_0045024",
+        "EFO_0005803"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0004288",
+      "disease_name": "colonic neoplasm",
+      "split": "train",
+      "stratum": "cancer",
+      "therapeutic_areas_2021": [
+        "MONDO_0045024",
+        "EFO_0010282"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0000349",
+      "disease_name": "clear cell renal carcinoma",
+      "split": "test",
+      "stratum": "cancer",
+      "therapeutic_areas_2021": [
+        "EFO_0009690",
+        "MONDO_0045024"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0000198",
+      "disease_name": "myelodysplastic syndrome",
+      "split": "train",
+      "stratum": "cancer",
+      "therapeutic_areas_2021": [
+        "OTAR_0000018",
+        "MONDO_0045024",
+        "EFO_0005803"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0003833",
+      "disease_name": "brain neoplasm",
+      "split": "test",
+      "stratum": "cancer",
+      "therapeutic_areas_2021": [
+        "EFO_0000618",
+        "MONDO_0045024"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0001422",
+      "disease_name": "cirrhosis of liver",
+      "split": "train",
+      "stratum": "cancer",
+      "therapeutic_areas_2021": [
+        "EFO_0001379",
+        "MONDO_0045024",
+        "EFO_0010282"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0004540",
+      "disease_name": "chronic fatigue syndrome",
+      "split": "test",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "OTAR_0000006",
+        "OTAR_0000018",
+        "EFO_0000540"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0002508",
+      "disease_name": "Parkinson's disease",
+      "split": "train",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "OTAR_0000018",
+        "EFO_0000618"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0001663",
+      "disease_name": "prostate carcinoma",
+      "split": "test",
+      "stratum": "cancer",
+      "therapeutic_areas_2021": [
+        "OTAR_0000017",
+        "EFO_0009690",
+        "MONDO_0045024"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0000181",
+      "disease_name": "head and neck squamous cell carcinoma",
+      "split": "train",
+      "stratum": "cancer",
+      "therapeutic_areas_2021": [
+        "MONDO_0045024",
+        "EFO_0010285"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0000232",
+      "disease_name": "adenoma",
+      "split": "test",
+      "stratum": "cancer",
+      "therapeutic_areas_2021": [
+        "MONDO_0045024"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0000691",
+      "disease_name": "sarcoma",
+      "split": "train",
+      "stratum": "cancer",
+      "therapeutic_areas_2021": [
+        "MONDO_0045024"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0005842",
+      "disease_name": "colorectal cancer",
+      "split": "test",
+      "stratum": "cancer",
+      "therapeutic_areas_2021": [
+        "MONDO_0045024",
+        "EFO_0010282"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0003060",
+      "disease_name": "non-small cell lung carcinoma",
+      "split": "train",
+      "stratum": "cancer",
+      "therapeutic_areas_2021": [
+        "OTAR_0000010",
+        "MONDO_0045024"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0000319",
+      "disease_name": "cardiovascular disease",
+      "split": "test",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "EFO_0000319"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0000195",
+      "disease_name": "metabolic syndrome",
+      "split": "train",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "MONDO_0024297"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0003869",
+      "disease_name": "breast neoplasm",
+      "split": "test",
+      "stratum": "cancer",
+      "therapeutic_areas_2021": [
+        "OTAR_0000017",
+        "OTAR_0000010",
+        "MONDO_0045024",
+        "EFO_0010285"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0000400",
+      "disease_name": "diabetes mellitus",
+      "split": "train",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "MONDO_0024297",
+        "EFO_0001379",
+        "EFO_0009605",
+        "EFO_0010282"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0001360",
+      "disease_name": "type II diabetes mellitus",
+      "split": "test",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "MONDO_0024297",
+        "EFO_0001379",
+        "EFO_0009605",
+        "EFO_0010282"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0000707",
+      "disease_name": "squamous cell carcinoma",
+      "split": "train",
+      "stratum": "cancer",
+      "therapeutic_areas_2021": [
+        "MONDO_0045024",
+        "EFO_0010285"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0002517",
+      "disease_name": "pancreatic ductal adenocarcinoma",
+      "split": "test",
+      "stratum": "cancer",
+      "therapeutic_areas_2021": [
+        "MONDO_0045024",
+        "EFO_0001379",
+        "EFO_0009605",
+        "EFO_0010282"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0003882",
+      "disease_name": "osteoporosis",
+      "split": "train",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "OTAR_0000006"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0000708",
+      "disease_name": "squamous cell lung carcinoma",
+      "split": "test",
+      "stratum": "cancer",
+      "therapeutic_areas_2021": [
+        "OTAR_0000010",
+        "MONDO_0045024",
+        "EFO_0010285"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0000756",
+      "disease_name": "melanoma",
+      "split": "train",
+      "stratum": "cancer",
+      "therapeutic_areas_2021": [
+        "MONDO_0045024",
+        "EFO_0001379",
+        "EFO_0010285"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0000681",
+      "disease_name": "renal cell carcinoma",
+      "split": "test",
+      "stratum": "cancer",
+      "therapeutic_areas_2021": [
+        "EFO_0009690",
+        "MONDO_0045024"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0000249",
+      "disease_name": "Alzheimer's disease",
+      "split": "train",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "MONDO_0002025",
+        "EFO_0000618"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0000612",
+      "disease_name": "myocardial infarction",
+      "split": "test",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "OTAR_0000006",
+        "OTAR_0000010",
+        "EFO_0000319"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0000685",
+      "disease_name": "rheumatoid arthritis",
+      "split": "train",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "OTAR_0000006",
+        "EFO_0000540"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0005708",
+      "disease_name": "renal cell adenocarcinoma",
+      "split": "test",
+      "stratum": "cancer",
+      "therapeutic_areas_2021": [
+        "EFO_0009690",
+        "MONDO_0045024"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0001645",
+      "disease_name": "coronary artery disease",
+      "split": "train",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "OTAR_0000010",
+        "EFO_0000319"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0001359",
+      "disease_name": "type I diabetes mellitus",
+      "split": "test",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "MONDO_0024297",
+        "EFO_0001379",
+        "EFO_0000540",
+        "EFO_0009605",
+        "EFO_0010282"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0001064",
+      "disease_name": "Down syndrome",
+      "split": "train",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "OTAR_0000018"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0000537",
+      "disease_name": "hypertension",
+      "split": "test",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "EFO_0000319"
+      ]
+    },
+    {
+      "disease_id_2021": "DOID_7551",
+      "disease_name": "gonorrhea",
+      "split": "train",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "OTAR_0000017",
+        "EFO_0005741",
+        "EFO_0009690"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0003767",
+      "disease_name": "inflammatory bowel disease",
+      "split": "test",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "OTAR_0000018",
+        "EFO_0000540",
+        "EFO_0010282"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0005221",
+      "disease_name": "cholangiocarcinoma",
+      "split": "train",
+      "stratum": "cancer",
+      "therapeutic_areas_2021": [
+        "MONDO_0045024",
+        "EFO_0001379",
+        "EFO_0010282"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0003860",
+      "disease_name": "pancreatic neoplasm",
+      "split": "test",
+      "stratum": "cancer",
+      "therapeutic_areas_2021": [
+        "EFO_0001379",
+        "EFO_0009605",
+        "MONDO_0045024",
+        "EFO_0010282"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0000398",
+      "disease_name": "dermatomyositis",
+      "split": "train",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "OTAR_0000006",
+        "EFO_0009690",
+        "EFO_0000618",
+        "OTAR_0000018",
+        "EFO_0000540",
+        "EFO_0010285"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0003761",
+      "disease_name": "unipolar depression",
+      "split": "test",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "MONDO_0002025",
+        "EFO_0000618"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0000712",
+      "disease_name": "stroke",
+      "split": "train",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "EFO_0000618",
+        "EFO_0000319"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0001066",
+      "disease_name": "experimental autoimmune encephalomyelitis",
+      "split": "test",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "EFO_0005741",
+        "EFO_0000540",
+        "EFO_0000618"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0005543",
+      "disease_name": "glioma",
+      "split": "train",
+      "stratum": "cancer",
+      "therapeutic_areas_2021": [
+        "EFO_0000618",
+        "MONDO_0045024"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0003144",
+      "disease_name": "heart failure",
+      "split": "test",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "OTAR_0000010",
+        "EFO_0000319"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0000186",
+      "disease_name": "invasive breast ductal carcinoma",
+      "split": "train",
+      "stratum": "cancer",
+      "therapeutic_areas_2021": [
+        "OTAR_0000017",
+        "OTAR_0000010",
+        "MONDO_0045024",
+        "EFO_0010285"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0001071",
+      "disease_name": "lung carcinoma",
+      "split": "test",
+      "stratum": "cancer",
+      "therapeutic_areas_2021": [
+        "OTAR_0000010",
+        "MONDO_0045024"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0000616",
+      "disease_name": "neoplasm",
+      "split": "train",
+      "stratum": "cancer",
+      "therapeutic_areas_2021": [
+        "MONDO_0045024"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0001073",
+      "disease_name": "obesity",
+      "split": "test",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "MONDO_0024297"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0000641",
+      "disease_name": "papillary thyroid carcinoma",
+      "split": "train",
+      "stratum": "cancer",
+      "therapeutic_areas_2021": [
+        "MONDO_0045024",
+        "EFO_0001379"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0000508",
+      "disease_name": "genetic disorder",
+      "split": "test",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "OTAR_0000018"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0003758",
+      "disease_name": "autism",
+      "split": "train",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "MONDO_0002025",
+        "EFO_0000618"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0003872",
+      "disease_name": "colitis",
+      "split": "test",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "OTAR_0000018",
+        "EFO_0000540",
+        "EFO_0010282"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0005856",
+      "disease_name": "arthritis",
+      "split": "train",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "OTAR_0000006"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0002939",
+      "disease_name": "medulloblastoma",
+      "split": "test",
+      "stratum": "cancer",
+      "therapeutic_areas_2021": [
+        "MONDO_0045024",
+        "EFO_0000618"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0000621",
+      "disease_name": "neuroblastoma",
+      "split": "train",
+      "stratum": "cancer",
+      "therapeutic_areas_2021": [
+        "MONDO_0045024",
+        "EFO_0000618"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0000673",
+      "disease_name": "prostate adenocarcinoma",
+      "split": "test",
+      "stratum": "cancer",
+      "therapeutic_areas_2021": [
+        "OTAR_0000017",
+        "EFO_0009690",
+        "MONDO_0045024"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0000275",
+      "disease_name": "atrial fibrillation",
+      "split": "train",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "OTAR_0000010",
+        "EFO_0000319"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0000676",
+      "disease_name": "psoriasis",
+      "split": "test",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "OTAR_0000018",
+        "EFO_0000540",
+        "EFO_0010285"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0005922",
+      "disease_name": "esophageal squamous cell carcinoma",
+      "split": "train",
+      "stratum": "cancer",
+      "therapeutic_areas_2021": [
+        "OTAR_0000010",
+        "MONDO_0045024",
+        "EFO_0010285",
+        "EFO_0010282"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0001421",
+      "disease_name": "liver disease",
+      "split": "test",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "EFO_0001379",
+        "EFO_0010282"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0000403",
+      "disease_name": "diffuse large B-cell lymphoma",
+      "split": "train",
+      "stratum": "cancer",
+      "therapeutic_areas_2021": [
+        "OTAR_0000018",
+        "MONDO_0045024",
+        "EFO_0000540",
+        "EFO_0005803"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0000589",
+      "disease_name": "metabolic disease",
+      "split": "test",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "MONDO_0024297"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0000305",
+      "disease_name": "breast carcinoma",
+      "split": "train",
+      "stratum": "cancer",
+      "therapeutic_areas_2021": [
+        "OTAR_0000017",
+        "OTAR_0000010",
+        "MONDO_0045024",
+        "EFO_0010285"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0003885",
+      "disease_name": "multiple sclerosis",
+      "split": "test",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "EFO_0000540",
+        "EFO_0000618"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0003086",
+      "disease_name": "kidney disease",
+      "split": "train",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "EFO_0009690"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0005772",
+      "disease_name": "neurodegenerative disease",
+      "split": "test",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "EFO_0000618"
+      ]
+    },
+    {
+      "disease_id_2021": "EFO_0000771",
+      "disease_name": "bacterial disease",
+      "split": "train",
+      "stratum": "non_cancer",
+      "therapeutic_areas_2021": [
+        "EFO_0005741"
+      ]
     }
   ]
 }

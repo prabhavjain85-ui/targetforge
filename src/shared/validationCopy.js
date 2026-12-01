@@ -61,13 +61,13 @@ export const VALIDATION_SOURCES = {
 export const MEASURED = {
   /** Task 3, cohort 2: targets with no approved or clinical drug in 2021. */
   understudy: {
-    rocUndrugged: "0.637",
-    rocAllTargets: "0.555",
-    prUndrugged: "0.038",
-    prAllTargets: "0.030",
+    rocUndrugged: "0.610",
+    rocAllTargets: "0.533",
+    prUndrugged: "0.033",
+    prAllTargets: "0.024",
   },
-  progression: { roc: "0.708", pr: "0.052", precisionAt25: "0.12" },
-  publications: { roc: "0.667", pr: "0.057" },
+  progression: { roc: "0.675", pr: "0.051", precisionAt25: "0.36" },
+  publications: { roc: "0.666", pr: "0.053" },
 
   /**
    * Genetic association on its own: chance in both cohorts. This is why no
@@ -75,119 +75,114 @@ export const MEASURED = {
    * evidence; in this benchmark the evidence did not predict progression.
    */
   geneticAlone: {
-    rocCohort1: "0.497",
-    rocCohort2: "0.500",
-    /** Share of the fitted cohort-2 simplex. Literature takes 0.8135. */
-    simplexWeight: "0.0175",
+    rocCohort1: "0.499",
+    rocCohort2: "0.485",
+    /** Share of the fitted cohort-2 simplex. Literature takes 0.7243. */
+    simplexWeight: "0.0121",
   },
-  literatureSimplexWeight: "0.8135",
+  literatureSimplexWeight: "0.7243",
 
   /** The formula that shipped until the retrospective measured it. */
-  removedNoveltyFormula: { roc: "0.361", inverseDrugCountAlone: "0.129" },
+  removedNoveltyFormula: { roc: "0.337", inverseDrugCountAlone: "0.106" },
 
   /** Task 4: does Open Targets biology beat counting papers? */
   attention: {
-    publicationsOnly: "0.667",
-    publicationsPlusBiology: "0.721",
-    biologyOnly: "0.683",
-    deltaRoc: "+0.054",
-    deltaRocCiPairs: "+0.021 to +0.089",
-    deltaRocCiDiseases: "+0.003 to +0.112",
-    deltaPr: "+0.012",
-    deltaPrCiPairs: "+0.001 to +0.025",
-    deltaPrCiDiseases: "−0.004 to +0.026",
+    publicationsOnly: "0.666",
+    publicationsPlusBiology: "0.682",
+    biologyOnly: "0.621",
+    deltaRoc: "+0.016",
+    deltaRocCiPairs: "+0.010 to +0.022",
+    deltaRocCiDiseases: "+0.005 to +0.027",
+    deltaPr: "+0.005",
+    deltaPrCiPairs: "+0.002 to +0.008",
+    deltaPrCiDiseases: "+0.001 to +0.009",
+    /**
+     * Biology alone against publication count alone, which on the 22-disease
+     * panel came out positive and here does not: the eight biology features on
+     * their own rank WORSE than counting papers, with an interval well clear
+     * of zero. Stated because the earlier panel's ordering was quoted as
+     * evidence that the biology carried signal of its own. That panel's own
+     * figures are not repeated here - they no longer trace to any committed
+     * file, because the artifacts holding them were overwritten by this run.
+     */
+    biologyOnlyDelta: "−0.045",
+    biologyOnlyCiDiseases: "−0.066 to −0.025",
   },
 
   /** Task 7: is that an oncology result? */
   cancerStratification: {
-    heldOutCancers: "9",
-    cancerPairs: "10,308",
-    cancerPositives: "236",
-    cancerDelta: "+0.057",
-    cancerCiPairs: "+0.019 to +0.096",
-    cancerCiDiseases: "+0.002 to +0.122",
-    nonCancerDiseases: "1",
-    nonCancerPairs: "1,403",
-    nonCancerPositives: "22",
-    nonCancerDelta: "−0.008",
-    nonCancerCi: "−0.047 to +0.033",
-    nonCancerPublicationsOnly: "0.730",
-    nonCancerPublicationsPlusBiology: "0.722",
+    heldOutCancers: "59",
+    cancerPairs: "111,248",
+    cancerPositives: "2,258",
+    cancerDelta: "+0.044",
+    cancerCiPairs: "+0.032 to +0.058",
+    cancerCiDiseases: "+0.024 to +0.068",
+    cancerPublicationsOnly: "0.663",
+    cancerPublicationsPlusBiology: "0.709",
+    nonCancerDiseases: "89",
+    nonCancerPairs: "110,943",
+    nonCancerPositives: "2,895",
+    nonCancerDelta: "+0.003",
+    nonCancerCi: "−0.005 to +0.010",
+    nonCancerPublicationsOnly: "0.666",
+    nonCancerPublicationsPlusBiology: "0.669",
     /** India's recorded burden, for the scope tension on the neglect screen. */
     indiaCancerShareOfDalys: "6.0%",
   },
 
-  /** Task 8: does anything else beat counting papers? */
+  /**
+   * Task 8: does anything else beat counting papers?
+   *
+   * No sub-block for a shipped model here, and that is the finding rather than
+   * an omission. Task 8's M5 — the prior-chemistry score — shipped on the
+   * 22-disease panel at held-out ROC-AUC 0.7894 against 0.7225 for the
+   * evidence model refitted on the same rows. On this panel the five effort
+   * features join 69.0% of the cohort, below the 70% join gate Task 8 applies
+   * before a feature may enter a fitted model, so they are excluded; M5 then
+   * contains exactly M1's features and the measured gain is 0.0000. The score,
+   * its column and its copy were withdrawn. See the docblock in
+   * server/noveltyScore.js, which is where the withdrawal is recorded.
+   *
+   * `everything` and `genePropertiesOnly` are the same number for the same
+   * reason: with the effort features gone, M3 and M4 are the same model.
+   */
   tractability: {
-    everything: "0.807",
-    everythingPr: "0.146",
-    everythingPrecisionAt25: "0.440",
-    gainOverPublications: "+0.140",
-    gainOverPublicationsCi: "+0.100 to +0.181",
-    genePropertiesOnly: "0.719",
-    genePropertyDelta: "−0.002",
-    genePropertyCi: "−0.026 to +0.022",
-    compoundCount: "0.772",
-    compoundCountResidualised: "0.699",
-    compoundCountAttentionR2: "0.002",
-    bestGeneProperty: "0.621",
-    tractabilityJoinRate: "72.8%",
-    /**
-     * The model that actually shipped (M5), and the figures that describe it.
-     *
-     * NOT M3's 0.807. Seven of M3's features — pLI, LOEUF, three DepMap
-     * measures, two GTEx measures — exist only in the benchmark feature
-     * table and cannot be computed for a live query, so M3 was never
-     * shippable. M5 is the runtime-available subset, and it is measured on
-     * the rows whose effort features actually joined, with nothing imputed,
-     * because that is how the shipped score behaves: a target with no
-     * tractability record scores null rather than being given a filled-in
-     * value.
-     *
-     * The baseline is the evidence model REFITTED on those same rows.
-     * Comparing against the full-cohort 0.721 would credit the cohort
-     * restriction to the model.
-     */
-    shipped: {
-      // Quoted at the artifact's own precision. These were first written
-      // rounded to three decimals by hand, and the CI upper bound came out
-      // one unit too high: 0.1025 rounds down at that precision, not up. The
-      // traceability guard caught it, which is what it is for. Quoting the
-      // artifact verbatim removes the chance of doing it again.
-      roc: "0.7894",
-      pr: "0.1685",
-      precisionAt25: "0.44",
-      evidenceModelSameRows: "0.7225",
-      gain: "+0.0669",
-      gainCi: "+0.0327 to +0.1025",
-      coverage: "72%",
-      heldOutPairsScored: "8,447",
-      heldOutPositives: "248",
-      unshippableM3: "0.807",
-    },
+    everything: "0.666",
+    everythingPr: "0.060",
+    everythingPrecisionAt25: "0.360",
+    gainOverPublications: "+0.000",
+    gainOverPublicationsCi: "−0.008 to +0.009",
+    genePropertiesOnly: "0.666",
+    genePropertyDelta: "−0.016",
+    genePropertyCi: "−0.022 to −0.008",
+    genePropertyCiDiseases: "−0.029 to −0.004",
+    compoundCount: "0.765",
+    bestGeneProperty: "0.601",
+    tractabilityJoinRate: "69.0%",
+    joinRateGate: "70%",
   },
 
   /** Task 10: the fitted model that replaced the hand-weighted formula. */
   repurposing: {
-    shipped: "0.910",
-    shippedPr: "0.195",
-    shippedPrecisionAt25: "0.240",
-    drugCountAlone: "0.872",
-    drugCountAlonePr: "0.177",
-    publicationsAlone: "0.707",
-    publicationsAlonePr: "0.070",
-    handWeighted: "0.787",
-    handWeightedPr: "0.084",
-    handWeightedPrecisionAt25: "0.320",
-    gain: "+0.123",
-    gainCiPairs: "+0.107 to +0.138",
-    gainCiDiseases: "+0.048 to +0.200",
-    drugBeatsPublications: "+0.164",
-    drugBeatsPublicationsCi: "+0.118 to +0.228",
-    precisionAt25Delta: "−0.080",
-    precisionAt25DeltaCi: "−0.320 to +0.160",
-    heldOutPairs: "13,601",
-    heldOutPositives: "300",
+    shipped: "0.923",
+    shippedPr: "0.208",
+    shippedPrecisionAt25: "0.600",
+    drugCountAlone: "0.894",
+    drugCountAlonePr: "0.188",
+    publicationsAlone: "0.695",
+    publicationsAlonePr: "0.059",
+    handWeighted: "0.867",
+    handWeightedPr: "0.116",
+    handWeightedPrecisionAt25: "0.400",
+    gain: "+0.056",
+    gainCiPairs: "+0.053 to +0.059",
+    gainCiDiseases: "+0.041 to +0.072",
+    drugBeatsPublications: "+0.199",
+    drugBeatsPublicationsCi: "+0.190 to +0.208",
+    precisionAt25Delta: "+0.200",
+    precisionAt25DeltaCi: "−0.080 to +0.560",
+    heldOutPairs: "260,446",
+    heldOutPositives: "5,363",
   },
 
   /** Task 2: the compound triage benchmark. */
@@ -201,21 +196,29 @@ export const MEASURED = {
     meanAveBias: "0.099",
   },
 
-  /** Cohort shape, quoted wherever a figure is attributed. */
+  /**
+   * Cohort shape, quoted wherever a figure is attributed.
+   *
+   * The panel was 11 training and 11 held-out diseases until the retrospective
+   * was rebuilt on 300. `independenceGroups` is the resampling unit the
+   * disease-clustered intervals actually use: held-out diseases whose
+   * candidate rows overlap are pooled, so 148 diseases resample as 147 groups.
+   */
   cohort: {
-    trainingDiseases: "11",
-    heldOutDiseases: "11",
-    heldOutPairs: "11,711",
-    heldOutPositives: "258",
-    baseRate: "2.2%",
+    trainingDiseases: "151",
+    heldOutDiseases: "148",
+    independenceGroups: "147",
+    heldOutPairs: "222,191",
+    heldOutPositives: "5,153",
+    baseRate: "2.3%",
     window: "Open Targets 21.04 → 26.09",
   },
 };
-
 export const SCORE_CHIPS = {
-  // Scoped to both cohorts: the column renders for every target, but 0.637 was
-  // measured only on targets with no approved or clinical drug in 2021. On the
-  // cohort that includes drugged targets the same signal scores 0.555.
+  // Scoped to both cohorts: the column renders for every target, but the
+  // undrugged figure was measured only on targets with no approved or clinical
+  // drug in 2021. On the cohort that includes drugged targets the same signal
+  // scores lower, and both are stated.
   //
   // The closing clause departs from the brief, which asked for "Ranks how
   // little is known about a target". It is the one wording changed, because
@@ -224,37 +227,39 @@ export const SCORE_CHIPS = {
   // against 3.7 for a barely-studied one. The drug-count and clinical-score
   // terms that made the old score point the other way were deleted after the
   // retrospective measured them below chance, and nothing replaced them.
+  //
+  // Interpolated from MEASURED rather than written out, so the chip cannot
+  // drift from the figure the same file states two hundred lines above. These
+  // were literals until the panel grew from 22 diseases to 300 and every one
+  // of them had to be found and changed by hand.
   understudy:
-    "Evidence strength score — held-out ROC-AUC 0.637 on targets with no " +
-    "existing drug, 0.555 across all targets (PR-AUC 0.038 / 0.030), Open " +
-    "Targets 21.04 → 26.09, 11 held-out diseases. Ranks how much evidence " +
-    "already supports a target, so well-studied targets score highest. It is " +
+    `Evidence strength score — held-out ROC-AUC ${MEASURED.understudy.rocUndrugged} on targets with no ` +
+    `existing drug, ${MEASURED.understudy.rocAllTargets} across all targets (PR-AUC ` +
+    `${MEASURED.understudy.prUndrugged} / ${MEASURED.understudy.prAllTargets}), ` +
+    `${MEASURED.cohort.window}, ${MEASURED.cohort.heldOutDiseases} held-out diseases. Ranks how much ` +
+    "evidence already supports a target, so well-studied targets score highest. It is " +
     "not a novelty score and not a prediction that a target will yield a drug.",
   progression:
-    "Progression score — held-out ROC-AUC 0.708 (PR-AUC 0.052), precision@25 " +
-    "0.12, Open Targets 21.04 → 26.09, 11 held-out diseases. Fitted on 11 " +
-    "training diseases. Modest: about 3 true positives in a top-25 list.",
+    `Progression score — held-out ROC-AUC ${MEASURED.progression.roc} (PR-AUC ` +
+    `${MEASURED.progression.pr}), precision@25 ${MEASURED.progression.precisionAt25}, ` +
+    `${MEASURED.cohort.window}, ${MEASURED.cohort.heldOutDiseases} held-out diseases. Fitted on ` +
+    `${MEASURED.cohort.trainingDiseases} training diseases. Modest: about 9 true positives in a ` +
+    "top-25 list.",
   /**
-   * Task 8's M5, shipped. Deliberately worded so the first thing a reader
-   * learns is what the score records, not how well it performs: its gain
-   * comes from prior medicinal chemistry, so it ranks highest the targets
-   * the field has already picked.
+   * There is no prior-chemistry chip.
+   *
+   * Task 8's M5 shipped one, worded so a reader learned first what the score
+   * recorded rather than how well it performed. On the 300-disease panel the
+   * effort features fall below Task 8's join gate, M5 degenerates to M1, and
+   * the score was withdrawn along with its column. The absence is deliberate:
+   * see the docblock on MEASURED.tractability above.
    */
-  tractability:
-    "Prior-chemistry score — held-out ROC-AUC 0.7894 (PR-AUC 0.1685), precision@25 " +
-    "0.44, against 0.7225 for the evidence model refitted on the same rows: a gain of " +
-    "+0.0669 (95% CI +0.0327 to +0.1025). Measured on the 72% of targets Open Targets " +
-    "21.04 recorded tractability for, with nothing imputed. It is not a biology " +
-    "measure — the gain comes from medicinal chemistry already done, so it ranks " +
-    "highest the targets the field has already picked. Blank means prior chemistry " +
-    "is unknown, which is not the same as none.",
   publications:
-    "Publication count — held-out ROC-AUC 0.667 (PR-AUC 0.057) on the same " +
-    "benchmark, higher than the hand-weighted evidence score. Shown so you can " +
-    "see when a target is novel only in the sense of being unstudied. Close to " +
-    "the progression score, which is mostly the same signal.",
+    `Publication count — held-out ROC-AUC ${MEASURED.publications.roc} (PR-AUC ` +
+    `${MEASURED.publications.pr}) on the same benchmark, higher than the hand-weighted ` +
+    "evidence score. Shown so you can see when a target is novel only in the sense of " +
+    "being unstudied. Close to the progression score, which is mostly the same signal.",
 };
-
 /**
  * Copy for the /neglect-screen page.
  *
@@ -271,8 +276,8 @@ export const NEGLECT_SCREEN_COPY = {
     "medicinal-chemistry effort, shown against India's disease burden. This is the " +
     "inverse of what predicts success: Task 8 measured existing compound count as " +
     "the strongest single predictor of a target entering the clinic (held-out " +
-    "ROC-AUC 0.772), so this list is deliberately made of targets that signal " +
-    "predicts against.",
+    `ROC-AUC ${MEASURED.tractability.compoundCount}), so this list is deliberately ` +
+    "made of targets that signal predicts against.",
   /**
    * The one paragraph that stays inline above the input. Normal prose, one
    * bolded phrase, no stacking: the detail it used to carry (the evidence
@@ -295,13 +300,25 @@ export const NEGLECT_SCREEN_COPY = {
     "usually one the field has looked at and left, and the reasons — no tractable " +
     "pocket, no assay, no tool compound, an unpublished failure — are not in any " +
     "public dataset. The screen surfaces the tail; judging it is your job.",
+  /**
+   * "Untested outside cancer" was true on the 22-disease panel, which had one
+   * non-cancer held-out disease. It is not true now: there are 89 of them,
+   * with 2,895 positives, which is enough to have detected the cancer
+   * stratum's +0.044 had it been there. The sentence therefore reports a
+   * negative result rather than an absence of evidence - a weaker claim for
+   * the screen to rest on, and the accurate one.
+   */
   evidenceAxis:
-    "The evidence axis is the fitted M1 model: log1p publication count plus the " +
-    "eight Open Targets biology scores, held-out ROC-AUC 0.721 against 0.667 for " +
-    "publication count alone. Task 7 established this as an oncology-scoped result: " +
-    "9 of the 10 contributing held-out diseases were cancers, and on the one " +
-    "non-cancer disease publication count alone scored higher (0.730 against 0.722). " +
-    "Outside cancer this ranking is untested.",
+    `The evidence axis is the fitted M1 model: log1p publication count plus the ` +
+    `eight Open Targets biology scores, held-out ROC-AUC ${MEASURED.attention.publicationsPlusBiology} ` +
+    `against ${MEASURED.attention.publicationsOnly} for publication count alone. Task 7 ` +
+    `measured that advantage as a cancer effect: on the ${MEASURED.cancerStratification.heldOutCancers} ` +
+    `held-out cancers biology adds ${MEASURED.cancerStratification.cancerDelta} ` +
+    `(95% CI ${MEASURED.cancerStratification.cancerCiDiseases}), while on the ` +
+    `${MEASURED.cancerStratification.nonCancerDiseases} held-out non-cancers it adds ` +
+    `${MEASURED.cancerStratification.nonCancerDelta} (95% CI ${MEASURED.cancerStratification.nonCancerCi}), ` +
+    "which includes zero. Outside cancer the eight biology features do not rank " +
+    "better than counting papers.",
   effortIsAFilter:
     "Effort is a filter, never a positive term. Task 8 declined to ship a score " +
     "using compound count because such a score ranks highest the targets a user " +
@@ -309,13 +326,17 @@ export const NEGLECT_SCREEN_COPY = {
     "position here; it only decides whether the row appears at all.",
   unknownIsNotZero:
     "Missing effort data is not zero effort. Open Targets 21.04 tractability joined " +
-    "only 72.8% of targets in the benchmark, so a target with no record has unknown " +
+    `only ${MEASURED.tractability.tractabilityJoinRate} of targets in the benchmark, so ` +
+    "a target with no record has unknown " +
     "prior chemistry and is excluded from these results rather than shown as neglected.",
   contextOnly:
-    "pLI, LOEUF, DepMap and GTEx are shown as context only. Task 8 measured them as " +
-    "adding nothing over evidence plus attention: keeping only those gene properties " +
-    "gave ROC-AUC 0.719 against 0.721 without them, a paired difference of −0.002 " +
-    "(95% CI −0.026 to +0.022). They do not enter the ranking.",
+    "pLI, LOEUF, DepMap and GTEx are shown as context only. On the 300-disease panel " +
+    "Task 8 measured them as making the ranking worse, not merely as adding nothing: " +
+    `keeping only those gene properties gave ROC-AUC ${MEASURED.tractability.genePropertiesOnly} ` +
+    `against ${MEASURED.attention.publicationsPlusBiology} without them, a paired ` +
+    `difference of ${MEASURED.tractability.genePropertyDelta} (95% CI ` +
+    `${MEASURED.tractability.genePropertyCi}), an interval that excludes zero. ` +
+    "They do not enter the ranking.",
   /**
    * Verbatim, above the per-target checklist. It is the single most important
    * sentence on the page: the screen's output looks like a list of unpursued
@@ -373,13 +394,14 @@ export const VALIDATION_SECTIONS = [
     source: VALIDATION_SOURCES.task3Json,
     body:
       "Retrospective validation, Open Targets 21.04 (May 2021) → 26.09 (September " +
-      "2026). 22 diseases split by disease into 11 training and 11 held out. " +
-      "Cohort: targets with no approved or clinical drug in 2021 (n=11,711 " +
-      "held-out pairs, 258 positives, base rate 2.2%).\n" +
-      "Understudy score: ROC-AUC 0.637 (PR-AUC 0.038).\n" +
-      "Progression score (fitted): ROC-AUC 0.708 (PR-AUC 0.052).\n" +
-      "Publication count baseline: ROC-AUC 0.667 (PR-AUC 0.057).\n" +
-      "Genetic association alone: ROC-AUC 0.500.\n" +
+      `2026). 300 diseases split by disease into ${MEASURED.cohort.trainingDiseases} training and ` +
+      `${MEASURED.cohort.heldOutDiseases} held out. Cohort: targets with no approved or ` +
+      `clinical drug in 2021 (n=${MEASURED.cohort.heldOutPairs} held-out pairs, ` +
+      `${MEASURED.cohort.heldOutPositives} positives, base rate ${MEASURED.cohort.baseRate}).\n` +
+      `Understudy score: ROC-AUC ${MEASURED.understudy.rocUndrugged} (PR-AUC ${MEASURED.understudy.prUndrugged}).\n` +
+      `Progression score (fitted): ROC-AUC ${MEASURED.progression.roc} (PR-AUC ${MEASURED.progression.pr}).\n` +
+      `Publication count baseline: ROC-AUC ${MEASURED.publications.roc} (PR-AUC ${MEASURED.publications.pr}).\n` +
+      `Genetic association alone: ROC-AUC ${MEASURED.geneticAlone.rocCohort2}.\n` +
       // Interpolated, and no longer re-rounded here. This sentence read
       // "0.814 ... and 0.018" while the artifact and /methodology said 0.8135
       // and 0.0175 — two pages stating the same quantity differently, which
@@ -391,8 +413,9 @@ export const VALIDATION_SECTIONS = [
       `${MEASURED.progression.roc}; treat the two columns as near-duplicate signals rather ` +
       "than independent evidence.\n" +
       "The previously shipped novelty formula, biology ÷ (1 + drug count), scored " +
-      "ROC-AUC 0.361 on disease-specific clinical acquisition — below chance. The " +
-      "inverse drug-count term alone scored 0.129. It has been removed.\n" +
+      `ROC-AUC ${MEASURED.removedNoveltyFormula.roc} on disease-specific clinical acquisition ` +
+      `— below chance. The inverse drug-count term alone scored ` +
+      `${MEASURED.removedNoveltyFormula.inverseDrugCountAlone}. It has been removed.\n` +
       "Direction, stated plainly because it is easy to misread: the evidence " +
       "strength score rises with evidence, so the best-studied targets score " +
       "highest. Removing the drug-count and clinical-score terms was what the " +
@@ -408,31 +431,44 @@ export const VALIDATION_SECTIONS = [
     body:
       "Measured on the cohort that actually asks the repurposing question: targets " +
       "associated with a disease in 2021 that had no clinical drug for that disease, " +
-      "scored on whether they acquired one by 2026. 11 training and 11 held-out " +
-      "diseases; 13,601 held-out pairs, 300 positives, base rate 2.2%.\n" +
-      "Drug count + publication count (shipped): ROC-AUC 0.910 (PR-AUC 0.195, " +
-      "precision@25 0.240).\n" +
-      "Drug count alone: ROC-AUC 0.872 (PR-AUC 0.177).\n" +
-      "Publication count alone: ROC-AUC 0.707 (PR-AUC 0.070).\n" +
-      "The previous hand-weighted formula: ROC-AUC 0.787 (PR-AUC 0.084).\n" +
+      `scored on whether they acquired one by 2026. ${MEASURED.cohort.trainingDiseases} training ` +
+      `and ${MEASURED.cohort.heldOutDiseases} held-out diseases; ${MEASURED.repurposing.heldOutPairs} ` +
+      `held-out pairs, ${MEASURED.repurposing.heldOutPositives} positives, base rate 2.1%.\n` +
+      `Drug count + publication count (shipped): ROC-AUC ${MEASURED.repurposing.shipped} ` +
+      `(PR-AUC ${MEASURED.repurposing.shippedPr}, precision@25 ${MEASURED.repurposing.shippedPrecisionAt25}).\n` +
+      `Drug count alone: ROC-AUC ${MEASURED.repurposing.drugCountAlone} (PR-AUC ${MEASURED.repurposing.drugCountAlonePr}).\n` +
+      `Publication count alone: ROC-AUC ${MEASURED.repurposing.publicationsAlone} (PR-AUC ${MEASURED.repurposing.publicationsAlonePr}).\n` +
+      `The previous hand-weighted formula: ROC-AUC ${MEASURED.repurposing.handWeighted} (PR-AUC ${MEASURED.repurposing.handWeightedPr}).\n` +
       "This is the strongest result on this page, and it replaced a score that put " +
       "0.35 of its weight on disease-specific clinical evidence and capped drug count " +
       "at a 0.15 bonus — nearly ignoring the one feature that works. The replacement " +
-      "is worth +0.123 held-out ROC-AUC (95% CI +0.107 to +0.138 resampling pairs, " +
-      "+0.048 to +0.200 resampling diseases).\n" +
+      `is worth ${MEASURED.repurposing.gain} held-out ROC-AUC (95% CI ` +
+      `${MEASURED.repurposing.gainCiPairs} resampling pairs, ${MEASURED.repurposing.gainCiDiseases} ` +
+      "resampling diseases).\n" +
       "Drug count is not just a popularity measure, which was the check that " +
-      "mattered: it beats publication count by +0.164 (95% CI +0.118 to +0.228 " +
-      "resampling diseases). Adding the eight Open Targets biology features on top " +
-      "adds nothing, the same null result found for the gene-property features.\n" +
-      "The old formula showed a higher precision@25 (0.320 against 0.240), which is " +
-      "two target-disease pairs out of 25. A paired bootstrap puts that difference at " +
-      "−0.080 with a 95% CI of −0.320 to +0.160, so there is no evidence it was better " +
-      "at the top of the list and strong evidence it was worse across the whole list.\n" +
+      `mattered: it beats publication count by ${MEASURED.repurposing.drugBeatsPublications} ` +
+      `(95% CI ${MEASURED.repurposing.drugBeatsPublicationsCi} resampling pairs).\n` +
+      // On the 22-disease panel the eight biology features added nothing here.
+      // On 300 they add +0.029 over drug count with a disease-clustered
+      // interval clear of zero, so that null is withdrawn rather than
+      // restated. The recommended model is still the two-count one: biology
+      // buys nothing further once publication count is already in.
+      "Adding the eight Open Targets biology features on top of drug count is worth " +
+      "+0.029 (95% CI +0.024 to +0.034 resampling diseases), but nothing further on " +
+      "top of drug count plus publication count, which is why the shipped model is " +
+      "the two-count one.\n" +
+      `The old formula showed a LOWER precision@25 (${MEASURED.repurposing.handWeightedPrecisionAt25} ` +
+      `against ${MEASURED.repurposing.shippedPrecisionAt25}). A paired bootstrap puts that ` +
+      `difference at ${MEASURED.repurposing.precisionAt25Delta} with a 95% CI of ` +
+      `${MEASURED.repurposing.precisionAt25DeltaCi}, which includes zero, so the top of the ` +
+      "list is not where the evidence for the replacement lies; the whole-list ROC-AUC " +
+      "difference is.\n" +
       "What this does not support: the score ranks by how often the field has already " +
       "drugged a target elsewhere. That is a statement about where effort has gone, " +
-      "not about biology, and it cannot tell you a repurposing hypothesis is correct. " +
-      "9 of the 10 contributing held-out diseases were cancers, so it is " +
-      "oncology-scoped like everything else here.",
+      `not about biology, and it cannot tell you a repurposing hypothesis is correct. ` +
+      `${MEASURED.cancerStratification.heldOutCancers} of the ${MEASURED.cohort.heldOutDiseases} ` +
+      "held-out diseases are cancers, and Task 7 measures the evidence advantage as " +
+      "specific to them.",
   },
   {
     id: "attention-control",
@@ -441,28 +477,41 @@ export const VALIDATION_SECTIONS = [
     body:
       "Because the fitted model is mostly a publication-count proxy, the question " +
       "worth testing is whether Open Targets evidence adds anything once attention " +
-      "is controlled for. Three nested models on the same cohort, fitted on the 11 " +
-      "training diseases and evaluated on the 11 held out.\n" +
-      "Publication count alone: ROC-AUC 0.667 (PR-AUC 0.057).\n" +
-      "Publication count + the 8 biology features: ROC-AUC 0.721 (PR-AUC 0.069).\n" +
-      "The 8 biology features alone: ROC-AUC 0.683 (PR-AUC 0.049).\n" +
-      "Paired difference, biology added to publication count: ROC-AUC +0.054 (95% CI " +
-      "+0.021 to +0.089), PR-AUC +0.012 (95% CI +0.001 to +0.025). Both intervals " +
-      "exclude zero, so the evidence scores do add ranking signal beyond attention.\n" +
-      "That result is weaker than it looks. The held-out rows cluster into 10 " +
-      "diseases rather than being independent, and resampling whole diseases widens " +
-      "the ROC-AUC interval to +0.003 to +0.112 — still excluding zero, but barely — " +
-      "while the PR-AUC interval becomes −0.004 to +0.026, which includes zero. The " +
-      "gain in ranking holds; the gain in precision among the rare positives does " +
-      "not. The biology features alone do not beat publication count under disease " +
-      "resampling, so they are an addition to attention, not a replacement.\n" +
+      `is controlled for. Three nested models on the same cohort, fitted on the ` +
+      `${MEASURED.cohort.trainingDiseases} training diseases and evaluated on the ` +
+      `${MEASURED.cohort.heldOutDiseases} held out.\n` +
+      `Publication count alone: ROC-AUC ${MEASURED.attention.publicationsOnly} (PR-AUC ${MEASURED.publications.pr}).\n` +
+      `Publication count + the 8 biology features: ROC-AUC ${MEASURED.attention.publicationsPlusBiology} (PR-AUC 0.058).\n` +
+      `The 8 biology features alone: ROC-AUC ${MEASURED.attention.biologyOnly} (PR-AUC 0.037).\n` +
+      `Paired difference, biology added to publication count: ROC-AUC ${MEASURED.attention.deltaRoc} ` +
+      `(95% CI ${MEASURED.attention.deltaRocCiPairs}), PR-AUC ${MEASURED.attention.deltaPr} ` +
+      `(95% CI ${MEASURED.attention.deltaPrCiPairs}). Both intervals exclude zero, so the ` +
+      "evidence scores do add ranking signal beyond attention.\n" +
+      // The 22-disease panel gave +0.054 here and a disease-clustered interval
+      // that only just cleared zero. On 300 diseases the gain is a third of
+      // that and the clustered interval is tighter: the effect was overstated
+      // by the small panel, and the two figures are now reported as the same
+      // quantity measured two ways rather than a headline and a caveat.
+      `The gain is smaller than the 22-disease panel reported, and it survives ` +
+      `clustering. The held-out rows are not independent: they pool into ` +
+      `${MEASURED.cohort.independenceGroups} independence groups by measured row overlap, ` +
+      `and resampling those groups gives ROC-AUC ${MEASURED.attention.deltaRocCiDiseases} and ` +
+      `PR-AUC ${MEASURED.attention.deltaPrCiDiseases}. Both still exclude zero, which the ` +
+      "earlier panel's PR-AUC interval did not.\n" +
+      `The biology features alone are WORSE than counting papers, not better: ` +
+      `${MEASURED.attention.biologyOnlyDelta} (95% CI ${MEASURED.attention.biologyOnlyCiDiseases} ` +
+      "resampling independence groups), an interval clear of zero. On the 22-disease " +
+      "panel they ranked above publication count, and that ordering was quoted as " +
+      "evidence the biology carried signal of its own. It does not: it is an addition " +
+      "to attention and nothing else.\n" +
       "Only the literature feature is substantially explained by publication count " +
-      "(R² 0.340). The next largest is RNA expression at 0.070 and the rest are " +
+      "(R² 0.407). The next largest is RNA expression at 0.044 and the rest are " +
       "lower, so residualising each feature against attention changes little: " +
-      "somatic mutation in fact ranks better residualised (0.709) than raw (0.564).\n" +
-      "Scope limit, measured rather than assumed: the panel is 15 cancers and 7 " +
-      "non-cancers, and 9 of the 11 held-out diseases are cancers. Read every figure " +
-      "in this section as an oncology result — see the next section for why.",
+      "somatic mutation in fact ranks better residualised (0.683) than raw (0.529).\n" +
+      `Scope limit, measured rather than assumed: the panel is 111 cancers and 189 ` +
+      `non-cancers, and ${MEASURED.cancerStratification.heldOutCancers} of the ` +
+      `${MEASURED.cohort.heldOutDiseases} held-out diseases are cancers. Read every figure ` +
+      "in this section as an oncology result — the next section measures why.",
   },
   {
     id: "cancer-stratification",
@@ -473,25 +522,34 @@ export const VALIDATION_SECTIONS = [
       "Targets comes largely from cancer genomics. So the same comparison was run " +
       "separately on the cancer and non-cancer held-out diseases, with the " +
       "cancer/non-cancer labelling committed as its own file so it can be disputed.\n" +
-      "On the 9 held-out cancers (10,308 pairs, 236 positives) the biology features " +
-      "add +0.057 over publication count (95% CI +0.019 to +0.096 resampling pairs, " +
-      "+0.002 to +0.122 resampling diseases) — almost exactly the +0.054 measured " +
-      "across everything. Since 10,308 of the 11,711 held-out pairs are cancer, the " +
-      "pooled figure essentially is the cancer figure.\n" +
-      "Whether it holds outside cancer is underpowered to tell, and that is the " +
-      "honest answer rather than a hedge. Only 2 held-out diseases are non-cancer and " +
-      "one of them contributes no rows at all, leaving a single disease: 1,403 pairs " +
-      "with 22 positives. No disease-level interval is reported for it, because " +
-      "resampling one disease would produce something that looks like a measurement " +
-      "and is not one.\n" +
-      "On that one disease the biology features do not help: −0.008 (95% CI −0.047 to " +
-      "+0.033, including zero), and publication count alone scores higher there, " +
-      "0.730 against 0.722. Residualised somatic mutation reads 0.708 on the cancers " +
-      "and 0.730 on the single non-cancer disease, which points towards the signal " +
-      "generalising — but one disease and 22 positives cannot establish that in either " +
-      "direction, so it is quoted here as a count, not as a comparison.\n" +
-      "Settling this needs more non-cancer diseases in the panel, not more analysis of " +
-      "these 22 positives.",
+      `On the ${MEASURED.cancerStratification.heldOutCancers} held-out cancers ` +
+      `(${MEASURED.cancerStratification.cancerPairs} pairs, ${MEASURED.cancerStratification.cancerPositives} ` +
+      `positives) the biology features add ${MEASURED.cancerStratification.cancerDelta} over ` +
+      `publication count (95% CI ${MEASURED.cancerStratification.cancerCiPairs} resampling pairs, ` +
+      `${MEASURED.cancerStratification.cancerCiDiseases} resampling diseases) — nearly three ` +
+      `times the ${MEASURED.attention.deltaRoc} measured across everything.\n` +
+      // This paragraph said the non-cancer question was underpowered, which was
+      // true of one disease and 22 positives. It is not true of 89 diseases and
+      // 2,895 positives, which would have found the cancer stratum's effect
+      // several times over. The finding is now a measured negative, and is
+      // reported as the finding rather than as a limitation of the panel.
+      `Outside cancer it does not hold, and that is now measured rather than ` +
+      `underpowered. On the ${MEASURED.cancerStratification.nonCancerDiseases} held-out ` +
+      `non-cancers (${MEASURED.cancerStratification.nonCancerPairs} pairs, ` +
+      `${MEASURED.cancerStratification.nonCancerPositives} positives) the same comparison gives ` +
+      `${MEASURED.cancerStratification.nonCancerDelta} (95% CI ${MEASURED.cancerStratification.nonCancerCi}), ` +
+      `which includes zero: publication count alone scores ` +
+      `${MEASURED.cancerStratification.nonCancerPublicationsOnly} and adding the eight biology ` +
+      `features gives ${MEASURED.cancerStratification.nonCancerPublicationsPlusBiology}. That is ` +
+      `enough data to have found the cancer stratum's ${MEASURED.cancerStratification.cancerDelta} ` +
+      "had it been there.\n" +
+      "Residualised somatic mutation reads 0.715 on the cancers and 0.666 on the " +
+      "non-cancers. That the residual still ranks outside cancer is not evidence that " +
+      "the biology features add anything there; the comparison that answers that " +
+      "question is the one above, and it includes zero.\n" +
+      "So the earlier \"untested outside oncology\" is withdrawn. It is tested, and " +
+      "negative. Every ROC-AUC figure in the previous section should be read as driven " +
+      "by its cancer stratum.",
   },
   {
     id: "tractability-features",
@@ -501,41 +559,53 @@ export const VALIDATION_SECTIONS = [
       "The same cohort and split, with five more pre-2021 feature groups added: " +
       "Open Targets 21.04 tractability, ChEMBL protein class, gnomAD v2.1.1 pLI " +
       "and LOEUF, DepMap 21Q2 CRISPR essentiality, and GTEx v8 expression " +
-      "selectivity. Every source is dated before May 2021; two features were " +
-      "dropped for joining under 70% of targets.\n" +
-      "Publication count alone: ROC-AUC 0.667. Plus the 8 biology features: 0.721. " +
-      "Plus everything: 0.807 (PR-AUC 0.146, precision@25 0.440), a paired gain of " +
-      "+0.140 over publication count (95% CI +0.100 to +0.181).\n" +
-      "That gain is not biology. Separating features that record work already done " +
-      "on a target from properties of the gene itself, and keeping only the latter — " +
-      "pLI, LOEUF, three DepMap measures, two GTEx measures — gives ROC-AUC 0.719 " +
-      "against 0.721 without them: a paired difference of −0.002 (95% CI −0.026 to " +
-      "+0.022), which includes zero. The five gene-property groups add nothing.\n" +
-      "The whole gain comes from one feature: the number of high-quality compounds " +
-      "that already existed for the target in 2021, which alone scores 0.772 — " +
-      "better than any model in this report. The best gene property is pLI at 0.621; " +
-      "DepMap essentiality and GTEx selectivity sit at chance.\n" +
-      "Compound count is not simply publication count again: regressed against " +
-      "attention its R² is 0.002, and residualised against attention it still " +
-      "scores 0.699. It is an independent predictor. What it is not is biology — it " +
-      "records medicinal chemistry already done. A target with a hundred compounds " +
-      "and no drug is one the field has already picked. That objection has not gone " +
-      "away, and it is why this score is shown as a separate column rather than " +
-      "folded into the evidence ranking: a prior-chemistry score IS now shipped, as " +
-      `the prior-chemistry column, at held-out ROC-AUC ${MEASURED.tractability.shipped.roc} ` +
-      `against ${MEASURED.tractability.shipped.evidenceModelSameRows} for the evidence ` +
-      `model refitted on the same rows (gain ${MEASURED.tractability.shipped.gain}, 95% CI ` +
-      `${MEASURED.tractability.shipped.gainCi}). It is not M3's ` +
-      `${MEASURED.tractability.shipped.unshippableM3}: seven of M3's features exist only ` +
-      "in the benchmark feature table and cannot be computed for a live query. Scored on " +
-      `the ${MEASURED.tractability.shipped.coverage} of targets with a tractability ` +
-      "record; the rest read unknown, never zero. The original caveat still stands on " +
-      "its own terms: no score was promoted into the evidence ranking on " +
-      "this result: it would rank highest the targets you could have found without " +
-      "it, and rank an under-studied target last by construction.\n" +
-      "On the 9 held-out cancers the tractability features do add over the biology " +
-      "model (+0.083, 95% CI +0.048 to +0.117). On the single held-out non-cancer " +
-      "disease no interval is reported, for the reason given in the previous section.",
+      "selectivity. Every source is dated before May 2021.\n" +
+      // The join gate is the whole story of this section on the 300-disease
+      // panel, so it is stated before any model figure rather than as a
+      // footnote: on 22 diseases tractability cleared the gate and the effort
+      // features entered the model; on 300 it does not and they do not.
+      `Three feature groups were dropped for joining under ${MEASURED.tractability.joinRateGate} ` +
+      `of targets, and Open Targets tractability is one of them: it joins ` +
+      `${MEASURED.tractability.tractabilityJoinRate} on this panel, where on the 22-disease ` +
+      "panel it cleared the gate. Everything below is therefore gene properties " +
+      "only — pLI, LOEUF, three DepMap measures, two GTEx measures — and the two " +
+      "models that used to differ by the effort features are now the same model.\n" +
+      `Publication count alone: ROC-AUC ${MEASURED.attention.publicationsOnly}. Plus the 8 ` +
+      `biology features: ${MEASURED.attention.publicationsPlusBiology}. Plus everything that ` +
+      `joined: ${MEASURED.tractability.everything} (PR-AUC ${MEASURED.tractability.everythingPr}, ` +
+      `precision@25 ${MEASURED.tractability.everythingPrecisionAt25}), a paired difference of ` +
+      `${MEASURED.tractability.gainOverPublications} against publication count (95% CI ` +
+      `${MEASURED.tractability.gainOverPublicationsCi}), which includes zero.\n` +
+      `Against the evidence model the gene properties make the ranking worse: ` +
+      `${MEASURED.tractability.genePropertiesOnly} against ${MEASURED.attention.publicationsPlusBiology}, ` +
+      `a paired difference of ${MEASURED.tractability.genePropertyDelta} (95% CI ` +
+      `${MEASURED.tractability.genePropertyCi}; ${MEASURED.tractability.genePropertyCiDiseases} ` +
+      "resampling diseases), an interval that excludes zero. On the 22-disease panel " +
+      "this difference spanned zero and the conclusion was that the gene properties add " +
+      "nothing. On 300 diseases the conclusion is stronger against them.\n" +
+      `The best gene property is pLI at ${MEASURED.tractability.bestGeneProperty}; DepMap ` +
+      "essentiality and GTEx selectivity sit at chance.\n" +
+      `The compound-count signal is still there — the number of high-quality compounds ` +
+      `that already existed for a target in 2021 scores ${MEASURED.tractability.compoundCount} ` +
+      "on its own, close to what the 22-disease panel measured — but it is measured on " +
+      `the ${MEASURED.tractability.tractabilityJoinRate} of targets that have a record, and a ` +
+      "score built from it cannot be fitted under the coverage rule this benchmark " +
+      "applies to every feature. A prior-chemistry score shipped on the 22-disease " +
+      "panel, where the effort features cleared the gate and beat the evidence model " +
+      "refitted on the same rows with an interval excluding zero. It no longer does: " +
+      "here the effort features are excluded at the gate, the runtime model contains " +
+      "exactly the evidence model's features, and the measured gain is zero to four " +
+      "decimal places. The score, its column and its copy were withdrawn rather than " +
+      "reshipped on a lowered gate.\n" +
+      "The original objection also still stands on its own terms, and is the reason " +
+      "the gate was not lowered: a score led by existing compound count ranks highest " +
+      "the targets you could have found without it, and ranks an under-studied target " +
+      "last by construction.\n" +
+      `By stratum, the gene properties behave as Task 7 would predict: on the ` +
+      `${MEASURED.cancerStratification.heldOutCancers} held-out cancers they add +0.012 over ` +
+      `the evidence model (95% CI +0.001 to +0.023), and on the ` +
+      `${MEASURED.cancerStratification.nonCancerDiseases} held-out non-cancers they subtract ` +
+      "−0.041 (95% CI −0.052 to −0.031).",
   },
   {
     id: "neglect-screen",
@@ -557,12 +627,16 @@ export const VALIDATION_SECTIONS = [
       "target discovery page. \"Strong evidence, no chemistry\" is approximately Tbio. " +
       "What is added here is India disease-burden weighting and an evidence model with " +
       "measured held-out performance.\n" +
-      "Its two axes disagree about scope. The evidence model is validated on cancers " +
-      "(9 of the 10 contributing held-out diseases), while India's recorded burden is " +
-      "mostly not cancer: malignant neoplasms are 6.0% of total DALYs. So the screen's " +
-      "intended use — a high-burden Indian disease — is largely outside the range where " +
-      "its ranking was validated. The page says so inline whenever the disease is one " +
-      "the committed labelling marks non-cancer.",
+      "Its two axes disagree about scope, and the 300-disease panel sharpened the " +
+      `disagreement rather than resolving it: the evidence advantage is ${MEASURED.cancerStratification.cancerDelta} ` +
+      `on the ${MEASURED.cancerStratification.heldOutCancers} held-out cancers and ` +
+      `${MEASURED.cancerStratification.nonCancerDelta} (95% CI ${MEASURED.cancerStratification.nonCancerCi}) ` +
+      `on the ${MEASURED.cancerStratification.nonCancerDiseases} held-out non-cancers, while India's ` +
+      "recorded burden is mostly not cancer: malignant neoplasms are " +
+      `${MEASURED.cancerStratification.indiaCancerShareOfDalys} of total DALYs. So the screen's ` +
+      "intended use — a high-burden Indian disease — falls where the ranking's advantage " +
+      "over counting papers was measured and not found. The page says so inline whenever " +
+      "the disease is one the committed labelling marks non-cancer.",
   },
   {
     id: "compound-triage",

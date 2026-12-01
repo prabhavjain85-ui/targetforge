@@ -1,63 +1,58 @@
 {
   "shippable_runtime_model": {
     "note": "Measured on rows where the five effort features joined, with nothing imputed, because a shipped score shows 'unknown' for a target with no tractability record rather than filling one in. The M1 baseline is recomputed on the same rows so the comparison does not credit the cohort restriction to the model.",
-    "n_test_rows": 8447,
-    "n_test_positives": 248,
-    "coverage_of_test_cohort": 0.7213,
-    "n_train_rows": 9435,
+    "n_test_rows": 222191,
+    "n_test_positives": 5153,
+    "coverage_of_test_cohort": 1,
+    "n_train_rows": 246906,
     "models": {
       "M1_known": {
         "label": "M1 refitted on the effort-known rows",
-        "roc_auc": 0.7225,
-        "pr_auc": 0.0904,
-        "precision_at_25": 0.2,
-        "recall_at_25": 0.0202
+        "roc_auc": 0.6818,
+        "pr_auc": 0.0583,
+        "precision_at_25": 0.44,
+        "recall_at_25": 0.0021
       },
       "M5_known": {
         "label": "runtime-available model (M1 + effort features), effort-known rows only",
-        "roc_auc": 0.7894,
-        "pr_auc": 0.1685,
+        "roc_auc": 0.6818,
+        "pr_auc": 0.0583,
         "precision_at_25": 0.44,
-        "recall_at_25": 0.0444
+        "recall_at_25": 0.0021
       }
     },
     "paired_delta_M5_vs_M1": {
       "n_boot_requested": 2000,
       "n_boot_skipped_degenerate": 0,
       "roc_auc": {
-        "delta": 0.0669,
-        "ci_low": 0.0327,
-        "ci_high": 0.1025,
-        "includes_zero": false,
-        "frac_resamples_delta_le_zero": 0,
+        "delta": 0,
+        "ci_low": 0,
+        "ci_high": 0,
+        "includes_zero": true,
+        "frac_resamples_delta_le_zero": 1,
         "n_resamples_used": 2000
       },
       "pr_auc": {
-        "delta": 0.0781,
-        "ci_low": 0.0421,
-        "ci_high": 0.1181,
-        "includes_zero": false,
-        "frac_resamples_delta_le_zero": 0,
+        "delta": 0,
+        "ci_low": 0,
+        "ci_high": 0,
+        "includes_zero": true,
+        "frac_resamples_delta_le_zero": 1,
         "n_resamples_used": 2000
       }
     },
     "fitted": {
-      "intercept": -1.0025,
+      "intercept": -0.302,
       "coefficients": {
-        "log1p_pub_count": 1.0962,
-        "genetic_association": 0.0257,
-        "genetic_literature": -0.0081,
-        "somatic_mutation": 0.3939,
-        "overall": 0.3058,
-        "literature": 0.2008,
-        "affected_pathway": -0.2474,
-        "animal_model": 0,
-        "rna_expression": -0.032,
-        "tract_sm_clinical_precedence": 0.3755,
-        "tract_ab_clinical_precedence": 1.255,
-        "tract_sm_predicted_tractable": 0.6206,
-        "tract_sm_high_quality_compounds": 0.0451,
-        "tract_sm_genome_member": 0.4894
+        "log1p_pub_count": 1.417,
+        "genetic_association": 0.0715,
+        "genetic_literature": 0.0017,
+        "somatic_mutation": 0.672,
+        "overall": 0.6,
+        "literature": 0.2369,
+        "affected_pathway": -0.128,
+        "animal_model": 0.0268,
+        "rna_expression": -0.0616
       },
       "featureNames": [
         "log1p_pub_count",
@@ -68,23 +63,18 @@
         "literature",
         "affected_pathway",
         "animal_model",
-        "rna_expression",
-        "tract_sm_clinical_precedence",
-        "tract_ab_clinical_precedence",
-        "tract_sm_predicted_tractable",
-        "tract_sm_high_quality_compounds",
-        "tract_sm_genome_member"
+        "rna_expression"
       ]
     }
   },
-  "generated_at": "2026-11-30T14:02:26.630Z",
+  "generated_at": "2026-11-30T18:56:38.649Z",
   "task": "Task 8 — pre-2021 tractability features vs attention",
   "historical_release": "21.04 (2021-05-05)",
   "current_release": "26.09 (2026-09)",
   "cohort": "cohort 2 — targets with drugCount_2021 == 0 (first-in-class progression)",
   "label_key": "acquired_global_from_zero",
-  "n_train_diseases": 11,
-  "n_test_diseases": 11,
+  "n_train_diseases": 151,
+  "n_test_diseases": 148,
   "min_join_rate": 0.7,
   "feature_source_vintage": {
     "ot_21_04": {
@@ -126,161 +116,161 @@
     "n_genes": 17645
   },
   "cohort_coverage": {
-    "n_cohort_rows": 24580,
-    "n_present_in_21_04_target_etl": 24580,
+    "n_cohort_rows": 469097,
+    "n_present_in_21_04_target_etl": 469097,
     "present_rate": 1
   },
   "join_rates": [
     {
       "feature": "tract_sm_min_bucket",
       "kind": "effort",
-      "solo_held_out_roc_auc": 0.6775,
+      "solo_held_out_roc_auc": 0.6907,
       "vintage": "ot_21_04",
-      "n_joined": 9972,
-      "join_rate": 0.4057,
+      "n_joined": 170326,
+      "join_rate": 0.3631,
       "passes_join_gate": false,
       "constant_on_cohort": false,
       "n_distinct_values": 8,
       "included_in_model": false,
-      "excluded_reason": "join rate 40.6% is below the 70% gate"
+      "excluded_reason": "join rate 36.3% is below the 70% gate"
     },
     {
       "feature": "tract_ab_min_bucket",
       "kind": "effort",
-      "solo_held_out_roc_auc": 0.5207,
+      "solo_held_out_roc_auc": 0.5493,
       "vintage": "ot_21_04",
-      "n_joined": 13415,
-      "join_rate": 0.5458,
+      "n_joined": 253245,
+      "join_rate": 0.5399,
       "passes_join_gate": false,
       "constant_on_cohort": false,
       "n_distinct_values": 8,
       "included_in_model": false,
-      "excluded_reason": "join rate 54.6% is below the 70% gate"
+      "excluded_reason": "join rate 54.0% is below the 70% gate"
     },
     {
       "feature": "tract_sm_clinical_precedence",
       "kind": "effort",
-      "solo_held_out_roc_auc": 0.5108,
+      "solo_held_out_roc_auc": 0.5119,
       "vintage": "ot_21_04",
-      "n_joined": 17882,
-      "join_rate": 0.7275,
-      "passes_join_gate": true,
+      "n_joined": 323521,
+      "join_rate": 0.6897,
+      "passes_join_gate": false,
       "constant_on_cohort": false,
       "n_distinct_values": 2,
-      "included_in_model": true,
-      "excluded_reason": null
+      "included_in_model": false,
+      "excluded_reason": "join rate 69.0% is below the 70% gate"
     },
     {
       "feature": "tract_ab_clinical_precedence",
       "kind": "effort",
-      "solo_held_out_roc_auc": 0.5325,
+      "solo_held_out_roc_auc": 0.5302,
       "vintage": "ot_21_04",
-      "n_joined": 17882,
-      "join_rate": 0.7275,
-      "passes_join_gate": true,
+      "n_joined": 323521,
+      "join_rate": 0.6897,
+      "passes_join_gate": false,
       "constant_on_cohort": false,
       "n_distinct_values": 2,
-      "included_in_model": true,
-      "excluded_reason": null
+      "included_in_model": false,
+      "excluded_reason": "join rate 69.0% is below the 70% gate"
     },
     {
       "feature": "tract_sm_predicted_tractable",
       "kind": "effort",
-      "solo_held_out_roc_auc": 0.6706,
+      "solo_held_out_roc_auc": 0.6893,
       "vintage": "ot_21_04",
-      "n_joined": 17882,
-      "join_rate": 0.7275,
-      "passes_join_gate": true,
+      "n_joined": 323521,
+      "join_rate": 0.6897,
+      "passes_join_gate": false,
       "constant_on_cohort": false,
       "n_distinct_values": 2,
-      "included_in_model": true,
-      "excluded_reason": null
+      "included_in_model": false,
+      "excluded_reason": "join rate 69.0% is below the 70% gate"
     },
     {
       "feature": "tract_sm_high_quality_compounds",
       "kind": "effort",
-      "solo_held_out_roc_auc": 0.772,
+      "solo_held_out_roc_auc": 0.7648,
       "vintage": "ot_21_04",
-      "n_joined": 17882,
-      "join_rate": 0.7275,
-      "passes_join_gate": true,
+      "n_joined": 323521,
+      "join_rate": 0.6897,
+      "passes_join_gate": false,
       "constant_on_cohort": false,
-      "n_distinct_values": 212,
-      "included_in_model": true,
-      "excluded_reason": null
+      "n_distinct_values": 236,
+      "included_in_model": false,
+      "excluded_reason": "join rate 69.0% is below the 70% gate"
     },
     {
       "feature": "tract_sm_genome_member",
       "kind": "effort",
-      "solo_held_out_roc_auc": 0.676,
+      "solo_held_out_roc_auc": 0.6829,
       "vintage": "ot_21_04",
-      "n_joined": 17882,
-      "join_rate": 0.7275,
-      "passes_join_gate": true,
+      "n_joined": 323521,
+      "join_rate": 0.6897,
+      "passes_join_gate": false,
       "constant_on_cohort": false,
       "n_distinct_values": 2,
-      "included_in_model": true,
-      "excluded_reason": null
+      "included_in_model": false,
+      "excluded_reason": "join rate 69.0% is below the 70% gate"
     },
     {
       "feature": "pli",
       "kind": "biology",
-      "solo_held_out_roc_auc": 0.6207,
+      "solo_held_out_roc_auc": 0.6011,
       "vintage": "gnomad_v2_1_1",
-      "n_joined": 24321,
-      "join_rate": 0.9895,
+      "n_joined": 437557,
+      "join_rate": 0.9328,
       "passes_join_gate": true,
       "constant_on_cohort": false,
-      "n_distinct_values": 6626,
+      "n_distinct_values": 15348,
       "included_in_model": true,
       "excluded_reason": null
     },
     {
       "feature": "loeuf",
       "kind": "biology",
-      "solo_held_out_roc_auc": 0.4087,
+      "solo_held_out_roc_auc": 0.4324,
       "vintage": "gnomad_v2_1_1",
-      "n_joined": 24321,
-      "join_rate": 0.9895,
+      "n_joined": 437557,
+      "join_rate": 0.9328,
       "passes_join_gate": true,
       "constant_on_cohort": false,
-      "n_distinct_values": 1802,
+      "n_distinct_values": 1942,
       "included_in_model": true,
       "excluded_reason": null
     },
     {
       "feature": "depmap_mean_gene_effect",
       "kind": "biology",
-      "solo_held_out_roc_auc": 0.4974,
+      "solo_held_out_roc_auc": 0.4993,
       "vintage": "depmap_21q2",
-      "n_joined": 23913,
-      "join_rate": 0.9729,
+      "n_joined": 428021,
+      "join_rate": 0.9124,
       "passes_join_gate": true,
       "constant_on_cohort": false,
-      "n_distinct_values": 4470,
+      "n_distinct_values": 6667,
       "included_in_model": true,
       "excluded_reason": null
     },
     {
       "feature": "depmap_frac_dependent_lines",
       "kind": "biology",
-      "solo_held_out_roc_auc": 0.5395,
+      "solo_held_out_roc_auc": 0.5407,
       "vintage": "depmap_21q2",
-      "n_joined": 23913,
-      "join_rate": 0.9729,
+      "n_joined": 428021,
+      "join_rate": 0.9124,
       "passes_join_gate": true,
       "constant_on_cohort": false,
-      "n_distinct_values": 615,
+      "n_distinct_values": 797,
       "included_in_model": true,
       "excluded_reason": null
     },
     {
       "feature": "depmap_common_essential",
       "kind": "biology",
-      "solo_held_out_roc_auc": 0.4796,
+      "solo_held_out_roc_auc": 0.5003,
       "vintage": "depmap_21q2",
-      "n_joined": 23913,
-      "join_rate": 0.9729,
+      "n_joined": 428021,
+      "join_rate": 0.9124,
       "passes_join_gate": true,
       "constant_on_cohort": false,
       "n_distinct_values": 2,
@@ -290,23 +280,23 @@
     {
       "feature": "gtex_tau",
       "kind": "biology",
-      "solo_held_out_roc_auc": 0.5131,
+      "solo_held_out_roc_auc": 0.4731,
       "vintage": "gtex_v8",
-      "n_joined": 24517,
-      "join_rate": 0.9974,
+      "n_joined": 463061,
+      "join_rate": 0.9871,
       "passes_join_gate": true,
       "constant_on_cohort": false,
-      "n_distinct_values": 4857,
+      "n_distinct_values": 7917,
       "included_in_model": true,
       "excluded_reason": null
     },
     {
       "feature": "gtex_n_tissues_above_1tpm",
       "kind": "biology",
-      "solo_held_out_roc_auc": 0.5191,
+      "solo_held_out_roc_auc": 0.5557,
       "vintage": "gtex_v8",
-      "n_joined": 24563,
-      "join_rate": 0.9993,
+      "n_joined": 466907,
+      "join_rate": 0.9953,
       "passes_join_gate": true,
       "constant_on_cohort": false,
       "n_distinct_values": 55,
@@ -316,206 +306,146 @@
     {
       "feature": "protein_class_l1 (8 indicators)",
       "vintage": "ot_21_04",
-      "n_joined": 7967,
-      "join_rate": 0.3241,
+      "n_joined": 132674,
+      "join_rate": 0.2828,
       "passes_join_gate": false,
       "constant_on_cohort": false,
       "n_distinct_values": 15,
       "included_in_model": false,
-      "excluded_reason": "join rate 32.4% is below the 70% gate"
+      "excluded_reason": "join rate 28.3% is below the 70% gate"
     }
   ],
   "solo_held_out_roc_auc": {
-    "tract_sm_min_bucket": 0.6775,
-    "tract_ab_min_bucket": 0.5207,
-    "tract_sm_clinical_precedence": 0.5108,
-    "tract_ab_clinical_precedence": 0.5325,
-    "tract_sm_predicted_tractable": 0.6706,
-    "tract_sm_high_quality_compounds": 0.772,
-    "tract_sm_genome_member": 0.676,
-    "pli": 0.6207,
-    "loeuf": 0.4087,
-    "depmap_mean_gene_effect": 0.4974,
-    "depmap_frac_dependent_lines": 0.5395,
-    "depmap_common_essential": 0.4796,
-    "gtex_tau": 0.5131,
-    "gtex_n_tissues_above_1tpm": 0.5191
+    "tract_sm_min_bucket": 0.6907,
+    "tract_ab_min_bucket": 0.5493,
+    "tract_sm_clinical_precedence": 0.5119,
+    "tract_ab_clinical_precedence": 0.5302,
+    "tract_sm_predicted_tractable": 0.6893,
+    "tract_sm_high_quality_compounds": 0.7648,
+    "tract_sm_genome_member": 0.6829,
+    "pli": 0.6011,
+    "loeuf": 0.4324,
+    "depmap_mean_gene_effect": 0.4993,
+    "depmap_frac_dependent_lines": 0.5407,
+    "depmap_common_essential": 0.5003,
+    "gtex_tau": 0.4731,
+    "gtex_n_tissues_above_1tpm": 0.5557
   },
   "residualised": [
-    {
-      "feature": "tract_sm_clinical_precedence",
-      "kind": "effort",
-      "regression_on_log1p_pub_count": {
-        "slope": -0.0005,
-        "intercept": 0.0021,
-        "r2": 0.0001
-      },
-      "held_out_roc_auc_raw": 0.5108,
-      "held_out_roc_auc_residual": 0.6779,
-      "held_out_pr_auc_residual": 0.0702
-    },
-    {
-      "feature": "tract_ab_clinical_precedence",
-      "kind": "effort",
-      "regression_on_log1p_pub_count": {
-        "slope": 0.0007,
-        "intercept": 0.0051,
-        "r2": 0.0001
-      },
-      "held_out_roc_auc_raw": 0.5325,
-      "held_out_roc_auc_residual": 0.3801,
-      "held_out_pr_auc_residual": 0.0325
-    },
-    {
-      "feature": "tract_sm_predicted_tractable",
-      "kind": "effort",
-      "regression_on_log1p_pub_count": {
-        "slope": 0.0603,
-        "intercept": 0.2039,
-        "r2": 0.012
-      },
-      "held_out_roc_auc_raw": 0.6706,
-      "held_out_roc_auc_residual": 0.6014,
-      "held_out_pr_auc_residual": 0.0334
-    },
-    {
-      "feature": "tract_sm_high_quality_compounds",
-      "kind": "effort",
-      "regression_on_log1p_pub_count": {
-        "slope": 4.5472,
-        "intercept": 10.023,
-        "r2": 0.0016
-      },
-      "held_out_roc_auc_raw": 0.772,
-      "held_out_roc_auc_residual": 0.699,
-      "held_out_pr_auc_residual": 0.1234
-    },
-    {
-      "feature": "tract_sm_genome_member",
-      "kind": "effort",
-      "regression_on_log1p_pub_count": {
-        "slope": 0.0455,
-        "intercept": 0.1129,
-        "r2": 0.0101
-      },
-      "held_out_roc_auc_raw": 0.676,
-      "held_out_roc_auc_residual": 0.5949,
-      "held_out_pr_auc_residual": 0.0418
-    },
     {
       "feature": "pli",
       "kind": "biology",
       "regression_on_log1p_pub_count": {
-        "slope": -0.0219,
-        "intercept": 0.3536,
-        "r2": 0.0016
+        "slope": 0.0137,
+        "intercept": 0.277,
+        "r2": 0.001
       },
-      "held_out_roc_auc_raw": 0.6229,
-      "held_out_roc_auc_residual": 0.6487,
-      "held_out_pr_auc_residual": 0.0458
+      "held_out_roc_auc_raw": 0.5888,
+      "held_out_roc_auc_residual": 0.5397,
+      "held_out_pr_auc_residual": 0.0274
     },
     {
       "feature": "loeuf",
       "kind": "biology",
       "regression_on_log1p_pub_count": {
-        "slope": 0.0518,
-        "intercept": 0.7249,
-        "r2": 0.0072
+        "slope": 0.005,
+        "intercept": 0.8097,
+        "r2": 0.0001
       },
-      "held_out_roc_auc_raw": 0.4067,
-      "held_out_roc_auc_residual": 0.3849,
-      "held_out_pr_auc_residual": 0.017
+      "held_out_roc_auc_raw": 0.4041,
+      "held_out_roc_auc_residual": 0.4021,
+      "held_out_pr_auc_residual": 0.018
     },
     {
       "feature": "depmap_mean_gene_effect",
       "kind": "biology",
       "regression_on_log1p_pub_count": {
-        "slope": 0.0101,
-        "intercept": -0.1555,
-        "r2": 0.0006
+        "slope": -0.0067,
+        "intercept": -0.1216,
+        "r2": 0.0004
       },
-      "held_out_roc_auc_raw": 0.4996,
-      "held_out_roc_auc_residual": 0.489,
-      "held_out_pr_auc_residual": 0.0216
+      "held_out_roc_auc_raw": 0.5029,
+      "held_out_roc_auc_residual": 0.5116,
+      "held_out_pr_auc_residual": 0.026
     },
     {
       "feature": "depmap_frac_dependent_lines",
       "kind": "biology",
       "regression_on_log1p_pub_count": {
-        "slope": -0.0074,
-        "intercept": 0.1187,
-        "r2": 0.0004
+        "slope": 0.0061,
+        "intercept": 0.0885,
+        "r2": 0.0005
       },
-      "held_out_roc_auc_raw": 0.5351,
-      "held_out_roc_auc_residual": 0.5994,
-      "held_out_pr_auc_residual": 0.0381
+      "held_out_roc_auc_raw": 0.5263,
+      "held_out_roc_auc_residual": 0.4454,
+      "held_out_pr_auc_residual": 0.0228
     },
     {
       "feature": "depmap_common_essential",
       "kind": "biology",
       "regression_on_log1p_pub_count": {
-        "slope": -0.0064,
-        "intercept": 0.121,
-        "r2": 0.0003
+        "slope": 0.0062,
+        "intercept": 0.0933,
+        "r2": 0.0004
       },
-      "held_out_roc_auc_raw": 0.4796,
-      "held_out_roc_auc_residual": 0.6138,
-      "held_out_pr_auc_residual": 0.0323
+      "held_out_roc_auc_raw": 0.5003,
+      "held_out_roc_auc_residual": 0.3577,
+      "held_out_pr_auc_residual": 0.0177
     },
     {
       "feature": "gtex_tau",
       "kind": "biology",
       "regression_on_log1p_pub_count": {
-        "slope": 0.0199,
-        "intercept": 0.4781,
-        "r2": 0.004
+        "slope": -0.0101,
+        "intercept": 0.5406,
+        "r2": 0.0014
       },
-      "held_out_roc_auc_raw": 0.5114,
-      "held_out_roc_auc_residual": 0.488,
-      "held_out_pr_auc_residual": 0.02
+      "held_out_roc_auc_raw": 0.4661,
+      "held_out_roc_auc_residual": 0.474,
+      "held_out_pr_auc_residual": 0.0226
     },
     {
       "feature": "gtex_n_tissues_above_1tpm",
       "kind": "biology",
       "regression_on_log1p_pub_count": {
-        "slope": -1.7502,
-        "intercept": 43.9905,
-        "r2": 0.0062
+        "slope": 1.0603,
+        "intercept": 37.8689,
+        "r2": 0.0027
       },
-      "held_out_roc_auc_raw": 0.5187,
-      "held_out_roc_auc_residual": 0.5968,
-      "held_out_pr_auc_residual": 0.053
+      "held_out_roc_auc_raw": 0.554,
+      "held_out_roc_auc_residual": 0.4996,
+      "held_out_pr_auc_residual": 0.0215
     }
   ],
   "per_stratum": {
     "cancer": {
-      "n_diseases": 9,
-      "n_total": 10308,
-      "n_positives": 236,
+      "n_diseases": 59,
+      "n_total": 111248,
+      "n_positives": 2258,
       "models": {
         "M0": {
-          "roc_auc": 0.6655,
-          "pr_auc": 0.06,
-          "precision_at_25": 0.08,
-          "recall_at_25": 0.0085
+          "roc_auc": 0.6633,
+          "pr_auc": 0.0615,
+          "precision_at_25": 0.32,
+          "recall_at_25": 0.0035
         },
         "M1": {
-          "roc_auc": 0.722,
-          "pr_auc": 0.0733,
-          "precision_at_25": 0.24,
-          "recall_at_25": 0.0254
+          "roc_auc": 0.7086,
+          "pr_auc": 0.0692,
+          "precision_at_25": 0.48,
+          "recall_at_25": 0.0053
         },
         "M3": {
-          "roc_auc": 0.8052,
-          "pr_auc": 0.1473,
-          "precision_at_25": 0.44,
-          "recall_at_25": 0.0466
+          "roc_auc": 0.7209,
+          "pr_auc": 0.0759,
+          "precision_at_25": 0.36,
+          "recall_at_25": 0.004
         },
         "M4": {
-          "roc_auc": 0.7139,
-          "pr_auc": 0.0772,
-          "precision_at_25": 0.2,
-          "recall_at_25": 0.0212
+          "roc_auc": 0.7209,
+          "pr_auc": 0.0759,
+          "precision_at_25": 0.36,
+          "recall_at_25": 0.004
         }
       },
       "paired_deltas": {
@@ -523,17 +453,17 @@
           "n_boot_requested": 2000,
           "n_boot_skipped_degenerate": 0,
           "roc_auc": {
-            "delta": 0.0832,
-            "ci_low": 0.0475,
-            "ci_high": 0.1168,
+            "delta": 0.0123,
+            "ci_low": 0.0014,
+            "ci_high": 0.0228,
             "includes_zero": false,
-            "frac_resamples_delta_le_zero": 0,
+            "frac_resamples_delta_le_zero": 0.014,
             "n_resamples_used": 2000
           },
           "pr_auc": {
-            "delta": 0.074,
-            "ci_low": 0.0385,
-            "ci_high": 0.1137,
+            "delta": 0.0067,
+            "ci_low": 0.0028,
+            "ci_high": 0.0101,
             "includes_zero": false,
             "frac_resamples_delta_le_zero": 0,
             "n_resamples_used": 2000
@@ -543,17 +473,17 @@
           "n_boot_requested": 2000,
           "n_boot_skipped_degenerate": 0,
           "roc_auc": {
-            "delta": 0.1397,
-            "ci_low": 0.0939,
-            "ci_high": 0.1845,
+            "delta": 0.0576,
+            "ci_low": 0.0419,
+            "ci_high": 0.0729,
             "includes_zero": false,
             "frac_resamples_delta_le_zero": 0,
             "n_resamples_used": 2000
           },
           "pr_auc": {
-            "delta": 0.0872,
-            "ci_low": 0.051,
-            "ci_high": 0.1281,
+            "delta": 0.0144,
+            "ci_low": 0.0084,
+            "ci_high": 0.0212,
             "includes_zero": false,
             "frac_resamples_delta_le_zero": 0,
             "n_resamples_used": 2000
@@ -561,49 +491,44 @@
         }
       },
       "solo_held_out_roc_auc": {
-        "tract_sm_clinical_precedence": 0.5119,
-        "tract_ab_clinical_precedence": 0.5316,
-        "tract_sm_predicted_tractable": 0.6658,
-        "tract_sm_high_quality_compounds": 0.7734,
-        "tract_sm_genome_member": 0.6734,
-        "pli": 0.6276,
-        "loeuf": 0.401,
-        "depmap_mean_gene_effect": 0.4939,
-        "depmap_frac_dependent_lines": 0.5443,
-        "depmap_common_essential": 0.4849,
-        "gtex_tau": 0.5073,
-        "gtex_n_tissues_above_1tpm": 0.5192
+        "pli": 0.6538,
+        "loeuf": 0.3525,
+        "depmap_mean_gene_effect": 0.475,
+        "depmap_frac_dependent_lines": 0.575,
+        "depmap_common_essential": 0.5106,
+        "gtex_tau": 0.4189,
+        "gtex_n_tissues_above_1tpm": 0.5981
       },
       "clustered_withheld": null
     },
     "non_cancer": {
-      "n_diseases": 1,
-      "n_total": 1403,
-      "n_positives": 22,
+      "n_diseases": 89,
+      "n_total": 110943,
+      "n_positives": 2895,
       "models": {
         "M0": {
-          "roc_auc": 0.7295,
-          "pr_auc": 0.0549,
-          "precision_at_25": 0,
-          "recall_at_25": 0
+          "roc_auc": 0.6664,
+          "pr_auc": 0.0516,
+          "precision_at_25": 0.08,
+          "recall_at_25": 0.0007
         },
         "M1": {
-          "roc_auc": 0.722,
-          "pr_auc": 0.0521,
-          "precision_at_25": 0,
-          "recall_at_25": 0
+          "roc_auc": 0.6694,
+          "pr_auc": 0.052,
+          "precision_at_25": 0.16,
+          "recall_at_25": 0.0014
         },
         "M3": {
-          "roc_auc": 0.8259,
-          "pr_auc": 0.1643,
-          "precision_at_25": 0.24,
-          "recall_at_25": 0.2727
+          "roc_auc": 0.6281,
+          "pr_auc": 0.0496,
+          "precision_at_25": 0.28,
+          "recall_at_25": 0.0024
         },
         "M4": {
-          "roc_auc": 0.7849,
-          "pr_auc": 0.0548,
-          "precision_at_25": 0.04,
-          "recall_at_25": 0.0455
+          "roc_auc": 0.6281,
+          "pr_auc": 0.0496,
+          "precision_at_25": 0.28,
+          "recall_at_25": 0.0024
         }
       },
       "paired_deltas": {
@@ -611,19 +536,19 @@
           "n_boot_requested": 2000,
           "n_boot_skipped_degenerate": 0,
           "roc_auc": {
-            "delta": 0.104,
-            "ci_low": -0.0177,
-            "ci_high": 0.24,
-            "includes_zero": true,
-            "frac_resamples_delta_le_zero": 0.0485,
+            "delta": -0.0413,
+            "ci_low": -0.0522,
+            "ci_high": -0.0306,
+            "includes_zero": false,
+            "frac_resamples_delta_le_zero": 1,
             "n_resamples_used": 2000
           },
           "pr_auc": {
-            "delta": 0.1122,
-            "ci_low": 0.0267,
-            "ci_high": 0.2778,
-            "includes_zero": false,
-            "frac_resamples_delta_le_zero": 0.0005,
+            "delta": -0.0023,
+            "ci_low": -0.0053,
+            "ci_high": 0.0003,
+            "includes_zero": true,
+            "frac_resamples_delta_le_zero": 0.951,
             "n_resamples_used": 2000
           }
         },
@@ -631,49 +556,38 @@
           "n_boot_requested": 2000,
           "n_boot_skipped_degenerate": 0,
           "roc_auc": {
-            "delta": 0.0964,
-            "ci_low": -0.0064,
-            "ci_high": 0.2137,
-            "includes_zero": true,
-            "frac_resamples_delta_le_zero": 0.0395,
+            "delta": -0.0383,
+            "ci_low": -0.0497,
+            "ci_high": -0.0261,
+            "includes_zero": false,
+            "frac_resamples_delta_le_zero": 1,
             "n_resamples_used": 2000
           },
           "pr_auc": {
-            "delta": 0.1094,
-            "ci_low": 0.0251,
-            "ci_high": 0.2724,
-            "includes_zero": false,
-            "frac_resamples_delta_le_zero": 0.0005,
+            "delta": -0.0019,
+            "ci_low": -0.005,
+            "ci_high": 0.0013,
+            "includes_zero": true,
+            "frac_resamples_delta_le_zero": 0.8875,
             "n_resamples_used": 2000
           }
         }
       },
       "solo_held_out_roc_auc": {
-        "tract_sm_clinical_precedence": 0.4993,
-        "tract_ab_clinical_precedence": 0.5429,
-        "tract_sm_predicted_tractable": 0.7218,
-        "tract_sm_high_quality_compounds": 0.7565,
-        "tract_sm_genome_member": 0.7032,
-        "pli": 0.5677,
-        "loeuf": 0.4727,
-        "depmap_mean_gene_effect": 0.557,
-        "depmap_frac_dependent_lines": 0.4379,
-        "depmap_common_essential": 0.4254,
-        "gtex_tau": 0.5481,
-        "gtex_n_tissues_above_1tpm": 0.5198
+        "pli": 0.5412,
+        "loeuf": 0.4398,
+        "depmap_mean_gene_effect": 0.5225,
+        "depmap_frac_dependent_lines": 0.4913,
+        "depmap_common_essential": 0.4934,
+        "gtex_tau": 0.5018,
+        "gtex_n_tissues_above_1tpm": 0.5201
       },
-      "clustered_withheld": "only 2 held-out disease(s) in this stratum"
+      "clustered_withheld": null
     }
   },
   "cancer_labels_source": "benchmark/docking/data/disease_cancer_labels.json",
   "feature_kinds": {
-    "effort": [
-      "tract_sm_clinical_precedence",
-      "tract_ab_clinical_precedence",
-      "tract_sm_predicted_tractable",
-      "tract_sm_high_quality_compounds",
-      "tract_sm_genome_member"
-    ],
+    "effort": [],
     "biology": [
       "pli",
       "loeuf",
@@ -739,11 +653,6 @@
         "affected_pathway",
         "animal_model",
         "rna_expression",
-        "tract_sm_clinical_precedence",
-        "tract_ab_clinical_precedence",
-        "tract_sm_predicted_tractable",
-        "tract_sm_high_quality_compounds",
-        "tract_sm_genome_member",
         "pli",
         "loeuf",
         "depmap_mean_gene_effect",
@@ -764,100 +673,95 @@
         "literature",
         "affected_pathway",
         "animal_model",
-        "rna_expression",
-        "tract_sm_clinical_precedence",
-        "tract_ab_clinical_precedence",
-        "tract_sm_predicted_tractable",
-        "tract_sm_high_quality_compounds",
-        "tract_sm_genome_member"
+        "rna_expression"
       ]
     }
   },
   "train": {
-    "n_total": 12869,
-    "n_positives": 399,
+    "n_total": 246906,
+    "n_positives": 5020,
     "models": {
       "M0": {
         "label": "publication_count alone",
-        "roc_auc": 0.6837,
-        "pr_auc": 0.0742,
-        "precision_at_25": 0.04,
-        "recall_at_25": 0.0025
+        "roc_auc": 0.6573,
+        "pr_auc": 0.0413,
+        "precision_at_25": 0.24,
+        "recall_at_25": 0.0012
       },
       "M1": {
         "label": "publication_count + 8 biology features",
-        "roc_auc": 0.7223,
-        "pr_auc": 0.0744,
-        "precision_at_25": 0.08,
-        "recall_at_25": 0.005
+        "roc_auc": 0.6769,
+        "pr_auc": 0.0505,
+        "precision_at_25": 0.36,
+        "recall_at_25": 0.0018
       },
       "M3": {
         "label": "publication_count + 8 biology features + tractability features",
-        "roc_auc": 0.8299,
-        "pr_auc": 0.214,
-        "precision_at_25": 0.52,
-        "recall_at_25": 0.0326
+        "roc_auc": 0.6729,
+        "pr_auc": 0.0533,
+        "precision_at_25": 0.36,
+        "recall_at_25": 0.0018
       },
       "M4": {
         "label": "publication_count + 8 biology features + gene-property features only (no effort proxies)",
-        "roc_auc": 0.6918,
-        "pr_auc": 0.072,
-        "precision_at_25": 0.08,
-        "recall_at_25": 0.005
+        "roc_auc": 0.6729,
+        "pr_auc": 0.0533,
+        "precision_at_25": 0.36,
+        "recall_at_25": 0.0018
       },
       "M5": {
         "label": "publication_count + 8 biology features + effort features only (the runtime-available subset of M3)",
-        "roc_auc": 0.8314,
-        "pr_auc": 0.2144,
-        "precision_at_25": 0.52,
-        "recall_at_25": 0.0326
+        "roc_auc": 0.6769,
+        "pr_auc": 0.0505,
+        "precision_at_25": 0.36,
+        "recall_at_25": 0.0018
       }
     }
   },
   "held_out": {
-    "n_total": 11711,
-    "n_positives": 258,
-    "prevalence": 0.022,
+    "n_total": 222191,
+    "n_positives": 5153,
+    "prevalence": 0.0232,
     "models": {
       "M0": {
         "label": "publication_count alone",
         "n_features": 1,
-        "roc_auc": 0.6672,
-        "pr_auc": 0.0572,
-        "precision_at_25": 0.04,
-        "recall_at_25": 0.0039
+        "roc_auc": 0.6657,
+        "pr_auc": 0.0534,
+        "precision_at_25": 0.2,
+        "recall_at_25": 0.001
       },
       "M1": {
         "label": "publication_count + 8 biology features",
         "n_features": 9,
-        "roc_auc": 0.7214,
-        "pr_auc": 0.069,
-        "precision_at_25": 0.24,
-        "recall_at_25": 0.0233
+        "roc_auc": 0.6818,
+        "pr_auc": 0.0583,
+        "precision_at_25": 0.44,
+        "recall_at_25": 0.0021
       },
       "M3": {
         "label": "publication_count + 8 biology features + tractability features",
-        "n_features": 21,
-        "roc_auc": 0.807,
-        "pr_auc": 0.146,
-        "precision_at_25": 0.44,
-        "recall_at_25": 0.0426
+        "n_features": 16,
+        "roc_auc": 0.666,
+        "pr_auc": 0.0605,
+        "precision_at_25": 0.36,
+        "recall_at_25": 0.0017
       },
       "M4": {
         "label": "publication_count + 8 biology features + gene-property features only (no effort proxies)",
         "n_features": 16,
-        "roc_auc": 0.7194,
-        "pr_auc": 0.0731,
-        "precision_at_25": 0.2,
-        "recall_at_25": 0.0194
+        "roc_auc": 0.666,
+        "pr_auc": 0.0605,
+        "precision_at_25": 0.36,
+        "recall_at_25": 0.0017
       },
       "M5": {
         "label": "publication_count + 8 biology features + effort features only (the runtime-available subset of M3)",
-        "n_features": 14,
-        "roc_auc": 0.807,
-        "pr_auc": 0.149,
-        "precision_at_25": 0.4,
-        "recall_at_25": 0.0388
+        "n_features": 9,
+        "roc_auc": 0.6818,
+        "pr_auc": 0.0583,
+        "precision_at_25": 0.44,
+        "recall_at_25": 0.0021
       }
     }
   },
@@ -866,17 +770,17 @@
       "n_boot_requested": 2000,
       "n_boot_skipped_degenerate": 0,
       "roc_auc": {
-        "delta": 0.1399,
-        "ci_low": 0.0995,
-        "ci_high": 0.1812,
-        "includes_zero": false,
-        "frac_resamples_delta_le_zero": 0,
+        "delta": 0.0003,
+        "ci_low": -0.0082,
+        "ci_high": 0.0092,
+        "includes_zero": true,
+        "frac_resamples_delta_le_zero": 0.4795,
         "n_resamples_used": 2000
       },
       "pr_auc": {
-        "delta": 0.0888,
-        "ci_low": 0.0571,
-        "ci_high": 0.1264,
+        "delta": 0.0071,
+        "ci_low": 0.0034,
+        "ci_high": 0.0108,
         "includes_zero": false,
         "frac_resamples_delta_le_zero": 0,
         "n_resamples_used": 2000
@@ -886,19 +790,19 @@
       "n_boot_requested": 2000,
       "n_boot_skipped_degenerate": 0,
       "roc_auc": {
-        "delta": 0.0857,
-        "ci_low": 0.0525,
-        "ci_high": 0.1187,
+        "delta": -0.0158,
+        "ci_low": -0.0221,
+        "ci_high": -0.0082,
         "includes_zero": false,
-        "frac_resamples_delta_le_zero": 0,
+        "frac_resamples_delta_le_zero": 1,
         "n_resamples_used": 2000
       },
       "pr_auc": {
-        "delta": 0.077,
-        "ci_low": 0.0444,
-        "ci_high": 0.1151,
+        "delta": 0.0022,
+        "ci_low": 0.0002,
+        "ci_high": 0.0044,
         "includes_zero": false,
-        "frac_resamples_delta_le_zero": 0,
+        "frac_resamples_delta_le_zero": 0.017,
         "n_resamples_used": 2000
       }
     },
@@ -906,19 +810,19 @@
       "n_boot_requested": 2000,
       "n_boot_skipped_degenerate": 0,
       "roc_auc": {
-        "delta": 0.0542,
-        "ci_low": 0.0214,
-        "ci_high": 0.0887,
+        "delta": 0.0161,
+        "ci_low": 0.0096,
+        "ci_high": 0.0219,
         "includes_zero": false,
-        "frac_resamples_delta_le_zero": 0.0005,
+        "frac_resamples_delta_le_zero": 0,
         "n_resamples_used": 2000
       },
       "pr_auc": {
-        "delta": 0.0118,
-        "ci_low": 0.0012,
-        "ci_high": 0.0249,
+        "delta": 0.0049,
+        "ci_low": 0.0021,
+        "ci_high": 0.0078,
         "includes_zero": false,
-        "frac_resamples_delta_le_zero": 0.0125,
+        "frac_resamples_delta_le_zero": 0.0005,
         "n_resamples_used": 2000
       }
     },
@@ -926,19 +830,19 @@
       "n_boot_requested": 2000,
       "n_boot_skipped_degenerate": 0,
       "roc_auc": {
-        "delta": 0.0523,
-        "ci_low": 0.0135,
-        "ci_high": 0.0915,
-        "includes_zero": false,
-        "frac_resamples_delta_le_zero": 0.0025,
+        "delta": 0.0003,
+        "ci_low": -0.0082,
+        "ci_high": 0.0092,
+        "includes_zero": true,
+        "frac_resamples_delta_le_zero": 0.4795,
         "n_resamples_used": 2000
       },
       "pr_auc": {
-        "delta": 0.0159,
-        "ci_low": 0.0032,
-        "ci_high": 0.0314,
+        "delta": 0.0071,
+        "ci_low": 0.0034,
+        "ci_high": 0.0108,
         "includes_zero": false,
-        "frac_resamples_delta_le_zero": 0.0085,
+        "frac_resamples_delta_le_zero": 0,
         "n_resamples_used": 2000
       }
     },
@@ -946,178 +850,171 @@
       "n_boot_requested": 2000,
       "n_boot_skipped_degenerate": 0,
       "roc_auc": {
-        "delta": -0.0019,
-        "ci_low": -0.0263,
-        "ci_high": 0.0218,
-        "includes_zero": true,
-        "frac_resamples_delta_le_zero": 0.5555,
+        "delta": -0.0158,
+        "ci_low": -0.0221,
+        "ci_high": -0.0082,
+        "includes_zero": false,
+        "frac_resamples_delta_le_zero": 1,
         "n_resamples_used": 2000
       },
       "pr_auc": {
-        "delta": 0.0041,
-        "ci_low": -0.0038,
-        "ci_high": 0.012,
-        "includes_zero": true,
-        "frac_resamples_delta_le_zero": 0.134,
+        "delta": 0.0022,
+        "ci_low": 0.0002,
+        "ci_high": 0.0044,
+        "includes_zero": false,
+        "frac_resamples_delta_le_zero": 0.017,
         "n_resamples_used": 2000
       }
     }
   },
   "clustered_deltas": {
     "M3_vs_M0": {
-      "resampling_unit": "disease (cluster)",
-      "n_clusters": 10,
+      "resampling_unit": "independence group (diseases pooled on measured row overlap)",
+      "n_clusters": 147,
+      "n_diseases_before_grouping": 148,
       "n_boot_requested": 2000,
       "roc_auc": {
-        "median_delta": 0.1384,
-        "ci_low": 0.0895,
-        "ci_high": 0.1872,
-        "includes_zero": false,
+        "median_delta": 0.0001,
+        "ci_low": -0.017,
+        "ci_high": 0.017,
+        "includes_zero": true,
         "n_resamples_used": 2000
       },
       "pr_auc": {
-        "median_delta": 0.0876,
-        "ci_low": 0.0658,
-        "ci_high": 0.1153,
+        "median_delta": 0.0072,
+        "ci_low": 0.0018,
+        "ci_high": 0.0123,
         "includes_zero": false,
         "n_resamples_used": 2000
       }
     },
     "M3_vs_M1": {
-      "resampling_unit": "disease (cluster)",
-      "n_clusters": 10,
+      "resampling_unit": "independence group (diseases pooled on measured row overlap)",
+      "n_clusters": 147,
+      "n_diseases_before_grouping": 148,
       "n_boot_requested": 2000,
       "roc_auc": {
-        "median_delta": 0.0841,
-        "ci_low": 0.0435,
-        "ci_high": 0.1271,
+        "median_delta": -0.0158,
+        "ci_low": -0.0288,
+        "ci_high": -0.0037,
         "includes_zero": false,
         "n_resamples_used": 2000
       },
       "pr_auc": {
-        "median_delta": 0.0753,
-        "ci_low": 0.0554,
-        "ci_high": 0.1053,
+        "median_delta": 0.0022,
+        "ci_low": 0.0001,
+        "ci_high": 0.0044,
         "includes_zero": false,
         "n_resamples_used": 2000
       }
     },
     "M4_vs_M0": {
-      "resampling_unit": "disease (cluster)",
-      "n_clusters": 10,
+      "resampling_unit": "independence group (diseases pooled on measured row overlap)",
+      "n_clusters": 147,
+      "n_diseases_before_grouping": 148,
       "n_boot_requested": 2000,
       "roc_auc": {
-        "median_delta": 0.0517,
-        "ci_low": 0.0059,
-        "ci_high": 0.1063,
-        "includes_zero": false,
+        "median_delta": 0.0001,
+        "ci_low": -0.017,
+        "ci_high": 0.017,
+        "includes_zero": true,
         "n_resamples_used": 2000
       },
       "pr_auc": {
-        "median_delta": 0.0158,
-        "ci_low": -0.0023,
-        "ci_high": 0.0335,
-        "includes_zero": true,
+        "median_delta": 0.0072,
+        "ci_low": 0.0018,
+        "ci_high": 0.0123,
+        "includes_zero": false,
         "n_resamples_used": 2000
       }
     }
   },
   "promotion": {
     "criterion": "M3 must beat M0 with a paired CI excluding zero",
-    "beats_m0_pair_level": true,
-    "beats_m0_disease_clustered": true,
-    "criterion_met": true,
+    "beats_m0_pair_level": false,
+    "beats_m0_disease_clustered": false,
+    "criterion_met": false,
     "promoted_to_production": false,
-    "gene_property_features_add_nothing": true,
+    "gene_property_features_add_nothing": false,
     "gain_is_from_effort_features": true,
     "note": "No production score was changed by this run. The criterion (M3 beats M0 with a CI excluding zero) is met, but it is met by features recording prior medicinal chemistry effort, not by gene properties: M4, which keeps only the gene properties, does not improve on M1 (CI includes zero). Promoting a score dominated by existing compound count would rank highest the targets the field has already chosen, which is the Goodhart failure this benchmark exists to catch."
   },
-  "finding": "**No gene-property feature tested here predicts clinical progression beyond attention. What does predict it is prior effort — and the strongest signal is the number of compounds that already exist for the target.**\n\nM3, which adds all the pre-2021 tractability features, does beat publication count: held-out ROC-AUC 0.807 against 0.667, a paired delta of +0.140 (95% CI +0.100 to +0.181 resampling pairs; +0.089 to +0.187 resampling diseases). Both intervals exclude zero, so the brief's promotion criterion is formally met.\n\nIt is met by the wrong features. Splitting the tractability set in two — features that record medicinal chemistry or clinical work already done on a target (\"effort\"), and properties of the gene that hold whether or not anyone has studied it (\"biology\") — M4 keeps only the gene properties: pLI, LOEUF, three DepMap essentiality measures and two GTEx selectivity measures. M4 scores 0.719, against M1's 0.721. The paired delta is −0.002 (95% CI −0.026 to +0.022), which includes zero: the five gene-property groups together add nothing over publication count and the eight Open Targets evidence scores. All of M3's advantage comes from the effort features (M3 vs M1 +0.086, 95% CI +0.052 to +0.119), and the single strongest predictor in the whole study is `tract_sm_high_quality_compounds` at solo held-out ROC-AUC 0.772 — higher than any model in Task 3 or Task 4. The best gene property is `pli` at 0.621.\n\nOne correction to the obvious reading, from Table 7. Compound count is NOT a restatement of publication count: regressed against `log1p(publication_count)` it has an R² of 0.002, and residualised against attention it still scores 0.699. So it is a genuinely independent predictor, not attention measured a second way. What it is not is biology: it is a record of medicinal chemistry already done. The answer to \"does biology predict progression beyond attention\" is still no; what beats attention is a different measure of prior human effort.\n\nA target with a hundred high-quality compounds and no drug is one the field has already chosen. Predicting that it enters the clinic is not target discovery.\n\n**No production score is promoted.** A score dominated by existing compound count would rank highest precisely the targets a user could have found without it, and would rank an under-studied target last by construction. That is the Goodhart failure this benchmark exists to catch, and it is why the criterion being met is not sufficient.",
+  "finding": "**No public pre-2021 feature set tested here predicts clinical progression beyond attention.** Adding tractability, protein class, genetic constraint, essentiality and expression selectivity to publication count and the eight Open Targets biology features moves held-out ROC-AUC by +0.000 against publication count alone (95% CI −0.008 to +0.009), an interval that includes zero. Against M1 the delta is −0.016 (95% CI −0.022 to −0.008). No production score is promoted on this result.",
   "coefficients": {
     "M0": {
-      "intercept": -0.2098,
+      "intercept": -0.2269,
       "coefficients": {
-        "log1p_pub_count": 1.5751
+        "log1p_pub_count": 1.4644
       }
     },
     "M1": {
-      "intercept": -0.2711,
+      "intercept": -0.302,
       "coefficients": {
-        "log1p_pub_count": 1.601,
-        "genetic_association": 0.0059,
-        "genetic_literature": -0.0099,
-        "somatic_mutation": 0.5358,
-        "overall": 0.3612,
-        "literature": 0.255,
-        "affected_pathway": -0.2925,
-        "animal_model": 0,
-        "rna_expression": -0.0324
+        "log1p_pub_count": 1.417,
+        "genetic_association": 0.0715,
+        "genetic_literature": 0.0017,
+        "somatic_mutation": 0.672,
+        "overall": 0.6,
+        "literature": 0.2369,
+        "affected_pathway": -0.128,
+        "animal_model": 0.0268,
+        "rna_expression": -0.0616
       }
     },
     "M3": {
-      "intercept": -0.5897,
+      "intercept": -0.1825,
       "coefficients": {
-        "log1p_pub_count": 1.1106,
-        "genetic_association": 0.0295,
-        "genetic_literature": -0.0069,
-        "somatic_mutation": 0.3284,
-        "overall": 0.2902,
-        "literature": 0.2062,
-        "affected_pathway": -0.1981,
-        "animal_model": 0,
-        "rna_expression": -0.027,
-        "tract_sm_clinical_precedence": 0.324,
-        "tract_ab_clinical_precedence": 1.2603,
-        "tract_sm_predicted_tractable": 0.9174,
-        "tract_sm_high_quality_compounds": 0.0686,
-        "tract_sm_genome_member": 0.5304,
-        "pli": -0.056,
-        "loeuf": -0.0751,
-        "depmap_mean_gene_effect": 0.052,
-        "depmap_frac_dependent_lines": -0.0915,
-        "depmap_common_essential": -0.3378,
-        "gtex_tau": -0.2976,
-        "gtex_n_tissues_above_1tpm": -0.2162
+        "log1p_pub_count": 1.4101,
+        "genetic_association": 0.0743,
+        "genetic_literature": 0.0023,
+        "somatic_mutation": 0.5337,
+        "overall": 0.4891,
+        "literature": 0.2328,
+        "affected_pathway": -0.1311,
+        "animal_model": 0.0207,
+        "rna_expression": -0.0509,
+        "pli": 0.2325,
+        "loeuf": -0.4704,
+        "depmap_mean_gene_effect": 0.0281,
+        "depmap_frac_dependent_lines": -0.0312,
+        "depmap_common_essential": -0.2839,
+        "gtex_tau": -0.0412,
+        "gtex_n_tissues_above_1tpm": 0.2846
       }
     },
     "M4": {
-      "intercept": -0.1162,
+      "intercept": -0.1825,
       "coefficients": {
-        "log1p_pub_count": 1.6459,
-        "genetic_association": 0.0043,
-        "genetic_literature": -0.0094,
-        "somatic_mutation": 0.4537,
-        "overall": 0.3182,
-        "literature": 0.2611,
-        "affected_pathway": -0.2677,
-        "animal_model": 0,
-        "rna_expression": -0.0332,
-        "pli": 0.1067,
-        "loeuf": -0.2427,
-        "depmap_mean_gene_effect": -0.0853,
-        "depmap_frac_dependent_lines": -0.121,
-        "depmap_common_essential": -0.4447,
-        "gtex_tau": -0.0637,
-        "gtex_n_tissues_above_1tpm": 0.0706
+        "log1p_pub_count": 1.4101,
+        "genetic_association": 0.0743,
+        "genetic_literature": 0.0023,
+        "somatic_mutation": 0.5337,
+        "overall": 0.4891,
+        "literature": 0.2328,
+        "affected_pathway": -0.1311,
+        "animal_model": 0.0207,
+        "rna_expression": -0.0509,
+        "pli": 0.2325,
+        "loeuf": -0.4704,
+        "depmap_mean_gene_effect": 0.0281,
+        "depmap_frac_dependent_lines": -0.0312,
+        "depmap_common_essential": -0.2839,
+        "gtex_tau": -0.0412,
+        "gtex_n_tissues_above_1tpm": 0.2846
       }
     },
     "M5": {
-      "intercept": -1.0214,
+      "intercept": -0.302,
       "coefficients": {
-        "log1p_pub_count": 1.066,
-        "genetic_association": 0.0262,
-        "genetic_literature": -0.0074,
-        "somatic_mutation": 0.3257,
-        "overall": 0.2399,
-        "literature": 0.2002,
-        "affected_pathway": -0.2371,
-        "animal_model": 0,
-        "rna_expression": -0.0275,
-        "tract_sm_clinical_precedence": 0.3301,
-        "tract_ab_clinical_precedence": 1.2186,
-        "tract_sm_predicted_tractable": 0.9057,
-        "tract_sm_high_quality_compounds": 0.0713,
-        "tract_sm_genome_member": 0.5196
+        "log1p_pub_count": 1.417,
+        "genetic_association": 0.0715,
+        "genetic_literature": 0.0017,
+        "somatic_mutation": 0.672,
+        "overall": 0.6,
+        "literature": 0.2369,
+        "affected_pathway": -0.128,
+        "animal_model": 0.0268,
+        "rna_expression": -0.0616
       }
     }
   },
@@ -1125,7 +1022,7 @@
     "Every feature comes from a source dated before the May 2021 cutoff; each source's release date and the evidence for it are in `feature_source_vintage`.",
     "Features whose vintage could not be established were not built; see `features_skipped_at_build`.",
     "Outcomes come only from 26.09.",
-    "All three models are fitted on the 11 training diseases; the 11 held-out diseases are used once, for evaluation.",
+    "All three models are fitted on the 151 training diseases; the 148 held-out diseases are used once, for evaluation.",
     "Fill values for failed joins are training-set medians, so no held-out value informs any fill.",
     "Features that are constant on the cohort are excluded and reported, so a model's feature count is not inflated by features that cannot contribute."
   ]

@@ -159,10 +159,16 @@ describe("fitted weights carry their provenance", () => {
     expect(PROGRESSION_PROVENANCE.releasePair).toMatch(/21\.04/);
     expect(PROGRESSION_PROVENANCE.releasePair).toMatch(/26\.09/);
     expect(PROGRESSION_PROVENANCE.cohort).toMatch(/drugCount_2021 == 0/);
-    expect(PROGRESSION_PROVENANCE.diseases.training).toBe(11);
-    expect(PROGRESSION_PROVENANCE.diseases.heldOut).toBe(11);
-    expect(PROGRESSION_PROVENANCE.heldOut.pairs).toBe(11711);
-    expect(PROGRESSION_PROVENANCE.heldOut.positives).toBe(258);
+    expect(PROGRESSION_PROVENANCE.diseases.training).toBe(151);
+    expect(PROGRESSION_PROVENANCE.diseases.heldOut).toBe(148);
+    expect(PROGRESSION_PROVENANCE.heldOut.pairs).toBe(222191);
+    expect(PROGRESSION_PROVENANCE.heldOut.positives).toBe(5153);
+    // The asset is generated now rather than hand-maintained: it sat at the
+    // 22-disease fit while the pages moved to the 300-disease one, because
+    // its own provenance named a generator that never wrote it.
+    expect(PROGRESSION_PROVENANCE.generator).toMatch(
+      /validate_novelty_retrospective\.mjs$/
+    );
     expect(PROGRESSION_PROVENANCE.producedByCommit).toMatch(/^[0-9a-f]{7,40}$/);
   });
 
@@ -173,7 +179,7 @@ describe("fitted weights carry their provenance", () => {
     const fitted = report.cohort2_globally_undrugged_first_in_class.held_out_test.predictors.fitted_biology_simplex;
     expect(PROGRESSION_PERFORMANCE.rocAuc).toBeCloseTo(fitted.roc_auc, 4);
     expect(PROGRESSION_PERFORMANCE.prAuc).toBeCloseTo(fitted.pr_auc, 4);
-    // Rounds to the 0.708 shown to users.
-    expect(Number(PROGRESSION_PERFORMANCE.rocAuc.toFixed(3))).toBe(0.708);
+    // Rounds to the 0.675 shown to users.
+    expect(Number(PROGRESSION_PERFORMANCE.rocAuc.toFixed(3))).toBe(0.675);
   });
 });

@@ -107,7 +107,7 @@ describe("effort tiers never read absent data as zero", () => {
 
   test("the copy states that unknown is not zero", () => {
     expect(NEGLECT_SCREEN_COPY.unknownIsNotZero).toMatch(/not zero effort/i);
-    expect(NEGLECT_SCREEN_COPY.unknownIsNotZero).toContain("72.8%");
+    expect(NEGLECT_SCREEN_COPY.unknownIsNotZero).toContain("69.0%");
     expect(NEGLECT_SCREEN_COPY.unknownIsNotZero).toMatch(/excluded/i);
   });
 });
@@ -260,13 +260,18 @@ describe("the screen reports what it cannot know", () => {
 
 describe("context columns stay out of the ranking", () => {
   test("the copy quotes the measured null result for the gene properties", () => {
-    expect(NEGLECT_SCREEN_COPY.contextOnly).toContain("0.719");
-    expect(NEGLECT_SCREEN_COPY.contextOnly).toContain("0.721");
-    expect(NEGLECT_SCREEN_COPY.contextOnly).toContain("−0.002");
+    expect(NEGLECT_SCREEN_COPY.contextOnly).toContain("0.666");
+    expect(NEGLECT_SCREEN_COPY.contextOnly).toContain("0.682");
+    expect(NEGLECT_SCREEN_COPY.contextOnly).toContain("−0.016");
+    expect(NEGLECT_SCREEN_COPY.contextOnly).toMatch(/excludes zero/i);
     expect(NEGLECT_SCREEN_COPY.contextOnly).toMatch(/do not enter the ranking/i);
     // And those figures are the committed ones.
-    expect(Number(task8.held_out.models.M4.roc_auc.toFixed(3))).toBe(0.719);
-    expect(task8.paired_deltas.M4_vs_M1.roc_auc.includes_zero).toBe(true);
+    expect(Number(task8.held_out.models.M4.roc_auc.toFixed(3))).toBe(0.666);
+    // The 22-disease panel gave an interval spanning zero here, so the copy
+    // could say the gene properties add nothing. On 300 the interval excludes
+    // zero on the wrong side, which is a stronger result against them.
+    expect(task8.paired_deltas.M4_vs_M1.roc_auc.includes_zero).toBe(false);
+    expect(task8.paired_deltas.M4_vs_M1.roc_auc.delta).toBeLessThan(0);
   });
 
   test("the page renders them in a recessed column class", () => {
@@ -278,19 +283,23 @@ describe("context columns stay out of the ranking", () => {
 
 describe("the screen's own copy traces to committed artifacts", () => {
   test("the evidence axis figures match Task 4 and Task 7", () => {
-    expect(NEGLECT_SCREEN_COPY.evidenceAxis).toContain("0.721");
-    expect(NEGLECT_SCREEN_COPY.evidenceAxis).toContain("0.667");
-    expect(NEGLECT_SCREEN_COPY.evidenceAxis).toContain("0.730");
-    expect(NEGLECT_SCREEN_COPY.evidenceAxis).toContain("0.722");
-    expect(Number(task4.held_out.models.M1.roc_auc.toFixed(3))).toBe(0.721);
-    expect(Number(task4.held_out.models.M0.roc_auc.toFixed(3))).toBe(0.667);
-    expect(Number(task7.strata.non_cancer.models.M0.roc_auc.toFixed(3))).toBe(0.73);
+    expect(NEGLECT_SCREEN_COPY.evidenceAxis).toContain("0.682");
+    expect(NEGLECT_SCREEN_COPY.evidenceAxis).toContain("0.666");
+    // The screen's scope claim is now a measured negative outside cancer
+    // rather than "untested there", so the copy states both strata.
+    expect(NEGLECT_SCREEN_COPY.evidenceAxis).toContain("+0.044");
+    expect(NEGLECT_SCREEN_COPY.evidenceAxis).toContain("+0.003");
+    expect(NEGLECT_SCREEN_COPY.evidenceAxis).toMatch(/includes zero/i);
+    expect(NEGLECT_SCREEN_COPY.evidenceAxis).not.toMatch(/untested/i);
+    expect(Number(task4.held_out.models.M1.roc_auc.toFixed(3))).toBe(0.682);
+    expect(Number(task4.held_out.models.M0.roc_auc.toFixed(3))).toBe(0.666);
+    expect(Number(task7.strata.non_cancer.models.M0.roc_auc.toFixed(3))).toBe(0.666);
   });
 
   test("the compound-count figure matches Task 8", () => {
-    expect(NEGLECT_SCREEN_COPY.intro).toContain("0.772");
+    expect(NEGLECT_SCREEN_COPY.intro).toContain("0.765");
     expect(Number(task8.solo_held_out_roc_auc.tract_sm_high_quality_compounds.toFixed(3))).toBe(
-      0.772
+      0.765
     );
   });
 

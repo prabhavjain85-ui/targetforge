@@ -47,9 +47,15 @@ describe("the shipped repurposing score is the fitted model", () => {
   });
 
   test("drug count dominates, as the measurement says it should", () => {
+    // The multiple was 5 when the fit came from 11 training diseases; on 151
+    // it is about 3.2. What the measurement supports is that drug count leads
+    // by a wide margin, not a specific ratio, so the guard asserts the margin
+    // and reads the coefficients from the committed asset.
     expect(asset.coefficients.log1p_drug_count).toBeGreaterThan(
-      asset.coefficients.log1p_pub_count * 5
+      asset.coefficients.log1p_pub_count * 2.5
     );
+    expect(asset.coefficients.log1p_drug_count).toBeGreaterThan(0);
+    expect(asset.coefficients.log1p_pub_count).toBeGreaterThan(0);
   });
 
   test("it rises monotonically with drug count", () => {
@@ -100,15 +106,15 @@ describe("Task 10 figures trace to the committed run", () => {
 
   test("every model figure on the page matches the artifact", () => {
     const m = task10.held_out.models;
-    expect(round(m.R2.roc_auc)).toBe(0.91);
-    expect(round(m.R1.roc_auc)).toBe(0.872);
-    expect(round(m.R0.roc_auc)).toBe(0.707);
-    expect(round(m.RS.roc_auc)).toBe(0.787);
-    for (const n of ["0.910", "0.872", "0.707", "0.787", "0.195", "0.240"]) {
+    expect(round(m.R2.roc_auc)).toBe(0.923);
+    expect(round(m.R1.roc_auc)).toBe(0.894);
+    expect(round(m.R0.roc_auc)).toBe(0.695);
+    expect(round(m.RS.roc_auc)).toBe(0.867);
+    for (const n of ["0.923", "0.894", "0.695", "0.867", "0.208", "0.600"]) {
       expect(section.body).toContain(n);
     }
-    expect(section.body).toContain("13,601");
-    expect(section.body).toContain("300 positives");
+    expect(section.body).toContain("260,446");
+    expect(section.body).toContain("5,363 positives");
   });
 
   test("the gain over the old score excludes zero under both schemes", () => {
@@ -116,44 +122,59 @@ describe("Task 10 figures trace to the committed run", () => {
     const c = task10.clustered_deltas.R2_vs_RS.roc_auc;
     expect(p.includes_zero).toBe(false);
     expect(c.includes_zero).toBe(false);
-    expect(round(p.delta)).toBe(0.123);
-    expect(section.body).toContain("+0.123");
-    expect(section.body).toContain("+0.048");
+    expect(round(p.delta)).toBe(0.056);
+    expect(section.body).toContain("+0.056");
+    expect(section.body).toContain("+0.041");
   });
 
   test("the attention confound was checked and cleared", () => {
     const c = task10.clustered_deltas.R1_vs_R0.roc_auc;
     expect(task10.conclusions.drug_count_beats_attention).toBe(true);
     expect(c.includes_zero).toBe(false);
-    expect(section.body).toContain("+0.164");
+    expect(section.body).toContain("+0.199");
     expect(section.body).toMatch(/not just a popularity measure/i);
   });
 
-  test("the biology null result is reported, not omitted", () => {
-    expect(task10.conclusions.biology_features_add_over_drug_count).toBe(false);
-    expect(section.body).toMatch(/adds nothing/i);
+  test("the biology result is reported in whichever direction it came out", () => {
+    // On the 22-disease panel the biology features added nothing over drug
+    // count and the page reported that null. On 300 they add +0.029 with a
+    // clustered interval clear of zero, so the null is withdrawn rather than
+    // restated - and the shipped model is still the two-count one, because
+    // they add nothing on top of drug count PLUS publication count.
+    expect(task10.conclusions.biology_features_add_over_drug_count).toBe(true);
+    expect(task10.clustered_deltas.R3_vs_R1.roc_auc.includes_zero).toBe(false);
+    expect(task10.conclusions.recommended_model).toBe("R2");
+    expect(task10.held_out.models.R3.roc_auc).toBe(task10.held_out.models.R2.roc_auc);
+    expect(section.body).toContain("+0.029");
+    expect(section.body).toMatch(/nothing further on\s+top of drug count plus publication count/i);
   });
 
-  test("the old score's precision@25 edge is reported as noise, with the interval", () => {
+  test("the precision@25 difference is reported as noise, with the interval", () => {
+    // The old score had the higher precision@25 on the 22-disease panel and
+    // the page had to say that edge was noise. The sign has flipped - the
+    // fitted model now leads on precision@25 too - and the interval still
+    // includes zero, so the page must not claim the lead either.
     const pe = task10.precision_at_25_deltas.R2_vs_RS;
     expect(pe.includes_zero).toBe(true);
-    expect(section.body).toContain("0.320");
-    expect(section.body).toContain("−0.080");
-    expect(section.body).toContain("+0.160");
-    expect(section.body).toMatch(/no evidence it was better/i);
+    expect(pe.delta).toBeGreaterThan(0);
+    expect(section.body).toContain("0.400");
+    expect(section.body).toContain("+0.200");
+    expect(section.body).toContain("−0.080 to +0.560");
+    expect(section.body).toMatch(/includes zero/i);
+    expect(section.body).toMatch(/not where the evidence for the replacement lies/i);
   });
 
   test("the page says what the score does not support", () => {
     expect(section.body).toMatch(/where effort has gone/i);
     expect(section.body).toMatch(/not about biology/i);
     expect(section.body).toMatch(/cannot tell you a repurposing hypothesis is correct/i);
-    expect(section.body).toMatch(/oncology-scoped/i);
+    expect(section.body).toMatch(/Task 7 measures the evidence advantage as specific to them/i);
   });
 
   test("nothing was fitted on the held-out diseases", () => {
-    expect(task10.n_train_diseases).toBe(11);
-    expect(task10.n_test_diseases).toBe(11);
-    expect(task10.leakage_controls.join(" ")).toMatch(/fitted on the 11 training diseases/i);
+    expect(task10.n_train_diseases).toBe(151);
+    expect(task10.n_test_diseases).toBe(148);
+    expect(task10.leakage_controls.join(" ")).toMatch(/fitted on the 151 training diseases/i);
     expect(task10.leakage_controls.join(" ")).toMatch(/shipped score is not fitted/i);
   });
 });

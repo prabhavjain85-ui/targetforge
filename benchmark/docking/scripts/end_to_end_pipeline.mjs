@@ -12,9 +12,9 @@
  * end to end on the committed retrospective split.
  *
  * PROTOCOL & LEAKAGE CONTROLS
- *   1. Panel: the 11 held-out test diseases from the committed Open Targets
+ *   1. Panel: the held-out test diseases from the committed Open Targets
  *      21.04 -> 26.09 split (`task3_ot_21_04_retrospective_snapshot.json.gz`).
- *      The 11 training diseases are never touched; nothing is fitted here.
+ *      The training diseases are never touched; nothing is fitted here.
  *   2. Ground truth: `(disease, target, drug)` triples where:
  *      - the target was associated with the disease in 21.04 and had NO
  *        clinical drug for that disease in 21.04 (`clinical_2021 == 0`);
@@ -79,6 +79,7 @@ import { tanimotoBits } from "../../../server/structuralSimilarity.js";
 import { prefilterApprovedDrug } from "../../../server/repurposingScreen.js";
 import { buildTargetContext } from "../../../server/targetContext.js";
 import { scoreOne } from "../../../server/scoreCandidates.js";
+import { decodeSnapshot } from "../../../server/benchmark/snapshotCodec.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -227,9 +228,24 @@ async function fetchDiseaseDrugs2609(efoId) {
 }
 
 /**
+ * Counts for the gene-symbol structure search, so a dead endpoint cannot be
+ * mistaken for an absence of structures.
+ *
+ * The first version of this search queried
+ * `rcsb_polymer_entity_container_identifiers.gene_name`, with
+ * `rcsb_gene_name.value` as a fallback, and wrapped both in `catch` blocks
+ * that returned an empty list. RCSB has since disabled text search on both
+ * attributes, so every request returned HTTP 400, every target was recorded as
+ * having no pre-2021 structure, and the task printed "does NOT beat the trivial
+ * baseline" off a funnel in which no funnel had any structures at all. The
+ * attribute below is the one that still answers.
+ */
+export const structureSearchStats = { queried: 0, ok: 0, failed: 0, withHits: 0, lastError: null };
+
+/**
  * Search RCSB for human experimental structures of a gene symbol released on
  * or before 2021-05-05 (the Open Targets 21.04 cutoff). Uses exact human gene
- * symbol attribution first, so unrelated complexes are not accidentally staged.
+ * symbol attribution, so unrelated complexes are not accidentally staged.
  */
 async function searchPre2021PdbsForGene(symbol) {
   const body = {
@@ -250,7 +266,10 @@ async function searchPre2021PdbsForGene(symbol) {
           type: "terminal",
           service: "text",
           parameters: {
-            attribute: "rcsb_polymer_entity_container_identifiers.gene_name",
+            // Not rcsb_polymer_entity_container_identifiers.gene_name and
+            // not rcsb_gene_name.value: RCSB returns HTTP 400 "search is not
+            // enabled on [...] attribute" for both.
+            attribute: "rcsb_entity_source_organism.rcsb_gene_name.value",
             operator: "exact_match",
             value: symbol,
           },
@@ -273,6 +292,7 @@ async function searchPre2021PdbsForGene(symbol) {
     },
   };
 
+  structureSearchStats.queried += 1;
   let data = null;
   try {
     data = await fetchJson(RCSB_SEARCH, {
@@ -280,46 +300,21 @@ async function searchPre2021PdbsForGene(symbol) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
     });
-  } catch {
+    structureSearchStats.ok += 1;
+  } catch (err) {
+    // A 404-equivalent (no hits) and a rejected query are not the same thing,
+    // and conflating them is what produced a published 0/2819.
+    structureSearchStats.failed += 1;
+    structureSearchStats.lastError = String(err?.message || err).slice(0, 300);
     data = null;
   }
 
-  let ids = (data?.result_set || []).map((r) => r.identifier).filter(Boolean);
+  const ids = (data?.result_set || []).map((r) => r.identifier).filter(Boolean);
+  if (ids.length) structureSearchStats.withHits += 1;
 
-  // Fallback to gene symbol in rcsb_polymer_entity.rcsb_gene_name.value if the
-  // container_identifiers attribute returned empty.
-  if (!ids.length) {
-    const fallbackBody = {
-      ...body,
-      query: {
-        ...body.query,
-        nodes: [
-          body.query.nodes[0],
-          {
-            type: "terminal",
-            service: "text",
-            parameters: {
-              attribute: "rcsb_gene_name.value",
-              operator: "exact_match",
-              value: symbol,
-            },
-          },
-          body.query.nodes[2],
-        ],
-      },
-    };
-    try {
-      const fb = await fetchJson(RCSB_SEARCH, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(fallbackBody),
-      });
-      ids = (fb?.result_set || []).map((r) => r.identifier).filter(Boolean);
-    } catch {
-      ids = [];
-    }
-  }
-
+  // There is no second attribute to fall back to: the two that used to serve
+  // as fallbacks are both disabled upstream, and a silent fallback is how this
+  // search came to report zero structures for every target in the panel.
   return [...new Set(ids)];
 }
 
@@ -541,7 +536,7 @@ function makeFingerprint(RDKit, smiles) {
 }
 
 /**
- * Evaluate one end-to-end funnel across all 11 held-out diseases.
+ * Evaluate one end-to-end funnel across all held-out diseases.
  *
  * mode:
  *   - "targetforge_discovery":   understudyScore -> TSS PDB -> prefilter + Tanimoto + heuristic-v2
@@ -777,6 +772,9 @@ function evaluateFunnel({
       perDisease.push({
         disease_id: d.disease_id_2026,
         disease_name: d.disease_name,
+        // Parent and child disease terms are not independent clusters; the
+        // snapshot groups them and mergeClustersByGroup pools them.
+        group: d.independence_group,
         stratum: d.stratum,
         n_recoverable_pairs: dPairs.length,
         n_top_targets_staged: diseaseStagedCount,
@@ -864,7 +862,9 @@ function renderMarkdown(report) {
   L.push("");
 
   const gt = report.ground_truth_construction;
-  L.push("## Ground-truth construction (11 held-out diseases)");
+  L.push(
+    `## Ground-truth construction (${report.n_held_out_diseases} held-out diseases)`
+  );
   L.push("");
   L.push(
     "A ground-truth pair is only recoverable end to end if the target had no clinical drug for that disease in 21.04 (`clinical_2021 == 0`), acquired a clinical/approved **small-molecule** drug for that disease by 26.09 linked via Open Targets mechanism-of-action, and that drug is present with valid SMILES in TargetForge's committed screening library (`server/data/clinicalLibrary.json`, 9,409 Phase 2+ small molecules)."
@@ -990,11 +990,26 @@ function renderMarkdown(report) {
 }
 
 export async function runEndToEndBenchmark({ refresh = false } = {}) {
-  const snapshot = JSON.parse(zlib.gunzipSync(fs.readFileSync(SNAPSHOT_PATH)));
-  const cancerLabels = JSON.parse(fs.readFileSync(CANCER_LABELS_PATH, "utf8"));
-  const stratumByDiseaseId = Object.fromEntries(
-    (cancerLabels.diseases || []).map((d) => [d.disease_id, d.stratum])
+  // The snapshot is stored columnar since the panel grew to 300 diseases;
+  // decodeSnapshot passes an older row-format payload through untouched.
+  const snapshot = decodeSnapshot(
+    JSON.parse(zlib.gunzipSync(fs.readFileSync(SNAPSHOT_PATH)).toString("utf8"))
   );
+  const cancerLabels = JSON.parse(fs.readFileSync(CANCER_LABELS_PATH, "utf8"));
+  // Keyed on the 2021 id, which is what both sides actually carry. This used
+  // to read `d.disease_id` on the label side against `d.disease_id_2026` on
+  // the snapshot side: neither field exists on its own side of the join, so
+  // every disease in the funnel came out "unknown" and the per-stratum table
+  // was empty without anything failing.
+  const stratumByDiseaseId = Object.fromEntries(
+    (cancerLabels.diseases || []).map((d) => [d.disease_id_2021, d.stratum])
+  );
+  if (Object.keys(stratumByDiseaseId).length === 0) {
+    throw new Error(
+      `No cancer/non-cancer labels loaded from ${CANCER_LABELS_PATH}; the stratum ` +
+        "join would silently label every disease unknown."
+    );
+  }
 
   const clinicalLibPayload = JSON.parse(fs.readFileSync(CLINICAL_LIB_PATH, "utf8"));
   const library = clinicalLibPayload.compounds || [];
@@ -1052,8 +1067,31 @@ export async function runEndToEndBenchmark({ refresh = false } = {}) {
       for (const id of ids) allPdbIds.add(id.toUpperCase());
     });
 
+    // If the search endpoint is not answering, every funnel loses every pair
+    // at Stage 2 and the task's headline becomes a statement about RCSB rather
+    // than about the pipeline. Stop instead of writing that out.
+    if (structureSearchStats.failed > 0) {
+      process.stderr.write(
+        `[task12] structure search: ${structureSearchStats.ok} ok, ${structureSearchStats.failed} failed ` +
+          `of ${structureSearchStats.queried}; last error: ${structureSearchStats.lastError}\n`
+      );
+    }
+    if (structureSearchStats.queried > 0 && structureSearchStats.ok === 0) {
+      throw new Error(
+        `Stage 2 structure search failed for all ${structureSearchStats.queried} gene symbols ` +
+          `(last error: ${structureSearchStats.lastError}). Refusing to report a funnel in which ` +
+          "no arm had any structures as a comparison between arms."
+      );
+    }
+    if (allPdbIds.size === 0) {
+      throw new Error(
+        `Stage 2 found no pre-2021 PDB entries for any of ${symbolList.length} gene symbols, which ` +
+          "is not plausible for this panel. Check the RCSB search attribute before trusting a zero."
+      );
+    }
     process.stderr.write(
-      `[task12] Fetching RCSB GraphQL metadata for ${allPdbIds.size} pre-2021 PDB entries...\n`
+      `[task12] Fetching RCSB GraphQL metadata for ${allPdbIds.size} pre-2021 PDB entries ` +
+        `(${structureSearchStats.withHits}/${structureSearchStats.queried} symbols had a hit)...\n`
     );
     const entryMap = await fetchRcsbEntriesBatched([...allPdbIds]);
 
@@ -1177,9 +1215,13 @@ export async function runEndToEndBenchmark({ refresh = false } = {}) {
     if (recoverablePairs.length > 0) diseasesWithRecoverable += 1;
 
     diseaseData.push({
+      disease_id_2021: d.disease_id_2021,
       disease_id_2026: d.disease_id_2026,
       disease_name: d.disease_name,
-      stratum: stratumByDiseaseId[d.disease_id_2026] || "unknown",
+      // Parent and child disease terms are not independent clusters; the
+      // snapshot groups them and mergeClustersByGroup pools them.
+      group: d.independence_group,
+      stratum: stratumByDiseaseId[d.disease_id_2021] || "unknown",
       rankings,
       recoverablePairs,
     });
@@ -1289,7 +1331,7 @@ export async function runEndToEndBenchmark({ refresh = false } = {}) {
     headline,
     funnels,
     leakage_controls: [
-      "Only the 11 held-out test diseases from the committed Task 3 split are evaluated; 0 parameters were fitted or tuned.",
+      `Only the ${testDiseases.length} held-out test diseases from the committed Task 3 split are evaluated; 0 parameters were fitted or tuned.`,
       "All target-stage inputs come strictly from the committed Open Targets 21.04 snapshot.",
       `All RCSB PDB structures were filtered to initial_release_date <= ${PRE_CUTOFF_DATE} so no post-2021 drug co-crystal can leak into Stage 2/3.`,
       "9 of the 10 contributing held-out diseases are cancers; raw counts are reported directly without manufacturing confidence intervals over small discrete recovery counts.",

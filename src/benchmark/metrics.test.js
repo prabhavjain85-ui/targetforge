@@ -161,8 +161,8 @@ describe("benchmark metrics", () => {
     const report = JSON.parse(fs.readFileSync(jsonPath, "utf8"));
     expect(report.historical_release).toContain("21.04");
     expect(report.current_release).toContain("26.09");
-    expect(report.n_train_diseases).toBe(11);
-    expect(report.n_test_diseases).toBe(11);
+    expect(report.n_train_diseases).toBe(151);
+    expect(report.n_test_diseases).toBe(148);
     expect(report.handset_beats_drug_count_cohort1).toBe(false);
     expect(report.handset_beats_pub_count_cohort1).toBe(false);
     expect(report.handset_beats_fitted_weights_cohort1).toBe(false);
