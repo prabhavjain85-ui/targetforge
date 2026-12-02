@@ -43,6 +43,10 @@ NODE_HARNESSES=(
   # the reference, so it must run after it.
   "model_class_comparison.mjs"
   "end_to_end_pipeline.mjs"
+  # Reads the Task 4 and Task 8 artifacts for its comparator and its join
+  # gate, so it must run after both. Needs the derived CellGemma gene-context
+  # asset, which scripts/build-cellgemma-gene-context.mjs produces.
+  "cellgemma_attention_audit.mjs"
 )
 
 PYTHON_HARNESSES=(

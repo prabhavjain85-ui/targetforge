@@ -1,0 +1,1896 @@
+{
+  "task": "Task 13 — CellGemma attention-proxy audit",
+  "generated_at": "2026-12-02T07:59:43.208Z",
+  "generator": "benchmark/docking/scripts/cellgemma_attention_audit.mjs",
+  "question": "Is CellGemma's per-gene prior another measure of how much has been written about a gene? And can CellGemma be scored on this retrospective at all?",
+  "model": {
+    "id": "google/cellgemma-e4b",
+    "revision": "6212145e0131d3744171739ea5232afc6aaa7c76",
+    "licence": "Apache-2.0",
+    "published": "2026-12-01",
+    "what_it_predicts": "transcriptional responses to small-molecule, genetic, cytokine and clinical perturbations",
+    "what_it_does_not_predict": "drug approval, clinical success, or whether a target will yield an approved drug — its report makes no such claim"
+  },
+  "upstream_claims": [
+    "Trained on more than 564 million single-cell profiles as 500 billion tokens; fine-tuned on 10 datasets spanning 15,905 perturbations across 235 cell lines and 20 tissue lineages.",
+    "Recovers 49% of achievable biological signal on differential expression correlation, against 33% for a population-mean baseline and 31% for the best broad-coverage published model, across 32 held-out settings.",
+    "The report's own stated limitation: training data are concentrated in cancer cell lines and immune cells, leaving broader tissue and disease generalization insufficiently characterized.",
+    "That limitation matches this repository's Task 7 finding about its own evidence model, which is oncology-specific: both are constrained to cancer, and both say so."
+  ],
+  "source_files": [
+    "benchmark/docking/data/cellgemma_gene_context.json.gz",
+    "benchmark/docking/data/task3_ot_21_04_retrospective_snapshot.json.gz",
+    "benchmark/docking/results/task4_attention_control.json",
+    "benchmark/docking/results/task8_tractability.json"
+  ],
+  "join": {
+    "n_candidate_rows": 547360,
+    "n_rows_joined": 523748,
+    "join_rate": 0.9569,
+    "min_join_rate": 0.7,
+    "clears_join_gate": true,
+    "basis": "HGNC gene symbol"
+  },
+  "within_disease": {
+    "n_diseases": 299,
+    "median_spearman_rho": 0.1218,
+    "iqr": [
+      0.0789,
+      0.171
+    ],
+    "min": -0.1168,
+    "max": 0.361,
+    "share_above_0_3": 0.0067,
+    "share_above_0_5": 0,
+    "per_disease": [
+      {
+        "disease_id_2021": "EFO_0000199",
+        "disease_name": "oral cavity squamous cell carcinoma",
+        "n_rows": 3833,
+        "spearman_rho": 0.2061
+      },
+      {
+        "disease_id_2021": "EFO_0000222",
+        "disease_name": "acute myeloid leukemia",
+        "n_rows": 5840,
+        "spearman_rho": 0.1511
+      },
+      {
+        "disease_id_2021": "EFO_0000231",
+        "disease_name": "adenoid cystic carcinoma",
+        "n_rows": 463,
+        "spearman_rho": -0.0668
+      },
+      {
+        "disease_id_2021": "EFO_0000253",
+        "disease_name": "amyotrophic lateral sclerosis",
+        "n_rows": 3493,
+        "spearman_rho": 0.0962
+      },
+      {
+        "disease_id_2021": "EFO_0000294",
+        "disease_name": "urinary bladder neoplasm",
+        "n_rows": 966,
+        "spearman_rho": 0.0929
+      },
+      {
+        "disease_id_2021": "EFO_0000308",
+        "disease_name": "bronchioloalveolar carcinoma",
+        "n_rows": 345,
+        "spearman_rho": -0.0645
+      },
+      {
+        "disease_id_2021": "EFO_0000272",
+        "disease_name": "astrocytoma (excluding glioblastoma)",
+        "n_rows": 4512,
+        "spearman_rho": 0.2162
+      },
+      {
+        "disease_id_2021": "EFO_0000304",
+        "disease_name": "breast adenocarcinoma",
+        "n_rows": 4508,
+        "spearman_rho": -0.0156
+      },
+      {
+        "disease_id_2021": "EFO_0000309",
+        "disease_name": "Burkitt lymphoma",
+        "n_rows": 1398,
+        "spearman_rho": 0.0555
+      },
+      {
+        "disease_id_2021": "EFO_0000313",
+        "disease_name": "carcinoma",
+        "n_rows": 4740,
+        "spearman_rho": 0.0903
+      },
+      {
+        "disease_id_2021": "EFO_0000318",
+        "disease_name": "cardiomyopathy",
+        "n_rows": 1904,
+        "spearman_rho": 0.0875
+      },
+      {
+        "disease_id_2021": "EFO_0000341",
+        "disease_name": "chronic obstructive pulmonary disease",
+        "n_rows": 3469,
+        "spearman_rho": 0.1485
+      },
+      {
+        "disease_id_2021": "EFO_0000373",
+        "disease_name": "congestive heart failure",
+        "n_rows": 1513,
+        "spearman_rho": 0.0946
+      },
+      {
+        "disease_id_2021": "EFO_0000389",
+        "disease_name": "cutaneous melanoma",
+        "n_rows": 2985,
+        "spearman_rho": 0.0954
+      },
+      {
+        "disease_id_2021": "EFO_0000401",
+        "disease_name": "diabetic kidney disease",
+        "n_rows": 2024,
+        "spearman_rho": 0.1206
+      },
+      {
+        "disease_id_2021": "EFO_0000545",
+        "disease_name": "Infertility",
+        "n_rows": 2392,
+        "spearman_rho": 0.0867
+      },
+      {
+        "disease_id_2021": "EFO_0000519",
+        "disease_name": "glioblastoma",
+        "n_rows": 7700,
+        "spearman_rho": 0.1529
+      },
+      {
+        "disease_id_2021": "EFO_0000588",
+        "disease_name": "mesothelioma",
+        "n_rows": 1238,
+        "spearman_rho": 0.0888
+      },
+      {
+        "disease_id_2021": "EFO_0000640",
+        "disease_name": "papillary renal cell carcinoma",
+        "n_rows": 1959,
+        "spearman_rho": 0.0904
+      },
+      {
+        "disease_id_2021": "EFO_0000764",
+        "disease_name": "HIV infectious disease",
+        "n_rows": 2190,
+        "spearman_rho": -0.1168
+      },
+      {
+        "disease_id_2021": "EFO_0000702",
+        "disease_name": "small cell lung carcinoma",
+        "n_rows": 3024,
+        "spearman_rho": 0.0922
+      },
+      {
+        "disease_id_2021": "EFO_0001378",
+        "disease_name": "plasma cell myeloma",
+        "n_rows": 4115,
+        "spearman_rho": 0.011
+      },
+      {
+        "disease_id_2021": "EFO_0005562",
+        "disease_name": "hydronephrosis",
+        "n_rows": 381,
+        "spearman_rho": 0.0611
+      },
+      {
+        "disease_id_2021": "EFO_0005319",
+        "disease_name": "contact dermatitis",
+        "n_rows": 432,
+        "spearman_rho": 0.2071
+      },
+      {
+        "disease_id_2021": "EFO_0004226",
+        "disease_name": "Creutzfeldt Jacob disease",
+        "n_rows": 365,
+        "spearman_rho": -0.1002
+      },
+      {
+        "disease_id_2021": "EFO_0000773",
+        "disease_name": "temporal lobe epilepsy",
+        "n_rows": 573,
+        "spearman_rho": -0.007
+      },
+      {
+        "disease_id_2021": "EFO_0005687",
+        "disease_name": "fibromyalgia",
+        "n_rows": 276,
+        "spearman_rho": 0.152
+      },
+      {
+        "disease_id_2021": "EFO_0003931",
+        "disease_name": "bone fracture",
+        "n_rows": 441,
+        "spearman_rho": 0.2293
+      },
+      {
+        "disease_id_2021": "EFO_0003911",
+        "disease_name": "atrial flutter",
+        "n_rows": 228,
+        "spearman_rho": 0.1475
+      },
+      {
+        "disease_id_2021": "EFO_0004243",
+        "disease_name": "carcinoid tumor",
+        "n_rows": 304,
+        "spearman_rho": -0.0432
+      },
+      {
+        "disease_id_2021": "EFO_0000233",
+        "disease_name": "adenosquamous lung carcinoma",
+        "n_rows": 274,
+        "spearman_rho": -0.0398
+      },
+      {
+        "disease_id_2021": "EFO_0000255",
+        "disease_name": "Immunoblastic Lymphadenopathy",
+        "n_rows": 333,
+        "spearman_rho": 0.1003
+      },
+      {
+        "disease_id_2021": "EFO_0004266",
+        "disease_name": "primary ovarian failure",
+        "n_rows": 550,
+        "spearman_rho": 0.0183
+      },
+      {
+        "disease_id_2021": "EFO_0000759",
+        "disease_name": "lipoma",
+        "n_rows": 351,
+        "spearman_rho": 0.1824
+      },
+      {
+        "disease_id_2021": "EFO_0000762",
+        "disease_name": "hepatocellular adenoma",
+        "n_rows": 575,
+        "spearman_rho": -0.0177
+      },
+      {
+        "disease_id_2021": "EFO_0004256",
+        "disease_name": "neuromyelitis optica",
+        "n_rows": 379,
+        "spearman_rho": 0.0716
+      },
+      {
+        "disease_id_2021": "EFO_0005558",
+        "disease_name": "Hemolytic anemia",
+        "n_rows": 553,
+        "spearman_rho": 0.178
+      },
+      {
+        "disease_id_2021": "EFO_0005802",
+        "disease_name": "cartilage disease",
+        "n_rows": 346,
+        "spearman_rho": 0.1956
+      },
+      {
+        "disease_id_2021": "EFO_0000499",
+        "disease_name": "follicular thyroid adenoma",
+        "n_rows": 491,
+        "spearman_rho": -0.0556
+      },
+      {
+        "disease_id_2021": "EFO_0004263",
+        "disease_name": "focal epilepsy",
+        "n_rows": 295,
+        "spearman_rho": 0.1166
+      },
+      {
+        "disease_id_2021": "EFO_0005917",
+        "disease_name": "idiopathic generalized epilepsy",
+        "n_rows": 385,
+        "spearman_rho": 0.1178
+      },
+      {
+        "disease_id_2021": "EFO_0003083",
+        "disease_name": "pleomorphic liposarcoma",
+        "n_rows": 359,
+        "spearman_rho": -0.0261
+      },
+      {
+        "disease_id_2021": "EFO_0004283",
+        "disease_name": "goiter",
+        "n_rows": 326,
+        "spearman_rho": -0.0134
+      },
+      {
+        "disease_id_2021": "EFO_0004997",
+        "disease_name": "type 2 diabetes nephropathy",
+        "n_rows": 322,
+        "spearman_rho": 0.2409
+      },
+      {
+        "disease_id_2021": "EFO_0004992",
+        "disease_name": "otitis media",
+        "n_rows": 537,
+        "spearman_rho": 0.1669
+      },
+      {
+        "disease_id_2021": "EFO_0003820",
+        "disease_name": "bone neoplasm",
+        "n_rows": 546,
+        "spearman_rho": 0.2274
+      },
+      {
+        "disease_id_2021": "EFO_0002610",
+        "disease_name": "cocaine dependence",
+        "n_rows": 261,
+        "spearman_rho": 0.0182
+      },
+      {
+        "disease_id_2021": "EFO_0002622",
+        "disease_name": "Rotavirus infection",
+        "n_rows": 348,
+        "spearman_rho": 0.0155
+      },
+      {
+        "disease_id_2021": "EFO_0000553",
+        "disease_name": "invasive lobular breast carcinoma",
+        "n_rows": 468,
+        "spearman_rho": -0.0081
+      },
+      {
+        "disease_id_2021": "EFO_0000504",
+        "disease_name": "gastric intestinal type adenocarcinoma",
+        "n_rows": 586,
+        "spearman_rho": 0.0603
+      },
+      {
+        "disease_id_2021": "EFO_0004196",
+        "disease_name": "animal viral hepatitis",
+        "n_rows": 521,
+        "spearman_rho": 0.0906
+      },
+      {
+        "disease_id_2021": "EFO_0000221",
+        "disease_name": "acute monocytic leukemia",
+        "n_rows": 387,
+        "spearman_rho": 0.0291
+      },
+      {
+        "disease_id_2021": "EFO_0002430",
+        "disease_name": "primary myelofibrosis",
+        "n_rows": 306,
+        "spearman_rho": 0.2035
+      },
+      {
+        "disease_id_2021": "EFO_0000437",
+        "disease_name": "embryonal rhabdomyosarcoma",
+        "n_rows": 538,
+        "spearman_rho": 0.0095
+      },
+      {
+        "disease_id_2021": "EFO_0005203",
+        "disease_name": "eating disorder",
+        "n_rows": 297,
+        "spearman_rho": 0.1354
+      },
+      {
+        "disease_id_2021": "EFO_0000197",
+        "disease_name": "mucinous adenocarcinoma",
+        "n_rows": 543,
+        "spearman_rho": 0.0675
+      },
+      {
+        "disease_id_2021": "EFO_0004259",
+        "disease_name": "osteonecrosis",
+        "n_rows": 388,
+        "spearman_rho": 0.2001
+      },
+      {
+        "disease_id_2021": "EFO_0003956",
+        "disease_name": "seasonal allergic rhinitis",
+        "n_rows": 526,
+        "spearman_rho": 0.211
+      },
+      {
+        "disease_id_2021": "EFO_0001425",
+        "disease_name": "ischemic cardiomyopathy",
+        "n_rows": 402,
+        "spearman_rho": 0.1786
+      },
+      {
+        "disease_id_2021": "EFO_0000734",
+        "disease_name": "vitamin B12 deficiency",
+        "n_rows": 336,
+        "spearman_rho": 0.2096
+      },
+      {
+        "disease_id_2021": "EFO_0004143",
+        "disease_name": "carpal tunnel syndrome",
+        "n_rows": 373,
+        "spearman_rho": 0.1219
+      },
+      {
+        "disease_id_2021": "EFO_0003902",
+        "disease_name": "spinal fracture",
+        "n_rows": 291,
+        "spearman_rho": 0.2188
+      },
+      {
+        "disease_id_2021": "EFO_0005251",
+        "disease_name": "hypotensive disorder",
+        "n_rows": 265,
+        "spearman_rho": 0.0488
+      },
+      {
+        "disease_id_2021": "EFO_0005895",
+        "disease_name": "ossification of the posterior longitudinal ligament of the spine",
+        "n_rows": 399,
+        "spearman_rho": 0.1794
+      },
+      {
+        "disease_id_2021": "EFO_0004277",
+        "disease_name": "brain infarction",
+        "n_rows": 394,
+        "spearman_rho": 0.0907
+      },
+      {
+        "disease_id_2021": "EFO_0003877",
+        "disease_name": "sleep apnea syndrome",
+        "n_rows": 409,
+        "spearman_rho": 0.158
+      },
+      {
+        "disease_id_2021": "EFO_0004210",
+        "disease_name": "gallstones",
+        "n_rows": 490,
+        "spearman_rho": 0.171
+      },
+      {
+        "disease_id_2021": "EFO_0003769",
+        "disease_name": "endocrine gland neoplasm",
+        "n_rows": 395,
+        "spearman_rho": 0.2598
+      },
+      {
+        "disease_id_2021": "EFO_0000203",
+        "disease_name": "monoclonal gammopathy",
+        "n_rows": 560,
+        "spearman_rho": 0.0485
+      },
+      {
+        "disease_id_2021": "EFO_0000337",
+        "disease_name": "chronic gastritis",
+        "n_rows": 404,
+        "spearman_rho": 0.1205
+      },
+      {
+        "disease_id_2021": "EFO_0004270",
+        "disease_name": "restless legs syndrome",
+        "n_rows": 242,
+        "spearman_rho": 0.0785
+      },
+      {
+        "disease_id_2021": "EFO_0004209",
+        "disease_name": "hypospadias",
+        "n_rows": 269,
+        "spearman_rho": 0.1161
+      },
+      {
+        "disease_id_2021": "DOID_13406",
+        "disease_name": "pulmonary sarcoidosis",
+        "n_rows": 275,
+        "spearman_rho": 0.2498
+      },
+      {
+        "disease_id_2021": "EFO_0000500",
+        "disease_name": "ganglioneuroma",
+        "n_rows": 490,
+        "spearman_rho": 0.15
+      },
+      {
+        "disease_id_2021": "EFO_0003850",
+        "disease_name": "adrenal gland neoplasm",
+        "n_rows": 332,
+        "spearman_rho": 0.0324
+      },
+      {
+        "disease_id_2021": "EFO_0003827",
+        "disease_name": "pulmonary embolism",
+        "n_rows": 481,
+        "spearman_rho": 0.0805
+      },
+      {
+        "disease_id_2021": "EFO_0003870",
+        "disease_name": "brain aneurysm",
+        "n_rows": 494,
+        "spearman_rho": 0.2411
+      },
+      {
+        "disease_id_2021": "EFO_0002689",
+        "disease_name": "antiphospholipid syndrome",
+        "n_rows": 297,
+        "spearman_rho": 0.0982
+      },
+      {
+        "disease_id_2021": "EFO_0003768",
+        "disease_name": "nicotine dependence",
+        "n_rows": 482,
+        "spearman_rho": 0.0537
+      },
+      {
+        "disease_id_2021": "EFO_0004718",
+        "disease_name": "vascular dementia",
+        "n_rows": 527,
+        "spearman_rho": 0.1334
+      },
+      {
+        "disease_id_2021": "EFO_0000666",
+        "disease_name": "portal hypertension",
+        "n_rows": 499,
+        "spearman_rho": 0.1299
+      },
+      {
+        "disease_id_2021": "EFO_0002608",
+        "disease_name": "AIDS dementia complex",
+        "n_rows": 426,
+        "spearman_rho": -0.0366
+      },
+      {
+        "disease_id_2021": "EFO_0000731",
+        "disease_name": "uterine corpus leiomyoma",
+        "n_rows": 503,
+        "spearman_rho": 0.1323
+      },
+      {
+        "disease_id_2021": "EFO_0003014",
+        "disease_name": "breast fibrocystic disease",
+        "n_rows": 561,
+        "spearman_rho": 0.1862
+      },
+      {
+        "disease_id_2021": "EFO_0003104",
+        "disease_name": "adrenal cortex adenoma",
+        "n_rows": 485,
+        "spearman_rho": 0.1002
+      },
+      {
+        "disease_id_2021": "EFO_0004607",
+        "disease_name": "duodenal ulcer",
+        "n_rows": 404,
+        "spearman_rho": 0.2131
+      },
+      {
+        "disease_id_2021": "EFO_0005411",
+        "disease_name": "schizoaffective disorder",
+        "n_rows": 238,
+        "spearman_rho": 0.192
+      },
+      {
+        "disease_id_2021": "EFO_0004254",
+        "disease_name": "membranous glomerulonephritis",
+        "n_rows": 422,
+        "spearman_rho": 0.0273
+      },
+      {
+        "disease_id_2021": "EFO_0004278",
+        "disease_name": "sudden cardiac arrest",
+        "n_rows": 302,
+        "spearman_rho": 0.0818
+      },
+      {
+        "disease_id_2021": "EFO_0004234",
+        "disease_name": "erectile dysfunction",
+        "n_rows": 390,
+        "spearman_rho": 0.1097
+      },
+      {
+        "disease_id_2021": "EFO_0004253",
+        "disease_name": "nephrolithiasis",
+        "n_rows": 454,
+        "spearman_rho": 0.0182
+      },
+      {
+        "disease_id_2021": "EFO_0005681",
+        "disease_name": "staphylococcus aureus infection",
+        "n_rows": 460,
+        "spearman_rho": 0.1606
+      },
+      {
+        "disease_id_2021": "EFO_0005631",
+        "disease_name": "rectum adenocarcinoma",
+        "n_rows": 1016,
+        "spearman_rho": -0.0541
+      },
+      {
+        "disease_id_2021": "EFO_0004991",
+        "disease_name": "myasthenia gravis",
+        "n_rows": 567,
+        "spearman_rho": 0.1916
+      },
+      {
+        "disease_id_2021": "EFO_0005676",
+        "disease_name": "autoimmune hepatitis",
+        "n_rows": 693,
+        "spearman_rho": 0.1089
+      },
+      {
+        "disease_id_2021": "EFO_0005755",
+        "disease_name": "rheumatic disorder",
+        "n_rows": 781,
+        "spearman_rho": 0.1428
+      },
+      {
+        "disease_id_2021": "EFO_0003763",
+        "disease_name": "cerebrovascular disorder",
+        "n_rows": 833,
+        "spearman_rho": 0.1568
+      },
+      {
+        "disease_id_2021": "EFO_0003764",
+        "disease_name": "transient ischemic attack",
+        "n_rows": 669,
+        "spearman_rho": 0.117
+      },
+      {
+        "disease_id_2021": "EFO_0000514",
+        "disease_name": "germ cell tumor",
+        "n_rows": 768,
+        "spearman_rho": 0.055
+      },
+      {
+        "disease_id_2021": "EFO_0001063",
+        "disease_name": "deafness",
+        "n_rows": 878,
+        "spearman_rho": -0.0273
+      },
+      {
+        "disease_id_2021": "EFO_0004214",
+        "disease_name": "abdominal aortic aneurysm",
+        "n_rows": 726,
+        "spearman_rho": 0.1809
+      },
+      {
+        "disease_id_2021": "EFO_0005578",
+        "disease_name": "pituitary cancer",
+        "n_rows": 957,
+        "spearman_rho": 0.1097
+      },
+      {
+        "disease_id_2021": "EFO_0003830",
+        "disease_name": "prostatitis",
+        "n_rows": 604,
+        "spearman_rho": 0.1821
+      },
+      {
+        "disease_id_2021": "EFO_0001358",
+        "disease_name": "post-traumatic stress disorder",
+        "n_rows": 920,
+        "spearman_rho": 0.1022
+      },
+      {
+        "disease_id_2021": "EFO_0000196",
+        "disease_name": "metastatic prostate carcinoma",
+        "n_rows": 872,
+        "spearman_rho": 0.0091
+      },
+      {
+        "disease_id_2021": "EFO_0005815",
+        "disease_name": "tauopathy",
+        "n_rows": 626,
+        "spearman_rho": 0.0274
+      },
+      {
+        "disease_id_2021": "EFO_0004236",
+        "disease_name": "focal segmental glomerulosclerosis",
+        "n_rows": 988,
+        "spearman_rho": 0.1257
+      },
+      {
+        "disease_id_2021": "EFO_0000713",
+        "disease_name": "subarachnoid hemorrhage",
+        "n_rows": 844,
+        "spearman_rho": 0.1969
+      },
+      {
+        "disease_id_2021": "EFO_0005546",
+        "disease_name": "congenital disorder of glycosylation type II",
+        "n_rows": 593,
+        "spearman_rho": -0.0232
+      },
+      {
+        "disease_id_2021": "EFO_0000501",
+        "disease_name": "thyroid gland follicular carcinoma",
+        "n_rows": 669,
+        "spearman_rho": -0.0501
+      },
+      {
+        "disease_id_2021": "EFO_0004994",
+        "disease_name": "intervertebral disk degenerative disorder",
+        "n_rows": 584,
+        "spearman_rho": 0.1149
+      },
+      {
+        "disease_id_2021": "EFO_0000549",
+        "disease_name": "pancreatic insulin-producing neuroendocrine tumor",
+        "n_rows": 1062,
+        "spearman_rho": 0.0689
+      },
+      {
+        "disease_id_2021": "EFO_0003819",
+        "disease_name": "dental caries",
+        "n_rows": 604,
+        "spearman_rho": 0.0976
+      },
+      {
+        "disease_id_2021": "EFO_0000191",
+        "disease_name": "MALT lymphoma",
+        "n_rows": 584,
+        "spearman_rho": 0.3457
+      },
+      {
+        "disease_id_2021": "EFO_0003929",
+        "disease_name": "relapsing-remitting multiple sclerosis",
+        "n_rows": 918,
+        "spearman_rho": 0.2404
+      },
+      {
+        "disease_id_2021": "EFO_0004237",
+        "disease_name": "Graves disease",
+        "n_rows": 834,
+        "spearman_rho": 0.2224
+      },
+      {
+        "disease_id_2021": "EFO_0003966",
+        "disease_name": "eye disorder",
+        "n_rows": 756,
+        "spearman_rho": 0.1358
+      },
+      {
+        "disease_id_2021": "EFO_0004255",
+        "disease_name": "nephrotic syndrome",
+        "n_rows": 828,
+        "spearman_rho": 0.0529
+      },
+      {
+        "disease_id_2021": "EFO_0004242",
+        "disease_name": "obsessive-compulsive disorder",
+        "n_rows": 649,
+        "spearman_rho": 0.1316
+      },
+      {
+        "disease_id_2021": "EFO_0004190",
+        "disease_name": "open-angle glaucoma",
+        "n_rows": 711,
+        "spearman_rho": 0.185
+      },
+      {
+        "disease_id_2021": "EFO_0004268",
+        "disease_name": "sclerosing cholangitis",
+        "n_rows": 923,
+        "spearman_rho": 0.1705
+      },
+      {
+        "disease_id_2021": "EFO_0000564",
+        "disease_name": "leiomyosarcoma",
+        "n_rows": 754,
+        "spearman_rho": -0.0135
+      },
+      {
+        "disease_id_2021": "EFO_0000783",
+        "disease_name": "myositis disease",
+        "n_rows": 776,
+        "spearman_rho": 0.205
+      },
+      {
+        "disease_id_2021": "EFO_0003105",
+        "disease_name": "spina bifida",
+        "n_rows": 951,
+        "spearman_rho": 0.2027
+      },
+      {
+        "disease_id_2021": "EFO_0004265",
+        "disease_name": "peripheral arterial disease",
+        "n_rows": 808,
+        "spearman_rho": 0.1029
+      },
+      {
+        "disease_id_2021": "EFO_0004698",
+        "disease_name": "insomnia",
+        "n_rows": 553,
+        "spearman_rho": 0.2012
+      },
+      {
+        "disease_id_2021": "EFO_0003968",
+        "disease_name": "angiosarcoma",
+        "n_rows": 628,
+        "spearman_rho": 0.0012
+      },
+      {
+        "disease_id_2021": "EFO_0004280",
+        "disease_name": "movement disorder",
+        "n_rows": 592,
+        "spearman_rho": 0.0839
+      },
+      {
+        "disease_id_2021": "EFO_0000693",
+        "disease_name": "schwannoma",
+        "n_rows": 594,
+        "spearman_rho": 0.013
+      },
+      {
+        "disease_id_2021": "EFO_0003103",
+        "disease_name": "urinary tract infection",
+        "n_rows": 821,
+        "spearman_rho": 0.1284
+      },
+      {
+        "disease_id_2021": "EFO_0004719",
+        "disease_name": "pemphigus vulgaris",
+        "n_rows": 698,
+        "spearman_rho": 0.0788
+      },
+      {
+        "disease_id_2021": "EFO_0003035",
+        "disease_name": "cellulitis",
+        "n_rows": 641,
+        "spearman_rho": 0.1367
+      },
+      {
+        "disease_id_2021": "EFO_0000706",
+        "disease_name": "spondyloarthropathy",
+        "n_rows": 586,
+        "spearman_rho": 0.2263
+      },
+      {
+        "disease_id_2021": "EFO_0003030",
+        "disease_name": "abscess",
+        "n_rows": 916,
+        "spearman_rho": 0.2396
+      },
+      {
+        "disease_id_2021": "EFO_0001059",
+        "disease_name": "cataract",
+        "n_rows": 660,
+        "spearman_rho": 0.1021
+      },
+      {
+        "disease_id_2021": "EFO_0000569",
+        "disease_name": "liposarcoma",
+        "n_rows": 638,
+        "spearman_rho": 0.0627
+      },
+      {
+        "disease_id_2021": "EFO_0003032",
+        "disease_name": "anaplastic large cell lymphoma",
+        "n_rows": 780,
+        "spearman_rho": 0.1658
+      },
+      {
+        "disease_id_2021": "EFO_0005761",
+        "disease_name": "lupus nephritis",
+        "n_rows": 919,
+        "spearman_rho": 0.1169
+      },
+      {
+        "disease_id_2021": "EFO_0003900",
+        "disease_name": "ciliopathy",
+        "n_rows": 596,
+        "spearman_rho": 0.0674
+      },
+      {
+        "disease_id_2021": "EFO_0002913",
+        "disease_name": "primary cutaneous T-cell non-Hodgkin lymphoma",
+        "n_rows": 727,
+        "spearman_rho": 0.1626
+      },
+      {
+        "disease_id_2021": "EFO_0000333",
+        "disease_name": "chondrosarcoma",
+        "n_rows": 961,
+        "spearman_rho": 0.0946
+      },
+      {
+        "disease_id_2021": "EFO_0003817",
+        "disease_name": "laryngeal neoplasm",
+        "n_rows": 952,
+        "spearman_rho": 0.2018
+      },
+      {
+        "disease_id_2021": "EFO_0003875",
+        "disease_name": "peripheral vascular disease",
+        "n_rows": 705,
+        "spearman_rho": 0.1924
+      },
+      {
+        "disease_id_2021": "EFO_0004239",
+        "disease_name": "chronic hepatitis B virus infection",
+        "n_rows": 790,
+        "spearman_rho": 0.159
+      },
+      {
+        "disease_id_2021": "EFO_0005407",
+        "disease_name": "psychotic disorder",
+        "n_rows": 921,
+        "spearman_rho": 0.0728
+      },
+      {
+        "disease_id_2021": "EFO_0004220",
+        "disease_name": "chronic hepatitis C virus infection",
+        "n_rows": 841,
+        "spearman_rho": 0.1272
+      },
+      {
+        "disease_id_2021": "EFO_0001666",
+        "disease_name": "aortic aneurysm",
+        "n_rows": 832,
+        "spearman_rho": 0.2218
+      },
+      {
+        "disease_id_2021": "EFO_0004274",
+        "disease_name": "gout",
+        "n_rows": 924,
+        "spearman_rho": 0.181
+      },
+      {
+        "disease_id_2021": "EFO_0003825",
+        "disease_name": "serous adenocarcinoma",
+        "n_rows": 595,
+        "spearman_rho": 0.0786
+      },
+      {
+        "disease_id_2021": "EFO_0000342",
+        "disease_name": "chronic pancreatitis",
+        "n_rows": 1045,
+        "spearman_rho": 0.0876
+      },
+      {
+        "disease_id_2021": "EFO_0002621",
+        "disease_name": "prostate intraepithelial neoplasia",
+        "n_rows": 876,
+        "spearman_rho": 0.0082
+      },
+      {
+        "disease_id_2021": "EFO_0002428",
+        "disease_name": "myeloproliferative disorder",
+        "n_rows": 1051,
+        "spearman_rho": 0.1045
+      },
+      {
+        "disease_id_2021": "EFO_0000094",
+        "disease_name": "B-cell acute lymphoblastic leukemia",
+        "n_rows": 653,
+        "spearman_rho": -0.0309
+      },
+      {
+        "disease_id_2021": "EFO_0000694",
+        "disease_name": "severe acute respiratory syndrome",
+        "n_rows": 600,
+        "spearman_rho": 0.0243
+      },
+      {
+        "disease_id_2021": "EFO_0003779",
+        "disease_name": "Hashimoto thyroiditis",
+        "n_rows": 778,
+        "spearman_rho": 0.1744
+      },
+      {
+        "disease_id_2021": "EFO_0004198",
+        "disease_name": "skin neoplasm",
+        "n_rows": 1008,
+        "spearman_rho": 0.1729
+      },
+      {
+        "disease_id_2021": "EFO_0003047",
+        "disease_name": "hepatitis C virus infection",
+        "n_rows": 554,
+        "spearman_rho": 0.181
+      },
+      {
+        "disease_id_2021": "EFO_0000760",
+        "disease_name": "malignant peripheral nerve sheath tumor",
+        "n_rows": 661,
+        "spearman_rho": 0.1394
+      },
+      {
+        "disease_id_2021": "EFO_0004289",
+        "disease_name": "lymphoid leukemia",
+        "n_rows": 552,
+        "spearman_rho": 0.1724
+      },
+      {
+        "disease_id_2021": "EFO_0000584",
+        "disease_name": "infectious meningitis",
+        "n_rows": 642,
+        "spearman_rho": 0.0518
+      },
+      {
+        "disease_id_2021": "EFO_0005569",
+        "disease_name": "microphthalmia",
+        "n_rows": 602,
+        "spearman_rho": -0.0555
+      },
+      {
+        "disease_id_2021": "EFO_0004193",
+        "disease_name": "basal cell carcinoma",
+        "n_rows": 1518,
+        "spearman_rho": 0.0445
+      },
+      {
+        "disease_id_2021": "EFO_0004260",
+        "disease_name": "bone disorder",
+        "n_rows": 1201,
+        "spearman_rho": 0.171
+      },
+      {
+        "disease_id_2021": "EFO_0003829",
+        "disease_name": "alcohol dependence",
+        "n_rows": 1054,
+        "spearman_rho": 0.1252
+      },
+      {
+        "disease_id_2021": "EFO_0005423",
+        "disease_name": "adolescent idiopathic scoliosis",
+        "n_rows": 1516,
+        "spearman_rho": 0.0048
+      },
+      {
+        "disease_id_2021": "EFO_0003778",
+        "disease_name": "psoriatic arthritis",
+        "n_rows": 1184,
+        "spearman_rho": 0.2009
+      },
+      {
+        "disease_id_2021": "EFO_0001062",
+        "disease_name": "cytomegalovirus infection",
+        "n_rows": 1329,
+        "spearman_rho": 0.2
+      },
+      {
+        "disease_id_2021": "EFO_0005774",
+        "disease_name": "brain disorder",
+        "n_rows": 1137,
+        "spearman_rho": 0.133
+      },
+      {
+        "disease_id_2021": "EFO_0000096",
+        "disease_name": "neoplasm of mature B-cells",
+        "n_rows": 1722,
+        "spearman_rho": 0.1272
+      },
+      {
+        "disease_id_2021": "EFO_0004197",
+        "disease_name": "hepatitis B virus infection",
+        "n_rows": 1410,
+        "spearman_rho": 0.1493
+      },
+      {
+        "disease_id_2021": "EFO_0005045",
+        "disease_name": "visceral leishmaniasis",
+        "n_rows": 1190,
+        "spearman_rho": 0.2622
+      },
+      {
+        "disease_id_2021": "EFO_0000174",
+        "disease_name": "Ewing sarcoma",
+        "n_rows": 1534,
+        "spearman_rho": -0.0003
+      },
+      {
+        "disease_id_2021": "EFO_0005809",
+        "disease_name": "autoimmune disease",
+        "n_rows": 1190,
+        "spearman_rho": 0.1619
+      },
+      {
+        "disease_id_2021": "EFO_0000558",
+        "disease_name": "Kaposi's sarcoma",
+        "n_rows": 1148,
+        "spearman_rho": 0.0966
+      },
+      {
+        "disease_id_2021": "EFO_0005207",
+        "disease_name": "congenital heart disease",
+        "n_rows": 2090,
+        "spearman_rho": 0.089
+      },
+      {
+        "disease_id_2021": "EFO_0002890",
+        "disease_name": "renal carcinoma",
+        "n_rows": 2104,
+        "spearman_rho": 0.1044
+      },
+      {
+        "disease_id_2021": "EFO_0003928",
+        "disease_name": "necrotizing enterocolitis",
+        "n_rows": 1304,
+        "spearman_rho": 0.0933
+      },
+      {
+        "disease_id_2021": "EFO_0000326",
+        "disease_name": "central nervous system cancer",
+        "n_rows": 1492,
+        "spearman_rho": 0.1474
+      },
+      {
+        "disease_id_2021": "EFO_0004149",
+        "disease_name": "neuropathy",
+        "n_rows": 1366,
+        "spearman_rho": 0.0822
+      },
+      {
+        "disease_id_2021": "EFO_0000538",
+        "disease_name": "hypertrophic cardiomyopathy",
+        "n_rows": 1431,
+        "spearman_rho": 0.1022
+      },
+      {
+        "disease_id_2021": "EFO_0003096",
+        "disease_name": "Pick disease",
+        "n_rows": 1914,
+        "spearman_rho": 0.1636
+      },
+      {
+        "disease_id_2021": "EFO_0000280",
+        "disease_name": "Barrett esophagus",
+        "n_rows": 1991,
+        "spearman_rho": 0.361
+      },
+      {
+        "disease_id_2021": "EFO_0003898",
+        "disease_name": "ankylosing spondylitis",
+        "n_rows": 1128,
+        "spearman_rho": 0.2383
+      },
+      {
+        "disease_id_2021": "EFO_0005235",
+        "disease_name": "primitive neuroectodermal tumor",
+        "n_rows": 1596,
+        "spearman_rho": 0.2083
+      },
+      {
+        "disease_id_2021": "EFO_0004248",
+        "disease_name": "male infertility",
+        "n_rows": 1314,
+        "spearman_rho": 0.1298
+      },
+      {
+        "disease_id_2021": "EFO_0002916",
+        "disease_name": "carcinoma of esophagus",
+        "n_rows": 1378,
+        "spearman_rho": 0.0485
+      },
+      {
+        "disease_id_2021": "EFO_0002917",
+        "disease_name": "ovarian serous adenocarcinoma",
+        "n_rows": 1534,
+        "spearman_rho": 0.0085
+      },
+      {
+        "disease_id_2021": "EFO_0000180",
+        "disease_name": "HIV-1 infection",
+        "n_rows": 1817,
+        "spearman_rho": 0.1773
+      },
+      {
+        "disease_id_2021": "EFO_0000289",
+        "disease_name": "bipolar disorder",
+        "n_rows": 1991,
+        "spearman_rho": 0.1238
+      },
+      {
+        "disease_id_2021": "EFO_0001068",
+        "disease_name": "malaria",
+        "n_rows": 2067,
+        "spearman_rho": 0.0995
+      },
+      {
+        "disease_id_2021": "EFO_0000540",
+        "disease_name": "immune system disorder",
+        "n_rows": 1316,
+        "spearman_rho": 0.1822
+      },
+      {
+        "disease_id_2021": "EFO_0003033",
+        "disease_name": "bacterial infectious disease with sepsis",
+        "n_rows": 1813,
+        "spearman_rho": 0.1049
+      },
+      {
+        "disease_id_2021": "EFO_0003894",
+        "disease_name": "acne",
+        "n_rows": 1252,
+        "spearman_rho": 0.2484
+      },
+      {
+        "disease_id_2021": "EFO_0000479",
+        "disease_name": "essential thrombocythemia",
+        "n_rows": 1184,
+        "spearman_rho": 0.1497
+      },
+      {
+        "disease_id_2021": "EFO_0002609",
+        "disease_name": "juvenile idiopathic arthritis",
+        "n_rows": 1527,
+        "spearman_rho": 0.2352
+      },
+      {
+        "disease_id_2021": "EFO_0000701",
+        "disease_name": "skin disorder",
+        "n_rows": 1403,
+        "spearman_rho": 0.2168
+      },
+      {
+        "disease_id_2021": "EFO_0004145",
+        "disease_name": "myopathy",
+        "n_rows": 1154,
+        "spearman_rho": 0.1322
+      },
+      {
+        "disease_id_2021": "EFO_0003839",
+        "disease_name": "retinal disorder",
+        "n_rows": 1702,
+        "spearman_rho": 0.1404
+      },
+      {
+        "disease_id_2021": "EFO_0000495",
+        "disease_name": "fetal growth restriction",
+        "n_rows": 1563,
+        "spearman_rho": 0.0548
+      },
+      {
+        "disease_id_2021": "EFO_0002892",
+        "disease_name": "thyroid gland carcinoma",
+        "n_rows": 1763,
+        "spearman_rho": -0.0169
+      },
+      {
+        "disease_id_2021": "EFO_0000717",
+        "disease_name": "systemic sclerosis",
+        "n_rows": 1982,
+        "spearman_rho": 0.1933
+      },
+      {
+        "disease_id_2021": "EFO_0000684",
+        "disease_name": "respiratory system disorder",
+        "n_rows": 1459,
+        "spearman_rho": 0.1959
+      },
+      {
+        "disease_id_2021": "EFO_0003871",
+        "disease_name": "tongue neoplasm",
+        "n_rows": 1930,
+        "spearman_rho": 0.0995
+      },
+      {
+        "disease_id_2021": "EFO_0003821",
+        "disease_name": "migraine disorder",
+        "n_rows": 1045,
+        "spearman_rho": 0.1141
+      },
+      {
+        "disease_id_2021": "EFO_0003770",
+        "disease_name": "diabetic retinopathy",
+        "n_rows": 1247,
+        "spearman_rho": 0.1485
+      },
+      {
+        "disease_id_2021": "EFO_0000464",
+        "disease_name": "pulmonary emphysema",
+        "n_rows": 1172,
+        "spearman_rho": 0.0957
+      },
+      {
+        "disease_id_2021": "EFO_0003834",
+        "disease_name": "cutaneous lupus erythematosus",
+        "n_rows": 1536,
+        "spearman_rho": 0.1447
+      },
+      {
+        "disease_id_2021": "EFO_0003785",
+        "disease_name": "Allergy",
+        "n_rows": 1794,
+        "spearman_rho": 0.1998
+      },
+      {
+        "disease_id_2021": "EFO_0000279",
+        "disease_name": "Azoospermia",
+        "n_rows": 1134,
+        "spearman_rho": 0.1032
+      },
+      {
+        "disease_id_2021": "EFO_0004986",
+        "disease_name": "embryonal carcinoma",
+        "n_rows": 1183,
+        "spearman_rho": 0.0307
+      },
+      {
+        "disease_id_2021": "EFO_0000516",
+        "disease_name": "glaucoma",
+        "n_rows": 1620,
+        "spearman_rho": 0.0666
+      },
+      {
+        "disease_id_2021": "EFO_0000278",
+        "disease_name": "pancreatitis",
+        "n_rows": 1259,
+        "spearman_rho": 0.044
+      },
+      {
+        "disease_id_2021": "EFO_0000239",
+        "disease_name": "adrenal gland pheochromocytoma",
+        "n_rows": 1356,
+        "spearman_rho": 0.0587
+      },
+      {
+        "disease_id_2021": "EFO_0004284",
+        "disease_name": "upper aerodigestive tract neoplasm",
+        "n_rows": 1763,
+        "spearman_rho": 0.1245
+      },
+      {
+        "disease_id_2021": "EFO_0000266",
+        "disease_name": "aortic stenosis",
+        "n_rows": 2196,
+        "spearman_rho": 0.1607
+      },
+      {
+        "disease_id_2021": "EFO_0001065",
+        "disease_name": "endometriosis",
+        "n_rows": 2179,
+        "spearman_rho": 0.1188
+      },
+      {
+        "disease_id_2021": "EFO_0003780",
+        "disease_name": "Behcet disease",
+        "n_rows": 1896,
+        "spearman_rho": 0.2016
+      },
+      {
+        "disease_id_2021": "EFO_0000660",
+        "disease_name": "polycystic ovary syndrome",
+        "n_rows": 1516,
+        "spearman_rho": 0.0823
+      },
+      {
+        "disease_id_2021": "EFO_0004610",
+        "disease_name": "acute lung injury",
+        "n_rows": 1410,
+        "spearman_rho": 0.1195
+      },
+      {
+        "disease_id_2021": "EFO_0001061",
+        "disease_name": "cervical carcinoma",
+        "n_rows": 1858,
+        "spearman_rho": 0.0831
+      },
+      {
+        "disease_id_2021": "EFO_0000649",
+        "disease_name": "periodontitis",
+        "n_rows": 1703,
+        "spearman_rho": 0.2199
+      },
+      {
+        "disease_id_2021": "EFO_0004593",
+        "disease_name": "gestational diabetes",
+        "n_rows": 1303,
+        "spearman_rho": 0.0967
+      },
+      {
+        "disease_id_2021": "EFO_0004269",
+        "disease_name": "cardiac arrhythmia",
+        "n_rows": 1230,
+        "spearman_rho": 0.1083
+      },
+      {
+        "disease_id_2021": "EFO_0002422",
+        "disease_name": "benign neoplasm",
+        "n_rows": 1232,
+        "spearman_rho": 0.1516
+      },
+      {
+        "disease_id_2021": "EFO_0000209",
+        "disease_name": "T-cell acute lymphoblastic leukemia",
+        "n_rows": 1086,
+        "spearman_rho": 0.0288
+      },
+      {
+        "disease_id_2021": "EFO_0003106",
+        "disease_name": "pneumonia",
+        "n_rows": 1603,
+        "spearman_rho": 0.1258
+      },
+      {
+        "disease_id_2021": "EFO_0003095",
+        "disease_name": "non-alcoholic fatty liver",
+        "n_rows": 1343,
+        "spearman_rho": 0.0999
+      },
+      {
+        "disease_id_2021": "EFO_0003818",
+        "disease_name": "lung disorder",
+        "n_rows": 1727,
+        "spearman_rho": 0.1365
+      },
+      {
+        "disease_id_2021": "EFO_0000284",
+        "disease_name": "benign prostatic hyperplasia",
+        "n_rows": 2195,
+        "spearman_rho": 0.066
+      },
+      {
+        "disease_id_2021": "EFO_0000632",
+        "disease_name": "oligodendroglioma",
+        "n_rows": 1999,
+        "spearman_rho": 0.1991
+      },
+      {
+        "disease_id_2021": "EFO_0000729",
+        "disease_name": "ulcerative colitis",
+        "n_rows": 5124,
+        "spearman_rho": 0.2355
+      },
+      {
+        "disease_id_2021": "EFO_0000565",
+        "disease_name": "leukemia",
+        "n_rows": 4700,
+        "spearman_rho": 0.1428
+      },
+      {
+        "disease_id_2021": "EFO_0000574",
+        "disease_name": "lymphoma",
+        "n_rows": 3593,
+        "spearman_rho": 0.152
+      },
+      {
+        "disease_id_2021": "EFO_0000228",
+        "disease_name": "adenocarcinoma",
+        "n_rows": 3567,
+        "spearman_rho": 0.0973
+      },
+      {
+        "disease_id_2021": "EFO_0000349",
+        "disease_name": "clear cell renal carcinoma",
+        "n_rows": 4095,
+        "spearman_rho": 0.0705
+      },
+      {
+        "disease_id_2021": "EFO_0004288",
+        "disease_name": "colonic neoplasm",
+        "n_rows": 6165,
+        "spearman_rho": 0.1626
+      },
+      {
+        "disease_id_2021": "EFO_0003833",
+        "disease_name": "brain neoplasm",
+        "n_rows": 2155,
+        "spearman_rho": 0.0955
+      },
+      {
+        "disease_id_2021": "EFO_0000198",
+        "disease_name": "myelodysplastic syndrome",
+        "n_rows": 3473,
+        "spearman_rho": 0.2812
+      },
+      {
+        "disease_id_2021": "EFO_0004540",
+        "disease_name": "myalgic encephalomeyelitis/chronic fatigue syndrome",
+        "n_rows": 2280,
+        "spearman_rho": 0.0879
+      },
+      {
+        "disease_id_2021": "EFO_0001422",
+        "disease_name": "cirrhosis of liver",
+        "n_rows": 3528,
+        "spearman_rho": 0.1341
+      },
+      {
+        "disease_id_2021": "EFO_0002508",
+        "disease_name": "Parkinson disease",
+        "n_rows": 2583,
+        "spearman_rho": 0.0559
+      },
+      {
+        "disease_id_2021": "EFO_0000181",
+        "disease_name": "head and neck squamous cell carcinoma",
+        "n_rows": 5126,
+        "spearman_rho": 0.0542
+      },
+      {
+        "disease_id_2021": "EFO_0001663",
+        "disease_name": "prostate carcinoma",
+        "n_rows": 3337,
+        "spearman_rho": 0.1483
+      },
+      {
+        "disease_id_2021": "EFO_0000232",
+        "disease_name": "adenoma",
+        "n_rows": 2776,
+        "spearman_rho": 0.0789
+      },
+      {
+        "disease_id_2021": "EFO_0005842",
+        "disease_name": "colorectal cancer",
+        "n_rows": 8310,
+        "spearman_rho": 0.222
+      },
+      {
+        "disease_id_2021": "EFO_0000691",
+        "disease_name": "sarcoma",
+        "n_rows": 2292,
+        "spearman_rho": 0.099
+      },
+      {
+        "disease_id_2021": "EFO_0000195",
+        "disease_name": "metabolic syndrome",
+        "n_rows": 2247,
+        "spearman_rho": 0.1079
+      },
+      {
+        "disease_id_2021": "EFO_0003060",
+        "disease_name": "non-small cell lung carcinoma",
+        "n_rows": 7013,
+        "spearman_rho": 0.2107
+      },
+      {
+        "disease_id_2021": "EFO_0003869",
+        "disease_name": "breast neoplasm",
+        "n_rows": 3815,
+        "spearman_rho": 0.1286
+      },
+      {
+        "disease_id_2021": "EFO_0000319",
+        "disease_name": "cardiovascular disorder",
+        "n_rows": 3860,
+        "spearman_rho": 0.1492
+      },
+      {
+        "disease_id_2021": "EFO_0000400",
+        "disease_name": "diabetes mellitus",
+        "n_rows": 6158,
+        "spearman_rho": 0.1157
+      },
+      {
+        "disease_id_2021": "EFO_0000707",
+        "disease_name": "squamous cell carcinoma",
+        "n_rows": 3894,
+        "spearman_rho": 0.184
+      },
+      {
+        "disease_id_2021": "EFO_0001360",
+        "disease_name": "type 2 diabetes mellitus",
+        "n_rows": 4312,
+        "spearman_rho": 0.1292
+      },
+      {
+        "disease_id_2021": "EFO_0002517",
+        "disease_name": "pancreatic ductal adenocarcinoma",
+        "n_rows": 3708,
+        "spearman_rho": 0.1536
+      },
+      {
+        "disease_id_2021": "EFO_0003882",
+        "disease_name": "osteoporosis",
+        "n_rows": 2231,
+        "spearman_rho": 0.1284
+      },
+      {
+        "disease_id_2021": "EFO_0000756",
+        "disease_name": "melanoma",
+        "n_rows": 6249,
+        "spearman_rho": 0.1217
+      },
+      {
+        "disease_id_2021": "EFO_0000708",
+        "disease_name": "squamous cell lung carcinoma",
+        "n_rows": 2920,
+        "spearman_rho": -0.0567
+      },
+      {
+        "disease_id_2021": "EFO_0000249",
+        "disease_name": "Alzheimer disease",
+        "n_rows": 8229,
+        "spearman_rho": 0.1456
+      },
+      {
+        "disease_id_2021": "EFO_0000681",
+        "disease_name": "renal cell carcinoma",
+        "n_rows": 3664,
+        "spearman_rho": 0.1148
+      },
+      {
+        "disease_id_2021": "EFO_0000685",
+        "disease_name": "rheumatoid arthritis",
+        "n_rows": 5933,
+        "spearman_rho": 0.1774
+      },
+      {
+        "disease_id_2021": "EFO_0000612",
+        "disease_name": "myocardial infarction",
+        "n_rows": 2832,
+        "spearman_rho": 0.1152
+      },
+      {
+        "disease_id_2021": "EFO_0001645",
+        "disease_name": "coronary artery disorder",
+        "n_rows": 3695,
+        "spearman_rho": 0.1338
+      },
+      {
+        "disease_id_2021": "EFO_0005708",
+        "disease_name": "renal cell adenocarcinoma",
+        "n_rows": 3205,
+        "spearman_rho": 0.123
+      },
+      {
+        "disease_id_2021": "EFO_0001064",
+        "disease_name": "Down syndrome",
+        "n_rows": 2108,
+        "spearman_rho": 0.2486
+      },
+      {
+        "disease_id_2021": "EFO_0001359",
+        "disease_name": "type 1 diabetes mellitus",
+        "n_rows": 3840,
+        "spearman_rho": 0.1853
+      },
+      {
+        "disease_id_2021": "EFO_0000537",
+        "disease_name": "hypertensive disorder",
+        "n_rows": 3956,
+        "spearman_rho": 0.1128
+      },
+      {
+        "disease_id_2021": "DOID_7551",
+        "disease_name": "gonorrhea",
+        "n_rows": 3933,
+        "spearman_rho": 0.1218
+      },
+      {
+        "disease_id_2021": "EFO_0003767",
+        "disease_name": "inflammatory bowel disease",
+        "n_rows": 3958,
+        "spearman_rho": 0.1906
+      },
+      {
+        "disease_id_2021": "EFO_0005221",
+        "disease_name": "cholangiocarcinoma",
+        "n_rows": 3534,
+        "spearman_rho": 0.1029
+      },
+      {
+        "disease_id_2021": "EFO_0003860",
+        "disease_name": "pancreatic neoplasm",
+        "n_rows": 4892,
+        "spearman_rho": 0.1234
+      },
+      {
+        "disease_id_2021": "EFO_0000398",
+        "disease_name": "dermatomyositis",
+        "n_rows": 2945,
+        "spearman_rho": 0.1122
+      },
+      {
+        "disease_id_2021": "EFO_0001066",
+        "disease_name": "experimental autoimmune encephalomyelitis",
+        "n_rows": 2436,
+        "spearman_rho": 0.1676
+      },
+      {
+        "disease_id_2021": "EFO_0003761",
+        "disease_name": "major depressive disorder",
+        "n_rows": 3343,
+        "spearman_rho": 0.1307
+      },
+      {
+        "disease_id_2021": "EFO_0000712",
+        "disease_name": "stroke disorder",
+        "n_rows": 3174,
+        "spearman_rho": 0.1111
+      },
+      {
+        "disease_id_2021": "EFO_0005543",
+        "disease_name": "glioma",
+        "n_rows": 6004,
+        "spearman_rho": 0.128
+      },
+      {
+        "disease_id_2021": "EFO_0000186",
+        "disease_name": "invasive ductal breast carcinoma",
+        "n_rows": 3615,
+        "spearman_rho": 0.1469
+      },
+      {
+        "disease_id_2021": "EFO_0001071",
+        "disease_name": "lung carcinoma",
+        "n_rows": 4076,
+        "spearman_rho": 0.1503
+      },
+      {
+        "disease_id_2021": "EFO_0003144",
+        "disease_name": "heart failure",
+        "n_rows": 2819,
+        "spearman_rho": 0.0969
+      },
+      {
+        "disease_id_2021": "EFO_0001073",
+        "disease_name": "obesity disorder",
+        "n_rows": 5472,
+        "spearman_rho": 0.1065
+      },
+      {
+        "disease_id_2021": "EFO_0000641",
+        "disease_name": "thyroid gland papillary carcinoma",
+        "n_rows": 2848,
+        "spearman_rho": 0.2332
+      },
+      {
+        "disease_id_2021": "EFO_0003872",
+        "disease_name": "colitis",
+        "n_rows": 2818,
+        "spearman_rho": 0.1618
+      },
+      {
+        "disease_id_2021": "EFO_0000616",
+        "disease_name": "neoplasm",
+        "n_rows": 13297,
+        "spearman_rho": 0.1736
+      },
+      {
+        "disease_id_2021": "EFO_0003758",
+        "disease_name": "autism",
+        "n_rows": 2820,
+        "spearman_rho": 0.1205
+      },
+      {
+        "disease_id_2021": "EFO_0000508",
+        "disease_name": "hereditary disease",
+        "n_rows": 2844,
+        "spearman_rho": 0.0275
+      },
+      {
+        "disease_id_2021": "EFO_0005856",
+        "disease_name": "arthritic joint disease",
+        "n_rows": 2573,
+        "spearman_rho": 0.117
+      },
+      {
+        "disease_id_2021": "EFO_0000621",
+        "disease_name": "neuroblastoma",
+        "n_rows": 4630,
+        "spearman_rho": 0.0641
+      },
+      {
+        "disease_id_2021": "EFO_0002939",
+        "disease_name": "medulloblastoma",
+        "n_rows": 2680,
+        "spearman_rho": 0.195
+      },
+      {
+        "disease_id_2021": "EFO_0000673",
+        "disease_name": "prostate adenocarcinoma",
+        "n_rows": 2591,
+        "spearman_rho": 0.0488
+      },
+      {
+        "disease_id_2021": "EFO_0000275",
+        "disease_name": "atrial fibrillation",
+        "n_rows": 3238,
+        "spearman_rho": 0.1376
+      },
+      {
+        "disease_id_2021": "EFO_0005922",
+        "disease_name": "esophageal squamous cell carcinoma",
+        "n_rows": 4228,
+        "spearman_rho": 0.13
+      },
+      {
+        "disease_id_2021": "EFO_0000676",
+        "disease_name": "psoriasis",
+        "n_rows": 5396,
+        "spearman_rho": 0.1913
+      },
+      {
+        "disease_id_2021": "EFO_0001421",
+        "disease_name": "liver disorder",
+        "n_rows": 2399,
+        "spearman_rho": 0.1494
+      },
+      {
+        "disease_id_2021": "EFO_0000403",
+        "disease_name": "diffuse large B-cell lymphoma",
+        "n_rows": 2569,
+        "spearman_rho": 0.0994
+      },
+      {
+        "disease_id_2021": "EFO_0000589",
+        "disease_name": "metabolic disease",
+        "n_rows": 2680,
+        "spearman_rho": 0.1248
+      },
+      {
+        "disease_id_2021": "EFO_0003885",
+        "disease_name": "multiple sclerosis symptom measurement",
+        "n_rows": 3819,
+        "spearman_rho": 0.1677
+      },
+      {
+        "disease_id_2021": "EFO_0000305",
+        "disease_name": "breast carcinoma",
+        "n_rows": 6089,
+        "spearman_rho": 0.155
+      },
+      {
+        "disease_id_2021": "EFO_0003086",
+        "disease_name": "kidney disorder",
+        "n_rows": 2367,
+        "spearman_rho": 0.1481
+      },
+      {
+        "disease_id_2021": "EFO_0005772",
+        "disease_name": "neurodegenerative disease",
+        "n_rows": 3060,
+        "spearman_rho": 0.0813
+      },
+      {
+        "disease_id_2021": "EFO_0000771",
+        "disease_name": "bacterial infectious disease",
+        "n_rows": 2554,
+        "spearman_rho": 0.1443
+      }
+    ]
+  },
+  "across_genes": {
+    "n_symbols": 18443,
+    "summed_over_panel_diseases": {
+      "spearman_rho": 0.2266,
+      "log_log_pearson_r": 0.2553,
+      "r_squared": 0.0652
+    },
+    "max_over_panel_diseases": {
+      "spearman_rho": 0.2162,
+      "log_log_pearson_r": 0.2385,
+      "r_squared": 0.0569
+    }
+  },
+  "attention_proxy_verdict": {
+    "comparator": "Task 4 literature datatype score, R-squared against log1p(publication_count)",
+    "comparator_r_squared": 0.4073,
+    "cellgemma_worst_case_r_squared": 0.0652,
+    "is_attention_proxy": false,
+    "note": "CellGemma's gene context tracks publication count less closely than the literature score does, so it is not attention in a different coat. That clears a necessary condition and establishes nothing about whether it predicts progression."
+  },
+  "retrospective_eligibility": {
+    "eligible": false,
+    "reason": "CellGemma cannot be scored on this retrospective at any coverage or threshold. The benchmark predicts which 2021 targets acquired a clinical or approved drug by 2026 using only predictors read from Open Targets 21.04 (2021-05-05). CellGemma's backbone pretraining runs to January 2025 and its perturbation fine-tuning sets include 2025 releases, so the model has already seen most of the outcome window. A feature derived from it would leak the label, and Task 8's vintage rule - every feature source must predate 2021-05-31 - rejects every one of its sources. The only sound evaluation is prospective: freeze predictions before the outcomes exist.",
+    "post_cutoff_sources": [
+      {
+        "source": "Gemma 4 E4B backbone pretraining",
+        "dates_to": "2025-01",
+        "evidence": "CellGemma report, Data availability: the backbone's pretraining data cutoff is January 2025."
+      },
+      {
+        "source": "Tahoe-100M chemical perturbation screen",
+        "dates_to": "2025",
+        "evidence": "Released through the Arc Institute Virtual Cell Atlas after the Gemma 4 cutoff."
+      },
+      {
+        "source": "Virtual Cell Challenge benchmark",
+        "dates_to": "2025",
+        "evidence": "The report names it as a 2025 benchmark, released after the backbone cutoff."
+      },
+      {
+        "source": "WikiCrow literature-derived functional gene summaries",
+        "dates_to": "post-2021",
+        "evidence": "Literature-derived gene summaries carry knowledge of which genes became drug targets after 2021, which is the outcome this benchmark scores."
+      }
+    ],
+    "only_valid_design": "prospective: predictions frozen and committed before the outcomes exist"
+  },
+  "may_enter_a_fitted_model": false,
+  "leakage_controls": [
+    "No outcome field is read: the audit touches publicationCount_2021 and nothing from 26.09.",
+    "publicationCount_2021 is a disease-target quantity, so the within-disease comparison is computed per disease rather than joined by gene symbol alone. An earlier version of this probe made that mistake and read whichever disease came first for 17,071 of 18,443 symbols.",
+    "The comparator R-squared and the join gate are read from the Task 4 and Task 8 artifacts, never written here.",
+    "The upstream file is pinned by sha256 at a named model revision, so the numbers cannot shift under the artifact."
+  ]
+}
