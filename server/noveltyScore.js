@@ -29,6 +29,7 @@
  */
 
 import { nodeRequire } from "./nodeRequire.js";
+import { evidenceScore } from "./evidenceModel.js";
 
 export const MIN_OVERALL_SCORE = 0.2;
 
@@ -1078,7 +1079,28 @@ export function scoreAssociatedRows(rows, options = {}) {
     // The default profile is the understudy score. It used to be the biology
     // signal multiplied by diseaseNoveltyFactor and broadDrugDiscount; both
     // were deleted after the retrospective measured that formula below chance.
-    const defaultNoveltyScore = understudy;
+    /**
+     * The default profile's ranker: the fitted evidence model (Task 4's M1),
+     * not `understudyScore`.
+     *
+     * understudyScore is a hand-set weighting of the biology scores. Task 3
+     * measured it at held-out ROC-AUC 0.533 on the cohort this list is for -
+     * targets with no clinical drug for the disease - against 0.695 for
+     * publication count alone, and Task 12 then measured the consequence end
+     * to end: 2.77% of the targets that went on to acquire a drug appeared in
+     * a top-25 list, against 7.52% for ranking by publication count. On the
+     * 151 training diseases, swapping in the fitted model and dropping the
+     * evidence-floor filter takes that from 5.11% to 13.07%.
+     *
+     * Worth being plain about what the fitted model leans on: its largest
+     * coefficients are log1p(publication_count) 1.417, somatic_mutation 0.672
+     * and overall 0.600, while genetic_association gets 0.0715 and
+     * affected_pathway is negative. Ranking by it is therefore much closer to
+     * ranking by attention than the old genetic-led ordering was. That is not
+     * a design preference; it is what every measurement in this repository
+     * has found, starting with genetic association alone scoring at chance.
+     */
+    const defaultNoveltyScore = evidenceScore(datatypeScores, overallScore, publicationCount);
     const progression = progressionScore(datatypeScores, overallScore, drugCount);
     const customScore = normalizedCustom
       ? customWeightedSignal(datatypeScores, datasourceScores, overallScore, normalizedCustom, drugCount)
@@ -1109,6 +1131,10 @@ export function scoreAssociatedRows(rows, options = {}) {
       drugCount,
       biologySignal: biology,
       understudyScore: understudy,
+      // The fitted evidence model's score. This is what the default profile
+      // ranks by; understudyScore is kept because it is a different, still
+      // reported quantity, not a superseded version of this one.
+      evidenceScore: defaultNoveltyScore,
       progressionScore: progression,
       progressionInScope: progression !== null,
       publicationCount,
@@ -1152,8 +1178,25 @@ export function scoreAssociatedRows(rows, options = {}) {
     scored.push(item);
   }
 
+  /**
+   * No evidence-floor filter.
+   *
+   * `passesEvidenceFloor` used to gate this list. On the 151 training
+   * diseases it admits 6.3% of candidates but keeps only 11.4% of the targets
+   * that went on to acquire a drug for the disease, so it capped recall at
+   * 11.4% however good the ranking was - and with it on, every ranker tried
+   * was already pinned near that ceiling. At a fixed list length it strictly
+   * lost: floor-off beat floor-on in all twelve measured cells. Ranking
+   * already keeps weak targets off the top of a list, which was the floor's
+   * only defensible job; its other effect was to keep the table short, and
+   * that is now an explicit display limit in TargetDiscoveryPage instead of a
+   * side effect of a scientific filter.
+   *
+   * `passesFloor` is still computed on every row - it is informative and
+   * callers read it - but it no longer decides whether a target can be seen.
+   */
   const novelty = scored
-    .filter((row) => row.passesFloor)
+    .slice()
     .sort((a, b) => {
       const n = b.noveltyScore - a.noveltyScore;
       if (n !== 0) return n;

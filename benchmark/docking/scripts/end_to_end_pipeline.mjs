@@ -30,7 +30,8 @@
  *      counted explicitly before computing funnel attrition.
  *   3. Stage 1 (Target ranking, 21.04 data ONLY):
  *      - TargetForge Discovery (default): `understudyScore(biologySignal)`
- *        with `passesEvidenceFloor` filtering, matching `server/noveltyScore.js`.
+ *        ranked by the fitted evidence model with no floor filter, matching
+ *        `server/noveltyScore.js`.
  *      - TargetForge Repurposing (shipped Task 10): `repurposingSignal(drugCount_2021, pubCount_2021)`.
  *      - Trivial baseline: `publicationCount_2021` alone (no TargetForge score).
  *      Evaluated at N in {10, 25, 50} targets per disease.
@@ -70,6 +71,7 @@ import {
   repurposingSignal,
   understudyScore,
 } from "../../../server/noveltyScore.js";
+import { evidenceScore } from "../../../server/evidenceModel.js";
 import {
   extractFromGraphqlEntry,
   rankScoredTargets,
@@ -392,6 +394,14 @@ function rankTargets2104(targets) {
     return {
       ...t,
       understudy_2021: understudy,
+      // The fitted M1 model, which is what the product now ranks by. Kept
+      // alongside understudy_2021 rather than replacing it, so the superseded
+      // ranker stays computable for comparison.
+      evidence_2021: evidenceScore(
+        dt,
+        overall,
+        Number(t.publicationCount_2021) || 0
+      ),
       repurposing_2021: rep,
       passes_floor_2021: floor,
       genetic_2021: dt.genetic_association || 0,
@@ -400,11 +410,25 @@ function rankTargets2104(targets) {
   });
 
   // 1. TargetForge Discovery (default `novel_discovery` in server/noveltyScore.js):
-  //    passesEvidenceFloor targets sorted by understudyScore desc, then genetic desc, then symbol.
+  //    all targets sorted by the fitted evidence model desc, then genetic desc,
+  //    then symbol. No evidence-floor filter.
+  //
+  //    This arm used to filter by passesEvidenceFloor and sort by
+  //    understudyScore, mirroring what the app shipped. That is what this task
+  //    measured at 2.77% Stage 1 recall against 7.52% for publication count
+  //    alone. On the training diseases the floor turned out to keep only 11.4%
+  //    of the positives, capping recall below what any ranker could reach, and
+  //    understudyScore was the worst of four rankers tried. Both were changed
+  //    in the product; this follows so the task keeps measuring the product.
+  //
+  //    One difference from the product remains, and predates this change: the
+  //    app subtracts an essentiality toxicity penalty from the profile score
+  //    before ranking, and the 21.04 snapshot carries no essentiality data, so
+  //    this arm cannot apply it. The penalty reorders targets DepMap flags as
+  //    broadly essential; it is not part of the evidence model.
   const discovery = enriched
-    .filter((r) => r.passes_floor_2021)
     .sort((a, b) => {
-      if (b.understudy_2021 !== a.understudy_2021) return b.understudy_2021 - a.understudy_2021;
+      if (b.evidence_2021 !== a.evidence_2021) return b.evidence_2021 - a.evidence_2021;
       if (b.genetic_2021 !== a.genetic_2021) return b.genetic_2021 - a.genetic_2021;
       return String(a.symbol).localeCompare(String(b.symbol));
     });

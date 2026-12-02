@@ -37,6 +37,18 @@ const CUSTOM_SLIDER_DEFS = [
   { key: "known_drug", label: "Clinical Precedence (Known Drugs)" },
 ];
 
+/**
+ * How many ranked targets the table shows before the "show all" control.
+ *
+ * Presentation, not measurement. The evidence floor used to keep this list to
+ * a few dozen rows as a side effect of gating which targets could be seen at
+ * all; it was removed as a ranking filter because it discarded most of the
+ * targets that went on to acquire a drug, so the length limit is explicit now.
+ * 50 is the longest list Task 12 evaluates Stage 1 recall over (N = 10, 25,
+ * 50), so the default view spans the range the pipeline is reported on.
+ */
+const DISCOVERY_ROWS_SHOWN = 50;
+
 const TDL_FILTERS = [
   { id: "ALL", label: "All TDLs" },
   { id: "Tclin", label: "Tclin (Approved Drug)" },
@@ -540,6 +552,7 @@ export default function TargetDiscoveryPage() {
   const [result, setResult] = useState(() => savedActive?.result || null);
   const [view, setView] = useState(() => savedActive?.view || "novelty");
   const [sort, setSort] = useState(() => savedActive?.sort || { key: "noveltyScore", dir: "desc" });
+  const [showAllRows, setShowAllRows] = useState(false);
   const reqId = useRef(0);
 
   useEffect(() => {
@@ -712,12 +725,32 @@ export default function TargetDiscoveryPage() {
     navigate(`/?${params.toString()}`);
   };
 
-  const rows = useMemo(() => {
+  const rankedRows = useMemo(() => {
     const baseRows = view === "established" ? result?.established || [] : result?.novelty || [];
     if (tdlFilter === "ALL") return baseRows;
     return baseRows.filter((r) => (r.tdl || "Tbio") === tdlFilter);
   }, [view, result, tdlFilter]);
 
+  /**
+   * The ranked list is no longer pre-filtered by the evidence floor, which cut
+   * it to a few dozen rows by discarding most of the targets that went on to
+   * acquire a drug. It can now run to hundreds, so the table shows the top of
+   * the ranking and offers the rest.
+   *
+   * DISCOVERY_ROWS_SHOWN is presentation, not measurement: 50 is the longest
+   * list Task 12 evaluates Stage 1 recall over, so the default view spans the
+   * range the pipeline is reported on.
+   */
+  const rows = useMemo(
+    () => (showAllRows ? rankedRows : rankedRows.slice(0, DISCOVERY_ROWS_SHOWN)),
+    [rankedRows, showAllRows]
+  );
+
+  useEffect(() => {
+    setShowAllRows(false);
+  }, [view, tdlFilter, result]);
+
+  const hiddenRowCount = Math.max(0, rankedRows.length - rows.length);
   const headline = (result?.novelty || []).filter((r) => r.highNovelty).slice(0, 8);
   const diseaseName = result?.disease?.name || "";
 
@@ -1032,7 +1065,7 @@ export default function TargetDiscoveryPage() {
                   ? `No targets in this view matched Pharos TDL filter "${tdlFilter}".`
                   : view === "established"
                     ? "No well-established (high association, many existing drugs) targets in this result set."
-                    : "No targets passed the evidence threshold for this disease. Novelty is not the same as a random gene list."}
+                    : "Open Targets records no target associations for this disease."}
               </div>
             ) : (
               <DiscoveryTable
@@ -1046,6 +1079,25 @@ export default function TargetDiscoveryPage() {
                 disease={result?.disease || null}
                 onRedesignFailedDrug={onRedesignFailedDrug}
               />
+            )}
+
+            {hiddenRowCount > 0 && (
+              <div className="discovery-show-more">
+                <button type="button" className="btn btn-ghost-sm" onClick={() => setShowAllRows(true)}>
+                  Show all {rankedRows.length} ranked targets
+                </button>
+                <span className="hint" style={{ margin: 0 }}>
+                  Showing the top {rows.length} by evidence score. The remaining {hiddenRowCount} rank
+                  below them; they are not excluded.
+                </span>
+              </div>
+            )}
+            {showAllRows && rankedRows.length > DISCOVERY_ROWS_SHOWN && (
+              <div className="discovery-show-more">
+                <button type="button" className="btn btn-ghost-sm" onClick={() => setShowAllRows(false)}>
+                  Show top {DISCOVERY_ROWS_SHOWN} only
+                </button>
+              </div>
             )}
 
             <div className="lipinski-note">
