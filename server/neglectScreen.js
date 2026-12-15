@@ -5,10 +5,13 @@
  * WHY THIS IS THE SHAPE IT IS
  * Task 8 measured that prior effort predicts clinical progression better than
  * anything else available: the number of high-quality compounds already known
- * for a target scored a solo held-out ROC-AUC of 0.772, higher than any fitted
+ * for a target scored a solo held-out ROC-AUC of 0.765, higher than any fitted
  * model in the study. Task 8 then declined to promote a score using it, because
  * a score dominated by compound count ranks highest exactly the targets the
- * field has already chosen.
+ * field has already chosen. On the 300-disease panel those features fall below
+ * the 70% join gate, so a score built from them cannot be fitted at all; the
+ * prior-chemistry score that briefly shipped on the 22-disease panel was
+ * withdrawn. Effort remains a filter here and never a positive term.
  *
  * This screen inverts that finding instead of exploiting it. Effort is a
  * FILTER, never a positive term: the evidence axis contains no effort feature
@@ -138,7 +141,7 @@ function liveTractabilityFlags(tractability) {
 /**
  * Effort profile for one target.
  *
- * The important behaviour is the UNKNOWN tier. `tract_sm_*` joined only 72.8%
+ * The important behaviour is the UNKNOWN tier. `tract_sm_*` joined only 69.0%
  * of targets in the Task 8 benchmark, so a missing compound count means nobody
  * recorded one, not that nobody has made a compound. Rendering that as "no
  * effort" would manufacture exactly the neglected targets this screen claims to

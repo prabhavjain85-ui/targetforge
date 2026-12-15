@@ -189,8 +189,16 @@ describe("the screen reports what it cannot know", () => {
     const d = limits[0].detail;
     expect(d).toContain(r3(task7.strata.non_cancer.models.M0.roc_auc));
     expect(d).toContain(r3(task7.strata.non_cancer.models.M1.roc_auc));
-    expect(d).toMatch(/outside the range where it was validated/i);
-    expect(d).toMatch(/unvalidated/i);
+    // The claim changed, and in the direction of being more specific rather
+    // than more comfortable. "Outside the range where it was validated" and
+    // "unvalidated" were true of a panel with one non-cancer held-out disease.
+    // Task 7 now measures 89 of them and finds the advantage over publication
+    // count includes zero, so the entry has to say the comparison was made and
+    // came out negative, not that it was never made.
+    expect(d).toMatch(/measured and not found/i);
+    expect(d).toMatch(/no better than ranking by publication count/i);
+    expect(d).not.toMatch(/unvalidated/i);
+    expect(d).toContain(String(task7.strata.non_cancer.n_diseases_with_cohort2_data));
   });
 
   test("the axis mismatch names real non-cancer conditions with committed DALYs", () => {

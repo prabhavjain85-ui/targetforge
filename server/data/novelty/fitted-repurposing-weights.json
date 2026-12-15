@@ -55,8 +55,8 @@
     "shippedScorePrecisionAt25EdgeIsNoise": true
   },
   "scopeLimit": {
-    "verdict": "oncology-scoped",
-    "detail": "Cohort 1 is the same 15-cancer / 7-non-cancer panel Task 7 stratified, and 9 of the 10 contributing held-out diseases were cancers. Outside oncology this ranking is untested.",
+    "verdict": "oncology-specific",
+    "detail": "Of the held-out diseases contributing data, 59 were cancers and 89 were not, out of a panel of 111 cancers and 189 non-cancers. Task 7 measured the evidence model's advantage over publication count as specific to the cancer stratum: outside oncology the comparison includes zero. That is a measured negative, not an absence of evidence, and it applies to the evidence axis rather than to drug count, which is what this model ranks by.",
     "source": "benchmark/docking/results/task7_cancer_stratification.json"
   },
   "provenance": {
@@ -73,5 +73,5 @@
       "benchmark/docking/TASK10_REPURPOSING.md"
     ]
   },
-  "caveat": "Fitted on 11 training diseases and tested on 11 held out, all from Open Targets 21.04 with outcomes to 26.09. It ranks by prior effort, so it will favour targets the field has already worked on; that is the measured signal, not a flaw to be corrected away."
+  "caveat": "Fitted on 151 training diseases and tested on 148 held out, all from Open Targets 21.04 with outcomes to 26.09. It ranks by prior effort, so it will favour targets the field has already worked on; that is the measured signal, not a flaw to be corrected away."
 }
