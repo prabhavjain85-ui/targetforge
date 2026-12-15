@@ -436,7 +436,7 @@ export function buildRepurposing(task10, task7) {
       ],
     },
     caveat:
-      "Fitted on 11 training diseases and tested on 11 held out, all from Open Targets 21.04 with " +
+      `Fitted on ${task10.n_train_diseases} training diseases and tested on ${task10.n_test_diseases} held out, all from Open Targets 21.04 with ` +
       "outcomes to 26.09. It ranks by prior effort, so it will favour targets the field has " +
       "already worked on; that is the measured signal, not a flaw to be corrected away.",
   };
@@ -503,7 +503,18 @@ export function buildBurden(burden, mapping) {
  * from this table has unknown effort, not zero effort — the distinction the
  * screen turns on, since tractability joined just 72.8% of benchmark targets.
  */
-export function buildEffort(featureTable) {
+export function buildEffort(featureTable, task8) {
+  // Read, not typed. The three figures below described the 22-disease panel
+  // and outlived it, under a docblock asserting that every figure here is read
+  // from an artifact.
+  const hq = task8?.join_rates?.find((j) => j.feature === "tract_sm_high_quality_compounds");
+  const soloRoc = task8?.solo_held_out_roc_auc?.tract_sm_high_quality_compounds;
+  if (!hq || typeof hq.join_rate !== "number" || typeof soloRoc !== "number") {
+    throw new Error(
+      "buildEffort needs the Task 8 artifact: the cohort join rate and the compound-count solo " +
+        "ROC-AUC are shipped in this asset and must not be written as literals."
+    );
+  }
   const byTarget = {};
   let withTract = 0;
   for (const [ensembl, f] of Object.entries(featureTable.features)) {
@@ -529,12 +540,13 @@ export function buildEffort(featureTable) {
     tractabilityCoverageInFeatureTable: featureTable.n_targets
       ? Number((withTract / featureTable.n_targets).toFixed(4))
       : null,
-    benchmarkCohortJoinRate: 0.728,
+    benchmarkCohortJoinRate: Number(hq.join_rate.toFixed(4)),
     benchmarkCohortJoinRateNote:
-      "tract_sm_* joined 72.8% of cohort-2 targets in the Task 8 benchmark; absent means unknown",
+      `tract_sm_* joined ${(hq.join_rate * 100).toFixed(1)}% of cohort-2 targets in the Task 8 ` +
+      "benchmark; absent means unknown",
     strongestEffortPredictor: {
       feature: "tract_sm_high_quality_compounds",
-      soloHeldOutRocAuc: 0.772,
+      soloHeldOutRocAuc: Number(soloRoc.toFixed(4)),
       source: "benchmark/docking/results/task8_tractability.json",
     },
     byTarget,
@@ -618,15 +630,16 @@ export function buildLimitations({ m1, task7, task4, task8, burden, mapping, can
         "The evidence model is validated on cancers; India's disease burden is mostly not cancer",
       detail:
         `The evidence ranking was validated on a panel where ${cancer.n_diseases_with_cohort2_data} of the ` +
-        `${contributing} contributing held-out diseases were cancers, and on the one non-cancer disease it ` +
-        `did not beat counting publications (${r3(nonCancer.models.M0.roc_auc)} against ` +
-        `${r3(nonCancer.models.M1.roc_auc)}). India's recorded burden runs the other way: malignant neoplasms are ` +
+        `${contributing} contributing held-out diseases were cancers, and on the ` +
+        `${nonCancer.n_diseases_with_cohort2_data} non-cancer diseases it did not beat counting publications ` +
+        `(${r3(nonCancer.models.M0.roc_auc)} against ${r3(nonCancer.models.M1.roc_auc)}). India's recorded ` +
+        `burden runs the other way: malignant neoplasms are ` +
         (cancerShare === null ? "a minority of" : `${cancerShare}% of`) +
         " total DALYs, while large non-cancer causes include " +
         `${topNonCancer.slice(0, 4).join(", ")} and ${topNonCancer[4] || "others"}. ` +
-        "So screening a high-burden Indian disease puts the ranking outside the range where it was " +
-        "validated — which is the screen's intended use. Treat the order of rows for any non-cancer " +
-        "disease as unvalidated.",
+        "So screening a high-burden Indian disease puts the ranking where its advantage over counting " +
+        "publications was measured and not found — which is the screen's intended use. For a non-cancer " +
+        "disease, treat the order of rows as no better than ranking by publication count.",
       source: "benchmark/docking/results/task7_cancer_stratification.json",
     },
     {
@@ -635,8 +648,11 @@ export function buildLimitations({ m1, task7, task4, task8, burden, mapping, can
       detail:
         `Held-out ROC-AUC ${r3(m1.heldOutPerformance.rocAuc)} on a panel where ` +
         `${cancer.n_diseases_with_cohort2_data} of the ${contributing} contributing held-out diseases were ` +
-        `cancers. The cancer stratum reproduces the pooled result; the single non-cancer disease showed no ` +
-        "benefit. Outside oncology this score is untested rather than known to be wrong.",
+        `cancers. On those cancers the biology features add ${fmtDelta(cancer.clustered_deltas.M1_vs_M0.roc_auc.median_delta)} ` +
+        `over publication count; on the ${nonCancer.n_diseases_with_cohort2_data} non-cancers they add ` +
+        `${fmtDelta(nonCancer.clustered_deltas.M1_vs_M0.roc_auc.median_delta)}, an interval that includes zero. ` +
+        "So outside oncology this score still ranks, but no better than counting publications. That is a " +
+        "measured negative, not an absence of evidence.",
       source: "benchmark/docking/results/task7_cancer_stratification.json",
     },
     {
@@ -916,7 +932,7 @@ function main() {
 
   if (fs.existsSync(FEATURES)) {
     const featureTable = JSON.parse(zlib.gunzipSync(fs.readFileSync(FEATURES)).toString("utf8"));
-    ok = writeIfChanged(OUT_EFFORT, buildEffort(featureTable), { check }) && ok;
+    ok = writeIfChanged(OUT_EFFORT, buildEffort(featureTable, task8), { check }) && ok;
   } else {
     process.stderr.write(
       "[screen-assets] feature table absent; skipping pre2021-effort.json " +
