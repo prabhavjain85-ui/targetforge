@@ -75,6 +75,7 @@ function compareDiscoveryField(a, b, key) {
     return av - bv;
   }
   if (key === "understudyScore") return (a.understudyScore ?? 0) - (b.understudyScore ?? 0);
+  if (key === "evidenceScore") return (a.evidenceScore ?? 0) - (b.evidenceScore ?? 0);
   return (a.noveltyScore ?? 0) - (b.noveltyScore ?? 0);
 }
 
@@ -200,6 +201,11 @@ function DiscoveryTable({
 
   const cols = [
     { key: "symbol", label: "Target / gene", sortable: true },
+    // First of the score columns, because it is the one the rows are ordered
+    // by. Until it was added, every score column was something to inspect and
+    // none of them was the ranking, so sorting by "Understudy" replaced an
+    // ordering the user had no way to see.
+    { key: "evidenceScore", label: "Evidence score", sortable: true, chip: SCORE_CHIPS.evidence },
     { key: "understudyScore", label: "Understudy", sortable: true, chip: SCORE_CHIPS.understudy },
     { key: "progressionScore", label: "Progression", sortable: true, chip: SCORE_CHIPS.progression },
     { key: "publicationCount", label: "Publications", sortable: true, chip: SCORE_CHIPS.publications },
@@ -405,6 +411,7 @@ function DiscoveryTable({
                       ) : null}
                     </div>
                   </td>
+                  <td className="mono score-num">{(r.evidenceScore ?? 0).toFixed(1)}</td>
                   <td className="mono score-num">
                     {(r.understudyScore ?? 0).toFixed(1)}
                     {divergence ? (

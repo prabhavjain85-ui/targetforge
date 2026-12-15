@@ -254,6 +254,30 @@ export const SCORE_CHIPS = {
    * the score was withdrawn along with its column. The absence is deliberate:
    * see the docblock on MEASURED.tractability above.
    */
+  /**
+   * The column that says what the list is actually sorted by.
+   *
+   * Added because the table was confusing in a way worth fixing: every score
+   * column was something to look at, and none of them was the ordering. The
+   * rows are ranked by this model, which uses publication count and the eight
+   * Open Targets biology scores - two of which have columns here, four of
+   * which have none, including somatic mutation, its second-largest term.
+   *
+   * The figure is the one Task 4 measured, on the globally-undrugged cohort.
+   * The list this column sits in is the disease-undrugged cohort, which is a
+   * different and larger set, and no fitted figure for this model exists on
+   * it; the chip says which cohort it comes from rather than implying the
+   * number was measured on the rows being shown.
+   */
+  evidence:
+    `Evidence score — the fitted model this list is sorted by: publication count plus ` +
+    `the eight Open Targets biology scores. Held-out ROC-AUC ${MEASURED.attention.publicationsPlusBiology} ` +
+    `(PR-AUC 0.058), precision@25 0.44, measured on targets with no approved or clinical ` +
+    `drug anywhere in 2021, ${MEASURED.cohort.window}, ${MEASURED.cohort.heldOutDiseases} held-out ` +
+    `diseases. Its largest terms are publication count and somatic mutation; genetic ` +
+    `association carries almost none of it. Like the evidence strength score it rises with ` +
+    "evidence, so it is not a measure of novelty and not a prediction that a target will " +
+    "yield a drug.",
   publications:
     `Publication count — held-out ROC-AUC ${MEASURED.publications.roc} (PR-AUC ` +
     `${MEASURED.publications.pr}) on the same benchmark, higher than the hand-weighted ` +

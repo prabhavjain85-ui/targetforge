@@ -169,4 +169,37 @@ describe("the discovery table limits what it renders without hiding anything", (
     render();
     expect(container.textContent).toContain(`No drug for this disease · ${TOTAL}`);
   });
+
+  test("the table shows the score it is actually sorted by, first among the scores", () => {
+    // Before this column existed, every score column was something to inspect
+    // and none of them was the ordering: a user could sort by "Understudy" and
+    // replace an ordering they had no way to see. It goes first so the number
+    // that ordered the rows is the first one read.
+    render();
+    const headers = [...container.querySelectorAll(".discovery-table thead th")].map((th) =>
+      (th.textContent || "").replace(/[▲▼↕]/g, "").trim()
+    );
+    expect(headers[0]).toBe("Target / gene");
+    expect(headers[1]).toContain("Evidence score");
+    const scoreCols = headers.filter((h) =>
+      /Evidence score|Understudy|Progression|Publications/.test(h)
+    );
+    expect(scoreCols[0]).toContain("Evidence score");
+
+    // And it renders the row's evidenceScore, not some other score.
+    const firstCells = [...container.querySelectorAll(".discovery-table tbody tr")][0]
+      .querySelectorAll("td");
+    expect(firstCells[1].textContent.trim()).toBe("100.0");
+  });
+
+  test("the evidence chip quotes the shared constant, not its own number", () => {
+    const { MEASURED, SCORE_CHIPS } = require("./shared/validationCopy");
+    expect(SCORE_CHIPS.evidence).toContain(MEASURED.attention.publicationsPlusBiology);
+    // The figure was measured on the globally-undrugged cohort while this list
+    // is the disease-undrugged one, so the chip has to say which.
+    expect(SCORE_CHIPS.evidence).toMatch(/no approved or clinical\s+drug anywhere in 2021/);
+    expect(SCORE_CHIPS.evidence).toMatch(/not a measure of novelty/i);
+    // The prior-chemistry column is gone and must not come back with it.
+    expect(SCORE_CHIPS.tractability).toBeUndefined();
+  });
 });
