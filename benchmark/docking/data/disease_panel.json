@@ -1,0 +1,4619 @@
+{
+  "panel_id": "ot_21_04_panel_v3_diseases_only",
+  "index_generated_at": "2026-11-30T17:26:21.478Z",
+  "index_partitions_indexed": 80,
+  "index_partitions_total": 200,
+  "selection": {
+    "seed": "targetforge-panel-v2",
+    "min_targets_2021": 300,
+    "n_strata": 4,
+    "target_size": 300,
+    "rule": "The 22 published diseases are pinned with their published splits. The remainder are drawn at random within association-count strata, by sha256 hash of the disease id under the quoted seed, and split by alternating along that hash order.",
+    "frame_limit": "The index covers 80 partitions of 200, ordered by disease id, so the frame is the low-numbered EFO terms and skews toward long-established disease concepts. This panel is not a sample of all Open Targets diseases, and it under-represents the neglected end.",
+    "overlap_limit": "Parent and child disease terms share nearly all their targets and so are not independent clusters. The grouping is computed in the snapshot build, from 21.04 ontology ancestry.",
+    "trait_exclusion": "Measurement traits are excluded: a term whose only therapeutic areas are measurement, phenotype or biological process, or which has none. The retrospective label is whether a target acquired a clinical-stage drug for the term by 2026, which is not a question that can be asked of a term like age at menarche, and such terms returned zero acquisitions by construction.",
+    "non_disease_therapeutic_areas": [
+      "EFO_0001444",
+      "EFO_0000651",
+      "GO_0008150"
+    ]
+  },
+  "n_traits_excluded_from_frame": 84,
+  "traits_excluded_from_frame": [
+    {
+      "id": "EFO_0000544",
+      "name": "infection",
+      "n_targets_2021": 9692,
+      "therapeutic_areas_2021": [
+        "GO_0008150"
+      ]
+    },
+    {
+      "id": "EFO_0004339",
+      "name": "body height",
+      "n_targets_2021": 5178,
+      "therapeutic_areas_2021": [
+        "EFO_0001444"
+      ]
+    },
+    {
+      "id": "EFO_0002614",
+      "name": "insulin resistance",
+      "n_targets_2021": 3742,
+      "therapeutic_areas_2021": [
+        "EFO_0000651"
+      ]
+    },
+    {
+      "id": "EFO_0004995",
+      "name": "lean body mass",
+      "n_targets_2021": 3547,
+      "therapeutic_areas_2021": [
+        "EFO_0001444"
+      ]
+    },
+    {
+      "id": "EFO_0005318",
+      "name": "axial length measurement",
+      "n_targets_2021": 3202,
+      "therapeutic_areas_2021": [
+        "EFO_0001444"
+      ]
+    },
+    {
+      "id": "EFO_0005409",
+      "name": "fat body mass",
+      "n_targets_2021": 3099,
+      "therapeutic_areas_2021": [
+        "EFO_0001444"
+      ]
+    },
+    {
+      "id": "EFO_0004784",
+      "name": "self reported educational attainment",
+      "n_targets_2021": 3080,
+      "therapeutic_areas_2021": [
+        "EFO_0001444"
+      ]
+    },
+    {
+      "id": "EFO_0004340",
+      "name": "body mass index",
+      "n_targets_2021": 2853,
+      "therapeutic_areas_2021": [
+        "EFO_0001444"
+      ]
+    },
+    {
+      "id": "EFO_0005230",
+      "name": "anxiety",
+      "n_targets_2021": 2811,
+      "therapeutic_areas_2021": [
+        "EFO_0000651"
+      ]
+    },
+    {
+      "id": "EFO_0004875",
+      "name": "mathematical ability",
+      "n_targets_2021": 2546,
+      "therapeutic_areas_2021": [
+        "GO_0008150"
+      ]
+    },
+    {
+      "id": "EFO_0004305",
+      "name": "erythrocyte count",
+      "n_targets_2021": 2451,
+      "therapeutic_areas_2021": [
+        "EFO_0001444"
+      ]
+    },
+    {
+      "id": "EFO_0000556",
+      "name": "ischemia",
+      "n_targets_2021": 2401,
+      "therapeutic_areas_2021": [
+        "EFO_0000651"
+      ]
+    },
+    {
+      "id": "EFO_0002503",
+      "name": "cardiac hypertrophy",
+      "n_targets_2021": 2395,
+      "therapeutic_areas_2021": [
+        "EFO_0000651"
+      ]
+    },
+    {
+      "id": "EFO_0004324",
+      "name": "body weights and measures",
+      "n_targets_2021": 2234,
+      "therapeutic_areas_2021": [
+        "EFO_0001444"
+      ]
+    },
+    {
+      "id": "EFO_0004527",
+      "name": "mean corpuscular hemoglobin",
+      "n_targets_2021": 2222,
+      "therapeutic_areas_2021": [
+        "EFO_0001444"
+      ]
+    },
+    {
+      "id": "EFO_0004312",
+      "name": "vital capacity",
+      "n_targets_2021": 2182,
+      "therapeutic_areas_2021": [
+        "EFO_0001444"
+      ]
+    },
+    {
+      "id": "EFO_0004308",
+      "name": "leukocyte count",
+      "n_targets_2021": 2121,
+      "therapeutic_areas_2021": [
+        "EFO_0001444"
+      ]
+    },
+    {
+      "id": "EFO_0004314",
+      "name": "forced expiratory volume",
+      "n_targets_2021": 2065,
+      "therapeutic_areas_2021": [
+        "EFO_0001444"
+      ]
+    },
+    {
+      "id": "EFO_0004842",
+      "name": "eosinophil count",
+      "n_targets_2021": 2050,
+      "therapeutic_areas_2021": [
+        "EFO_0001444"
+      ]
+    },
+    {
+      "id": "EFO_0004309",
+      "name": "platelet count",
+      "n_targets_2021": 1949,
+      "therapeutic_areas_2021": [
+        "EFO_0001444"
+      ]
+    },
+    {
+      "id": "EFO_0005192",
+      "name": "red blood cell distribution width",
+      "n_targets_2021": 1856,
+      "therapeutic_areas_2021": [
+        "EFO_0001444"
+      ]
+    },
+    {
+      "id": "EFO_0000246",
+      "name": "age",
+      "n_targets_2021": 1804,
+      "therapeutic_areas_2021": [
+        "EFO_0001444"
+      ]
+    },
+    {
+      "id": "EFO_0004584",
+      "name": "mean platelet volume",
+      "n_targets_2021": 1673,
+      "therapeutic_areas_2021": [
+        "EFO_0001444"
+      ]
+    },
+    {
+      "id": "EFO_0004533",
+      "name": "alkaline phosphatase measurement",
+      "n_targets_2021": 1661,
+      "therapeutic_areas_2021": [
+        "EFO_0001444"
+      ]
+    },
+    {
+      "id": "EFO_0004526",
+      "name": "mean corpuscular volume",
+      "n_targets_2021": 1619,
+      "therapeutic_areas_2021": [
+        "EFO_0001444"
+      ]
+    },
+    {
+      "id": "EFO_0004343",
+      "name": "waist-hip ratio",
+      "n_targets_2021": 1589,
+      "therapeutic_areas_2021": [
+        "EFO_0001444"
+      ]
+    },
+    {
+      "id": "EFO_0004713",
+      "name": "FEV/FEC ratio",
+      "n_targets_2021": 1567,
+      "therapeutic_areas_2021": [
+        "EFO_0001444"
+      ]
+    },
+    {
+      "id": "EFO_0004338",
+      "name": "body weight",
+      "n_targets_2021": 1543,
+      "therapeutic_areas_2021": [
+        "EFO_0001444"
+      ]
+    },
+    {
+      "id": "EFO_0003774",
+      "name": "hyperlipidemia",
+      "n_targets_2021": 1539,
+      "therapeutic_areas_2021": [
+        "EFO_0000651"
+      ]
+    },
+    {
+      "id": "EFO_0004509",
+      "name": "hemoglobin measurement",
+      "n_targets_2021": 1486,
+      "therapeutic_areas_2021": [
+        "EFO_0001444"
+      ]
+    },
+    {
+      "id": "EFO_0005763",
+      "name": "pulse pressure measurement",
+      "n_targets_2021": 1367,
+      "therapeutic_areas_2021": [
+        "EFO_0001444"
+      ]
+    },
+    {
+      "id": "EFO_0004528",
+      "name": "mean corpuscular hemoglobin concentration",
+      "n_targets_2021": 1333,
+      "therapeutic_areas_2021": [
+        "EFO_0001444"
+      ]
+    },
+    {
+      "id": "EFO_0004337",
+      "name": "intelligence",
+      "n_targets_2021": 1307,
+      "therapeutic_areas_2021": [
+        "GO_0008150"
+      ]
+    },
+    {
+      "id": "EFO_0004348",
+      "name": "hematocrit",
+      "n_targets_2021": 1305,
+      "therapeutic_areas_2021": [
+        "EFO_0001444"
+      ]
+    },
+    {
+      "id": "EFO_0003847",
+      "name": "mental retardation",
+      "n_targets_2021": 1260,
+      "therapeutic_areas_2021": [
+        "EFO_0000651"
+      ]
+    },
+    {
+      "id": "EFO_0005208",
+      "name": "glomerular filtration rate",
+      "n_targets_2021": 1181,
+      "therapeutic_areas_2021": [
+        "EFO_0001444"
+      ]
+    },
+    {
+      "id": "EFO_0004833",
+      "name": "neutrophil count",
+      "n_targets_2021": 1173,
+      "therapeutic_areas_2021": [
+        "EFO_0001444"
+      ]
+    },
+    {
+      "id": "EFO_0005093",
+      "name": "hip circumference",
+      "n_targets_2021": 1135,
+      "therapeutic_areas_2021": [
+        "EFO_0001444"
+      ]
+    },
+    {
+      "id": "EFO_0004514",
+      "name": "bone quantitative ultrasound measurement",
+      "n_targets_2021": 1004,
+      "therapeutic_areas_2021": [
+        "EFO_0001444"
+      ]
+    },
+    {
+      "id": "EFO_0005091",
+      "name": "monocyte count",
+      "n_targets_2021": 979,
+      "therapeutic_areas_2021": [
+        "EFO_0001444"
+      ]
+    },
+    {
+      "id": "EFO_0004318",
+      "name": "smoking behavior",
+      "n_targets_2021": 972,
+      "therapeutic_areas_2021": [
+        "GO_0008150"
+      ]
+    },
+    {
+      "id": "EFO_0004342",
+      "name": "waist circumference",
+      "n_targets_2021": 963,
+      "therapeutic_areas_2021": [
+        "EFO_0001444"
+      ]
+    },
+    {
+      "id": "EFO_0004612",
+      "name": "high density lipoprotein cholesterol measurement",
+      "n_targets_2021": 948,
+      "therapeutic_areas_2021": [
+        "EFO_0001444"
+      ]
+    },
+    {
+      "id": "EFO_0003923",
+      "name": "bone density",
+      "n_targets_2021": 857,
+      "therapeutic_areas_2021": [
+        "EFO_0001444"
+      ]
+    },
+    {
+      "id": "EFO_0001072",
+      "name": "memory impairment",
+      "n_targets_2021": 854,
+      "therapeutic_areas_2021": [
+        "EFO_0000651"
+      ]
+    },
+    {
+      "id": "EFO_0004703",
+      "name": "age at menarche",
+      "n_targets_2021": 851,
+      "therapeutic_areas_2021": [
+        "EFO_0001444"
+      ]
+    },
+    {
+      "id": "EFO_0004530",
+      "name": "triglyceride measurement",
+      "n_targets_2021": 843,
+      "therapeutic_areas_2021": [
+        "EFO_0001444"
+      ]
+    },
+    {
+      "id": "EFO_0005756",
+      "name": "skin wound",
+      "n_targets_2021": 822,
+      "therapeutic_areas_2021": [
+        "EFO_0000651"
+      ]
+    },
+    {
+      "id": "EFO_0004574",
+      "name": "total cholesterol measurement",
+      "n_targets_2021": 774,
+      "therapeutic_areas_2021": [
+        "EFO_0001444"
+      ]
+    },
+    {
+      "id": "EFO_0004587",
+      "name": "lymphocyte count",
+      "n_targets_2021": 762,
+      "therapeutic_areas_2021": [
+        "EFO_0001444"
+      ]
+    },
+    {
+      "id": "EFO_0004329",
+      "name": "alcohol drinking",
+      "n_targets_2021": 758,
+      "therapeutic_areas_2021": [
+        "GO_0008150"
+      ]
+    },
+    {
+      "id": "EFO_0004611",
+      "name": "low density lipoprotein cholesterol measurement",
+      "n_targets_2021": 736,
+      "therapeutic_areas_2021": [
+        "EFO_0001444"
+      ]
+    },
+    {
+      "id": "EFO_0004344",
+      "name": "birth weight",
+      "n_targets_2021": 719,
+      "therapeutic_areas_2021": [
+        "EFO_0001444"
+      ]
+    },
+    {
+      "id": "EFO_0004531",
+      "name": "urate measurement",
+      "n_targets_2021": 700,
+      "therapeutic_areas_2021": [
+        "EFO_0001444"
+      ]
+    },
+    {
+      "id": "EFO_0003924",
+      "name": "hair color",
+      "n_targets_2021": 684,
+      "therapeutic_areas_2021": [
+        "EFO_0000651"
+      ]
+    },
+    {
+      "id": "EFO_0004325",
+      "name": "blood pressure",
+      "n_targets_2021": 680,
+      "therapeutic_areas_2021": [
+        "EFO_0001444"
+      ]
+    },
+    {
+      "id": "EFO_0003913",
+      "name": "angina pectoris",
+      "n_targets_2021": 660,
+      "therapeutic_areas_2021": [
+        "EFO_0000651"
+      ]
+    },
+    {
+      "id": "EFO_0004695",
+      "name": "intraocular pressure measurement",
+      "n_targets_2021": 641,
+      "therapeutic_areas_2021": [
+        "EFO_0001444"
+      ]
+    },
+    {
+      "id": "EFO_0003896",
+      "name": "left ventricular hypertrophy",
+      "n_targets_2021": 606,
+      "therapeutic_areas_2021": [
+        "EFO_0000651"
+      ]
+    },
+    {
+      "id": "EFO_0004233",
+      "name": "leukopenia",
+      "n_targets_2021": 601,
+      "therapeutic_areas_2021": [
+        "EFO_0000651"
+      ]
+    },
+    {
+      "id": "EFO_0003843",
+      "name": "pain",
+      "n_targets_2021": 547,
+      "therapeutic_areas_2021": [
+        "EFO_0000651"
+      ]
+    },
+    {
+      "id": "EFO_0005664",
+      "name": "blood metabolite measurement",
+      "n_targets_2021": 547,
+      "therapeutic_areas_2021": [
+        "EFO_0001444"
+      ]
+    },
+    {
+      "id": "EFO_0004272",
+      "name": "anemia (phenotype)",
+      "n_targets_2021": 541,
+      "therapeutic_areas_2021": [
+        "EFO_0000651"
+      ]
+    },
+    {
+      "id": "EFO_0003762",
+      "name": "vitamin D deficiency",
+      "n_targets_2021": 536,
+      "therapeutic_areas_2021": [
+        "EFO_0000651"
+      ]
+    },
+    {
+      "id": "EFO_0004847",
+      "name": "age at onset",
+      "n_targets_2021": 526,
+      "therapeutic_areas_2021": [
+        "EFO_0001444"
+      ]
+    },
+    {
+      "id": "EFO_0005670",
+      "name": "smoking initiation",
+      "n_targets_2021": 487,
+      "therapeutic_areas_2021": [
+        "GO_0008150"
+      ]
+    },
+    {
+      "id": "EFO_0003397",
+      "name": "hypopharyngeal sense organ",
+      "n_targets_2021": 450,
+      "therapeutic_areas_2021": []
+    },
+    {
+      "id": "EFO_0004765",
+      "name": "visceral adipose tissue measurement",
+      "n_targets_2021": 444,
+      "therapeutic_areas_2021": [
+        "EFO_0001444"
+      ]
+    },
+    {
+      "id": "EFO_0005762",
+      "name": "neuropathic pain",
+      "n_targets_2021": 431,
+      "therapeutic_areas_2021": [
+        "EFO_0000651"
+      ]
+    },
+    {
+      "id": "EFO_0003940",
+      "name": "physical activity",
+      "n_targets_2021": 425,
+      "therapeutic_areas_2021": [
+        "GO_0008150"
+      ]
+    },
+    {
+      "id": "EFO_0003907",
+      "name": "deep vein thrombosis",
+      "n_targets_2021": 404,
+      "therapeutic_areas_2021": [
+        "EFO_0000651"
+      ]
+    },
+    {
+      "id": "EFO_0004517",
+      "name": "arterial stiffness measurement",
+      "n_targets_2021": 402,
+      "therapeutic_areas_2021": [
+        "EFO_0001444"
+      ]
+    },
+    {
+      "id": "EFO_0005422",
+      "name": "skin aging",
+      "n_targets_2021": 398,
+      "therapeutic_areas_2021": [
+        "GO_0008150"
+      ]
+    },
+    {
+      "id": "EFO_0002460",
+      "name": "hypertrophy",
+      "n_targets_2021": 392,
+      "therapeutic_areas_2021": [
+        "EFO_0000651"
+      ]
+    },
+    {
+      "id": "EFO_0004319",
+      "name": "smoking cessation",
+      "n_targets_2021": 388,
+      "therapeutic_areas_2021": [
+        "GO_0008150"
+      ]
+    },
+    {
+      "id": "EFO_0005262",
+      "name": "mitral annular calcification",
+      "n_targets_2021": 386,
+      "therapeutic_areas_2021": [
+        "EFO_0000651"
+      ]
+    },
+    {
+      "id": "EFO_0002546",
+      "name": "abnormal glucose tolerance",
+      "n_targets_2021": 380,
+      "therapeutic_areas_2021": [
+        "EFO_0000651"
+      ]
+    },
+    {
+      "id": "EFO_0003784",
+      "name": "skin pigmentation",
+      "n_targets_2021": 369,
+      "therapeutic_areas_2021": [
+        "EFO_0000651"
+      ]
+    },
+    {
+      "id": "EFO_0004704",
+      "name": "age at menopause",
+      "n_targets_2021": 360,
+      "therapeutic_areas_2021": [
+        "EFO_0001444"
+      ]
+    },
+    {
+      "id": "EFO_0004458",
+      "name": "C-reactive protein measurement",
+      "n_targets_2021": 344,
+      "therapeutic_areas_2021": [
+        "EFO_0001444"
+      ]
+    },
+    {
+      "id": "EFO_0005671",
+      "name": "smoking behaviour measurement",
+      "n_targets_2021": 337,
+      "therapeutic_areas_2021": [
+        "EFO_0001444"
+      ]
+    },
+    {
+      "id": "EFO_0004518",
+      "name": "creatinine measurement",
+      "n_targets_2021": 324,
+      "therapeutic_areas_2021": [
+        "EFO_0001444"
+      ]
+    },
+    {
+      "id": "EFO_0005090",
+      "name": "basophil count",
+      "n_targets_2021": 313,
+      "therapeutic_areas_2021": [
+        "EFO_0001444"
+      ]
+    },
+    {
+      "id": "EFO_0005271",
+      "name": "sleep duration",
+      "n_targets_2021": 312,
+      "therapeutic_areas_2021": [
+        "EFO_0001444"
+      ]
+    }
+  ],
+  "n_candidates_in_frame": 443,
+  "n_diseases": 300,
+  "n_train": 151,
+  "n_test": 149,
+  "diseases": [
+    {
+      "id": "EFO_0000199",
+      "label": "oral squamous cell carcinoma",
+      "n_targets_2021": 4086,
+      "part": "00004",
+      "stratum": null,
+      "split": "train",
+      "source": "published_panel_pinned",
+      "in_index": true
+    },
+    {
+      "id": "EFO_0000222",
+      "label": "acute myeloid leukemia",
+      "n_targets_2021": 6353,
+      "part": "00005",
+      "stratum": null,
+      "split": "test",
+      "source": "published_panel_pinned",
+      "in_index": true
+    },
+    {
+      "id": "EFO_0000231",
+      "label": "adenoid cystic carcinoma",
+      "n_targets_2021": 496,
+      "part": "00006",
+      "stratum": null,
+      "split": "train",
+      "source": "published_panel_pinned",
+      "in_index": true
+    },
+    {
+      "id": "EFO_0000253",
+      "label": "amyotrophic lateral sclerosis",
+      "n_targets_2021": 3710,
+      "part": "00007",
+      "stratum": null,
+      "split": "test",
+      "source": "published_panel_pinned",
+      "in_index": true
+    },
+    {
+      "id": "EFO_0000272",
+      "label": "astrocytoma",
+      "n_targets_2021": 4717,
+      "part": "00008",
+      "stratum": null,
+      "split": "train",
+      "source": "published_panel_pinned",
+      "in_index": true
+    },
+    {
+      "id": "EFO_0000294",
+      "label": "bladder tumor",
+      "n_targets_2021": 1056,
+      "part": "00010",
+      "stratum": null,
+      "split": "test",
+      "source": "published_panel_pinned",
+      "in_index": true
+    },
+    {
+      "id": "EFO_0000304",
+      "label": "breast adenocarcinoma",
+      "n_targets_2021": 4611,
+      "part": "00010",
+      "stratum": null,
+      "split": "train",
+      "source": "published_panel_pinned",
+      "in_index": true
+    },
+    {
+      "id": "EFO_0000308",
+      "label": "bronchoalveolar adenocarcinoma",
+      "n_targets_2021": 415,
+      "part": "00011",
+      "stratum": null,
+      "split": "test",
+      "source": "published_panel_pinned",
+      "in_index": true
+    },
+    {
+      "id": "EFO_0000309",
+      "label": "Burkitts lymphoma",
+      "n_targets_2021": 1505,
+      "part": "00011",
+      "stratum": null,
+      "split": "train",
+      "source": "published_panel_pinned",
+      "in_index": true
+    },
+    {
+      "id": "EFO_0000313",
+      "label": "carcinoma",
+      "n_targets_2021": 5061,
+      "part": "00012",
+      "stratum": null,
+      "split": "test",
+      "source": "published_panel_pinned",
+      "in_index": true
+    },
+    {
+      "id": "EFO_0000318",
+      "label": "cardiomyopathy",
+      "n_targets_2021": 1960,
+      "part": "00013",
+      "stratum": null,
+      "split": "train",
+      "source": "published_panel_pinned",
+      "in_index": true
+    },
+    {
+      "id": "EFO_0000341",
+      "label": "chronic obstructive pulmonary disease",
+      "n_targets_2021": 3769,
+      "part": "00014",
+      "stratum": null,
+      "split": "test",
+      "source": "published_panel_pinned",
+      "in_index": true
+    },
+    {
+      "id": "EFO_0000373",
+      "label": "congestive heart failure",
+      "n_targets_2021": 1613,
+      "part": "00015",
+      "stratum": null,
+      "split": "train",
+      "source": "published_panel_pinned",
+      "in_index": true
+    },
+    {
+      "id": "EFO_0000389",
+      "label": "cutaneous melanoma",
+      "n_targets_2021": 3152,
+      "part": "00016",
+      "stratum": null,
+      "split": "test",
+      "source": "published_panel_pinned",
+      "in_index": true
+    },
+    {
+      "id": "EFO_0000401",
+      "label": "diabetic nephropathy",
+      "n_targets_2021": 2157,
+      "part": "00017",
+      "stratum": null,
+      "split": "train",
+      "source": "published_panel_pinned",
+      "in_index": true
+    },
+    {
+      "id": "EFO_0000519",
+      "label": "glioblastoma multiforme",
+      "n_targets_2021": 8660,
+      "part": "00020",
+      "stratum": null,
+      "split": "test",
+      "source": "published_panel_pinned",
+      "in_index": true
+    },
+    {
+      "id": "EFO_0000545",
+      "label": "infertility",
+      "n_targets_2021": 2590,
+      "part": "00022",
+      "stratum": null,
+      "split": "train",
+      "source": "published_panel_pinned",
+      "in_index": true
+    },
+    {
+      "id": "EFO_0000588",
+      "label": "mesothelioma",
+      "n_targets_2021": 1396,
+      "part": "00025",
+      "stratum": null,
+      "split": "test",
+      "source": "published_panel_pinned",
+      "in_index": true
+    },
+    {
+      "id": "EFO_0000640",
+      "label": "papillary renal cell carcinoma",
+      "n_targets_2021": 2048,
+      "part": "00028",
+      "stratum": null,
+      "split": "train",
+      "source": "published_panel_pinned",
+      "in_index": true
+    },
+    {
+      "id": "EFO_0000702",
+      "label": "small cell lung carcinoma",
+      "n_targets_2021": 3749,
+      "part": "00032",
+      "stratum": null,
+      "split": "test",
+      "source": "published_panel_pinned",
+      "in_index": true
+    },
+    {
+      "id": "EFO_0000764",
+      "label": "HIV infection",
+      "n_targets_2021": 2467,
+      "part": "00035",
+      "stratum": null,
+      "split": "train",
+      "source": "published_panel_pinned",
+      "in_index": true
+    },
+    {
+      "id": "EFO_0001378",
+      "label": "multiple myeloma",
+      "n_targets_2021": 4598,
+      "part": "00040",
+      "stratum": null,
+      "split": "test",
+      "source": "published_panel_pinned",
+      "in_index": true
+    },
+    {
+      "id": "EFO_0005319",
+      "label": "contact dermatitis",
+      "therapeutic_areas_2021": [
+        "EFO_0000540",
+        "EFO_0010285"
+      ],
+      "n_targets_2021": 446,
+      "part": "00074",
+      "stratum": 0,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0005562",
+      "label": "hydronephrosis",
+      "therapeutic_areas_2021": [
+        "EFO_0009690"
+      ],
+      "n_targets_2021": 393,
+      "part": "00075",
+      "stratum": 0,
+      "split": "test",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0000773",
+      "label": "temporal lobe epilepsy",
+      "therapeutic_areas_2021": [
+        "OTAR_0000018",
+        "EFO_0000618"
+      ],
+      "n_targets_2021": 585,
+      "part": "00036",
+      "stratum": 0,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0004226",
+      "label": "Creutzfeldt Jacob Disease",
+      "therapeutic_areas_2021": [
+        "EFO_0005741",
+        "EFO_0000618"
+      ],
+      "n_targets_2021": 369,
+      "part": "00061",
+      "stratum": 0,
+      "split": "test",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0005687",
+      "label": "fibromyalgia",
+      "therapeutic_areas_2021": [
+        "OTAR_0000006",
+        "EFO_0000540"
+      ],
+      "n_targets_2021": 335,
+      "part": "00076",
+      "stratum": 0,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0003931",
+      "label": "bone fracture",
+      "therapeutic_areas_2021": [
+        "OTAR_0000006",
+        "OTAR_0000009"
+      ],
+      "n_targets_2021": 572,
+      "part": "00059",
+      "stratum": 0,
+      "split": "test",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0004243",
+      "label": "carcinoid tumor",
+      "therapeutic_areas_2021": [
+        "EFO_0001379",
+        "MONDO_0045024"
+      ],
+      "n_targets_2021": 339,
+      "part": "00061",
+      "stratum": 0,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0003911",
+      "label": "atrial flutter",
+      "therapeutic_areas_2021": [
+        "OTAR_0000010",
+        "EFO_0000319"
+      ],
+      "n_targets_2021": 304,
+      "part": "00058",
+      "stratum": 0,
+      "split": "test",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0004266",
+      "label": "primary ovarian insufficiency",
+      "therapeutic_areas_2021": [
+        "OTAR_0000017",
+        "EFO_0001379",
+        "EFO_0009690"
+      ],
+      "n_targets_2021": 566,
+      "part": "00063",
+      "stratum": 0,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0000255",
+      "label": "angioimmunoblastic T-cell lymphoma",
+      "therapeutic_areas_2021": [
+        "OTAR_0000018",
+        "MONDO_0045024",
+        "EFO_0005803"
+      ],
+      "n_targets_2021": 396,
+      "part": "00007",
+      "stratum": 0,
+      "split": "test",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0000233",
+      "label": "adenosquamous lung carcinoma",
+      "therapeutic_areas_2021": [
+        "OTAR_0000010",
+        "MONDO_0045024",
+        "EFO_0010285"
+      ],
+      "n_targets_2021": 346,
+      "part": "00006",
+      "stratum": 0,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0000759",
+      "label": "lipoma",
+      "therapeutic_areas_2021": [
+        "OTAR_0000006",
+        "MONDO_0045024"
+      ],
+      "n_targets_2021": 390,
+      "part": "00034",
+      "stratum": 0,
+      "split": "test",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0005558",
+      "label": "hemolytic anemia",
+      "therapeutic_areas_2021": [
+        "EFO_0000651",
+        "EFO_0005803"
+      ],
+      "n_targets_2021": 564,
+      "part": "00075",
+      "stratum": 0,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0000762",
+      "label": "hepatocellular adenoma",
+      "therapeutic_areas_2021": [
+        "MONDO_0045024",
+        "EFO_0001379",
+        "EFO_0010282"
+      ],
+      "n_targets_2021": 586,
+      "part": "00034",
+      "stratum": 0,
+      "split": "test",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0004256",
+      "label": "neuromyelitis optica",
+      "therapeutic_areas_2021": [
+        "EFO_0000540",
+        "EFO_0000618"
+      ],
+      "n_targets_2021": 414,
+      "part": "00062",
+      "stratum": 0,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0004263",
+      "label": "partial epilepsy",
+      "therapeutic_areas_2021": [
+        "EFO_0000618"
+      ],
+      "n_targets_2021": 346,
+      "part": "00062",
+      "stratum": 0,
+      "split": "test",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0000499",
+      "label": "follicular thyroid adenoma",
+      "therapeutic_areas_2021": [
+        "MONDO_0045024",
+        "EFO_0001379"
+      ],
+      "n_targets_2021": 501,
+      "part": "00019",
+      "stratum": 0,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0004283",
+      "label": "goiter",
+      "therapeutic_areas_2021": [
+        "EFO_0001379"
+      ],
+      "n_targets_2021": 332,
+      "part": "00063",
+      "stratum": 0,
+      "split": "test",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0005802",
+      "label": "cartilage disease",
+      "therapeutic_areas_2021": [
+        "OTAR_0000006"
+      ],
+      "n_targets_2021": 357,
+      "part": "00078",
+      "stratum": 0,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0005917",
+      "label": "generalised epilepsy",
+      "therapeutic_areas_2021": [
+        "OTAR_0000018",
+        "EFO_0000618"
+      ],
+      "n_targets_2021": 387,
+      "part": "00079",
+      "stratum": 0,
+      "split": "test",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0003820",
+      "label": "bone neoplasm",
+      "therapeutic_areas_2021": [
+        "OTAR_0000006",
+        "MONDO_0045024"
+      ],
+      "n_targets_2021": 567,
+      "part": "00053",
+      "stratum": 0,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0003083",
+      "label": "pleomorphic liposarcoma",
+      "therapeutic_areas_2021": [
+        "OTAR_0000006",
+        "MONDO_0045024"
+      ],
+      "n_targets_2021": 367,
+      "part": "00048",
+      "stratum": 0,
+      "split": "test",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0004992",
+      "label": "Otitis media",
+      "therapeutic_areas_2021": [
+        "MONDO_0021205",
+        "EFO_0000618"
+      ],
+      "n_targets_2021": 549,
+      "part": "00071",
+      "stratum": 0,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0002610",
+      "label": "cocaine dependence",
+      "therapeutic_areas_2021": [
+        "MONDO_0002025",
+        "EFO_0000618"
+      ],
+      "n_targets_2021": 371,
+      "part": "00044",
+      "stratum": 0,
+      "split": "test",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0004997",
+      "label": "type 2 diabetes nephropathy",
+      "therapeutic_areas_2021": [
+        "MONDO_0024297",
+        "EFO_0009690"
+      ],
+      "n_targets_2021": 337,
+      "part": "00071",
+      "stratum": 0,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0000553",
+      "label": "invasive lobular carcinoma",
+      "therapeutic_areas_2021": [
+        "OTAR_0000017",
+        "OTAR_0000010",
+        "MONDO_0045024",
+        "EFO_0010285"
+      ],
+      "n_targets_2021": 486,
+      "part": "00022",
+      "stratum": 0,
+      "split": "test",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0004196",
+      "label": "viral human hepatitis infection",
+      "therapeutic_areas_2021": [
+        "EFO_0001379",
+        "EFO_0005741",
+        "EFO_0010282"
+      ],
+      "n_targets_2021": 528,
+      "part": "00060",
+      "stratum": 0,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0002622",
+      "label": "rotavirus infection",
+      "therapeutic_areas_2021": [
+        "EFO_0005741",
+        "EFO_0010282"
+      ],
+      "n_targets_2021": 351,
+      "part": "00045",
+      "stratum": 0,
+      "split": "test",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0000504",
+      "label": "gastric intestinal type adenocarcinoma",
+      "therapeutic_areas_2021": [
+        "MONDO_0045024",
+        "EFO_0010282"
+      ],
+      "n_targets_2021": 592,
+      "part": "00019",
+      "stratum": 0,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0005203",
+      "label": "eating disorder",
+      "therapeutic_areas_2021": [
+        "MONDO_0024297",
+        "MONDO_0002025",
+        "EFO_0000618"
+      ],
+      "n_targets_2021": 368,
+      "part": "00072",
+      "stratum": 0,
+      "split": "test",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0000221",
+      "label": "acute monocytic leukemia",
+      "therapeutic_areas_2021": [
+        "OTAR_0000006",
+        "EFO_0005803",
+        "OTAR_0000018",
+        "MONDO_0045024",
+        "EFO_0000540"
+      ],
+      "n_targets_2021": 434,
+      "part": "00004",
+      "stratum": 0,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0002430",
+      "label": "primary myelofibrosis",
+      "therapeutic_areas_2021": [
+        "OTAR_0000006",
+        "EFO_0005803",
+        "OTAR_0000018",
+        "MONDO_0045024",
+        "EFO_0000540"
+      ],
+      "n_targets_2021": 377,
+      "part": "00042",
+      "stratum": 0,
+      "split": "test",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0000437",
+      "label": "embryonal rhabdomyosarcoma",
+      "therapeutic_areas_2021": [
+        "OTAR_0000006",
+        "EFO_0000618",
+        "OTAR_0000018",
+        "MONDO_0045024"
+      ],
+      "n_targets_2021": 560,
+      "part": "00018",
+      "stratum": 0,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0004259",
+      "label": "osteonecrosis",
+      "therapeutic_areas_2021": [
+        "OTAR_0000006"
+      ],
+      "n_targets_2021": 415,
+      "part": "00062",
+      "stratum": 0,
+      "split": "test",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0000197",
+      "label": "mucinous carcinoma",
+      "therapeutic_areas_2021": [
+        "MONDO_0045024"
+      ],
+      "n_targets_2021": 555,
+      "part": "00003",
+      "stratum": 0,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0000734",
+      "label": "vitamin B12 deficiency",
+      "therapeutic_areas_2021": [
+        "MONDO_0024297",
+        "EFO_0000651"
+      ],
+      "n_targets_2021": 345,
+      "part": "00034",
+      "stratum": 0,
+      "split": "test",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0003956",
+      "label": "seasonal allergic rhinitis",
+      "therapeutic_areas_2021": [
+        "EFO_0000540",
+        "OTAR_0000010"
+      ],
+      "n_targets_2021": 563,
+      "part": "00059",
+      "stratum": 0,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0001425",
+      "label": "ischemic cardiomyopathy",
+      "therapeutic_areas_2021": [
+        "OTAR_0000006",
+        "OTAR_0000010",
+        "EFO_0000319"
+      ],
+      "n_targets_2021": 417,
+      "part": "00041",
+      "stratum": 0,
+      "split": "test",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0004143",
+      "label": "carpal tunnel syndrome",
+      "therapeutic_areas_2021": [
+        "OTAR_0000018",
+        "EFO_0000618"
+      ],
+      "n_targets_2021": 398,
+      "part": "00059",
+      "stratum": 0,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0004277",
+      "label": "brain infarction",
+      "therapeutic_areas_2021": [
+        "EFO_0000618",
+        "EFO_0000319"
+      ],
+      "n_targets_2021": 409,
+      "part": "00063",
+      "stratum": 0,
+      "split": "test",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0005251",
+      "label": "hypotension",
+      "therapeutic_areas_2021": [
+        "EFO_0000319"
+      ],
+      "n_targets_2021": 329,
+      "part": "00073",
+      "stratum": 0,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0005895",
+      "label": "ossification of the posterior longitudinal ligament of the spine",
+      "therapeutic_areas_2021": [
+        "OTAR_0000006",
+        "OTAR_0000018"
+      ],
+      "n_targets_2021": 408,
+      "part": "00079",
+      "stratum": 0,
+      "split": "test",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0003902",
+      "label": "spinal fracture",
+      "therapeutic_areas_2021": [
+        "OTAR_0000006",
+        "OTAR_0000009"
+      ],
+      "n_targets_2021": 300,
+      "part": "00058",
+      "stratum": 0,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0003769",
+      "label": "endocrine neoplasm",
+      "therapeutic_areas_2021": [
+        "EFO_0001379",
+        "MONDO_0045024"
+      ],
+      "n_targets_2021": 405,
+      "part": "00051",
+      "stratum": 0,
+      "split": "test",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0004210",
+      "label": "gallstones",
+      "therapeutic_areas_2021": [
+        "OTAR_0000018",
+        "EFO_0010282"
+      ],
+      "n_targets_2021": 550,
+      "part": "00060",
+      "stratum": 0,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0003877",
+      "label": "sleep apnea",
+      "therapeutic_areas_2021": [
+        "MONDO_0002025",
+        "EFO_0000618",
+        "OTAR_0000010"
+      ],
+      "n_targets_2021": 438,
+      "part": "00056",
+      "stratum": 0,
+      "split": "test",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0000203",
+      "label": "monoclonal gammopathy",
+      "therapeutic_areas_2021": [
+        "EFO_0005803"
+      ],
+      "n_targets_2021": 571,
+      "part": "00004",
+      "stratum": 0,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0000337",
+      "label": "chronic gastritis",
+      "therapeutic_areas_2021": [
+        "EFO_0010282"
+      ],
+      "n_targets_2021": 414,
+      "part": "00013",
+      "stratum": 0,
+      "split": "test",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0003850",
+      "label": "adrenal gland neoplasm",
+      "therapeutic_areas_2021": [
+        "EFO_0001379",
+        "MONDO_0045024"
+      ],
+      "n_targets_2021": 340,
+      "part": "00054",
+      "stratum": 0,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0000500",
+      "label": "ganglioneuroma",
+      "therapeutic_areas_2021": [
+        "MONDO_0045024",
+        "EFO_0000618"
+      ],
+      "n_targets_2021": 496,
+      "part": "00019",
+      "stratum": 0,
+      "split": "test",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0004270",
+      "label": "restless legs syndrome",
+      "therapeutic_areas_2021": [
+        "OTAR_0000018",
+        "EFO_0000618"
+      ],
+      "n_targets_2021": 309,
+      "part": "00063",
+      "stratum": 0,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "DOID_13406",
+      "label": "pulmonary sarcoidosis",
+      "therapeutic_areas_2021": [
+        "OTAR_0000006",
+        "OTAR_0000010"
+      ],
+      "n_targets_2021": 312,
+      "part": "00000",
+      "stratum": 0,
+      "split": "test",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0004209",
+      "label": "hypospadias",
+      "therapeutic_areas_2021": [
+        "OTAR_0000017",
+        "OTAR_0000018",
+        "EFO_0009690"
+      ],
+      "n_targets_2021": 302,
+      "part": "00060",
+      "stratum": 0,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0003768",
+      "label": "nicotine dependence",
+      "therapeutic_areas_2021": [
+        "MONDO_0002025",
+        "OTAR_0000018",
+        "EFO_0000618"
+      ],
+      "n_targets_2021": 589,
+      "part": "00051",
+      "stratum": 0,
+      "split": "test",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0003870",
+      "label": "brain aneurysm",
+      "therapeutic_areas_2021": [
+        "EFO_0000618",
+        "EFO_0000319"
+      ],
+      "n_targets_2021": 547,
+      "part": "00055",
+      "stratum": 0,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0003827",
+      "label": "pulmonary embolism",
+      "therapeutic_areas_2021": [
+        "EFO_0000319"
+      ],
+      "n_targets_2021": 507,
+      "part": "00053",
+      "stratum": 0,
+      "split": "test",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0002689",
+      "label": "antiphospholipid syndrome",
+      "therapeutic_areas_2021": [
+        "EFO_0000540"
+      ],
+      "n_targets_2021": 305,
+      "part": "00045",
+      "stratum": 0,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0004718",
+      "label": "vascular dementia",
+      "therapeutic_areas_2021": [
+        "MONDO_0002025",
+        "EFO_0000618",
+        "EFO_0000319"
+      ],
+      "n_targets_2021": 557,
+      "part": "00069",
+      "stratum": 0,
+      "split": "test",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0000666",
+      "label": "portal hypertension",
+      "therapeutic_areas_2021": [
+        "EFO_0001379",
+        "EFO_0000319",
+        "EFO_0010282"
+      ],
+      "n_targets_2021": 529,
+      "part": "00028",
+      "stratum": 0,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0000731",
+      "label": "uterine fibroid",
+      "therapeutic_areas_2021": [
+        "OTAR_0000006",
+        "EFO_0009690",
+        "OTAR_0000017",
+        "OTAR_0000018",
+        "MONDO_0045024"
+      ],
+      "n_targets_2021": 545,
+      "part": "00034",
+      "stratum": 0,
+      "split": "test",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0002608",
+      "label": "AIDS dementia",
+      "therapeutic_areas_2021": [
+        "MONDO_0002025",
+        "EFO_0005741",
+        "EFO_0000618"
+      ],
+      "n_targets_2021": 437,
+      "part": "00044",
+      "stratum": 0,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0003104",
+      "label": "adrenocortical adenoma",
+      "therapeutic_areas_2021": [
+        "MONDO_0045024",
+        "EFO_0001379"
+      ],
+      "n_targets_2021": 499,
+      "part": "00049",
+      "stratum": 0,
+      "split": "test",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0003014",
+      "label": "breast fibrocystic disease",
+      "therapeutic_areas_2021": [
+        "OTAR_0000017",
+        "OTAR_0000010",
+        "MONDO_0045024",
+        "EFO_0010285"
+      ],
+      "n_targets_2021": 588,
+      "part": "00047",
+      "stratum": 0,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0004607",
+      "label": "duodenal ulcer",
+      "therapeutic_areas_2021": [
+        "OTAR_0000009",
+        "EFO_0010282"
+      ],
+      "n_targets_2021": 422,
+      "part": "00068",
+      "stratum": 0,
+      "split": "test",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0004254",
+      "label": "membranous glomerulonephritis",
+      "therapeutic_areas_2021": [
+        "EFO_0009690"
+      ],
+      "n_targets_2021": 436,
+      "part": "00062",
+      "stratum": 0,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0005411",
+      "label": "schizoaffective disorder",
+      "therapeutic_areas_2021": [
+        "MONDO_0002025",
+        "EFO_0000618"
+      ],
+      "n_targets_2021": 388,
+      "part": "00074",
+      "stratum": 0,
+      "split": "test",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0005681",
+      "label": "Staphylococcus aureus infection",
+      "therapeutic_areas_2021": [
+        "EFO_0005741"
+      ],
+      "n_targets_2021": 467,
+      "part": "00076",
+      "stratum": 0,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0004234",
+      "label": "erectile dysfunction",
+      "therapeutic_areas_2021": [
+        "OTAR_0000017",
+        "EFO_0009690"
+      ],
+      "n_targets_2021": 435,
+      "part": "00061",
+      "stratum": 0,
+      "split": "test",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0004278",
+      "label": "sudden cardiac arrest",
+      "therapeutic_areas_2021": [
+        "OTAR_0000010",
+        "EFO_0000319"
+      ],
+      "n_targets_2021": 358,
+      "part": "00063",
+      "stratum": 0,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0004253",
+      "label": "nephrolithiasis",
+      "therapeutic_areas_2021": [
+        "EFO_0009690"
+      ],
+      "n_targets_2021": 502,
+      "part": "00062",
+      "stratum": 0,
+      "split": "test",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0005631",
+      "label": "rectal adenocarcinoma",
+      "therapeutic_areas_2021": [
+        "MONDO_0045024",
+        "EFO_0010282"
+      ],
+      "n_targets_2021": 1040,
+      "part": "00076",
+      "stratum": 1,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0004991",
+      "label": "Myasthenia gravis",
+      "therapeutic_areas_2021": [
+        "OTAR_0000006",
+        "OTAR_0000018",
+        "EFO_0000540",
+        "EFO_0000618"
+      ],
+      "n_targets_2021": 651,
+      "part": "00071",
+      "stratum": 1,
+      "split": "test",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0005755",
+      "label": "rheumatic disease",
+      "therapeutic_areas_2021": [
+        "OTAR_0000006"
+      ],
+      "n_targets_2021": 807,
+      "part": "00077",
+      "stratum": 1,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0005676",
+      "label": "Autoimmune Hepatitis",
+      "therapeutic_areas_2021": [
+        "EFO_0000540",
+        "EFO_0001379",
+        "EFO_0010282"
+      ],
+      "n_targets_2021": 718,
+      "part": "00076",
+      "stratum": 1,
+      "split": "test",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0003763",
+      "label": "cerebrovascular disorder",
+      "therapeutic_areas_2021": [
+        "EFO_0000618",
+        "EFO_0000319"
+      ],
+      "n_targets_2021": 864,
+      "part": "00051",
+      "stratum": 1,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0000514",
+      "label": "germ cell tumor",
+      "therapeutic_areas_2021": [
+        "MONDO_0045024"
+      ],
+      "n_targets_2021": 833,
+      "part": "00019",
+      "stratum": 1,
+      "split": "test",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0003764",
+      "label": "transient ischemic attack",
+      "therapeutic_areas_2021": [
+        "EFO_0000618",
+        "EFO_0000319"
+      ],
+      "n_targets_2021": 687,
+      "part": "00051",
+      "stratum": 1,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0003830",
+      "label": "prostatitis",
+      "therapeutic_areas_2021": [
+        "OTAR_0000017",
+        "EFO_0005741",
+        "EFO_0009690"
+      ],
+      "n_targets_2021": 636,
+      "part": "00053",
+      "stratum": 1,
+      "split": "test",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0004214",
+      "label": "Abdominal Aortic Aneurysm",
+      "therapeutic_areas_2021": [
+        "EFO_0000319"
+      ],
+      "n_targets_2021": 823,
+      "part": "00060",
+      "stratum": 1,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0005578",
+      "label": "pituitary cancer",
+      "therapeutic_areas_2021": [
+        "OTAR_0000006",
+        "EFO_0000618",
+        "MONDO_0045024",
+        "EFO_0001379"
+      ],
+      "n_targets_2021": 1008,
+      "part": "00076",
+      "stratum": 1,
+      "split": "test",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0001063",
+      "label": "deafness",
+      "therapeutic_areas_2021": [
+        "EFO_0000618"
+      ],
+      "n_targets_2021": 899,
+      "part": "00036",
+      "stratum": 1,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0001358",
+      "label": "post-traumatic stress disorder",
+      "therapeutic_areas_2021": [
+        "MONDO_0002025",
+        "EFO_0000618"
+      ],
+      "n_targets_2021": 1032,
+      "part": "00038",
+      "stratum": 1,
+      "split": "test",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0000196",
+      "label": "metastatic prostate cancer",
+      "therapeutic_areas_2021": [
+        "OTAR_0000017",
+        "EFO_0009690",
+        "MONDO_0045024"
+      ],
+      "n_targets_2021": 1041,
+      "part": "00003",
+      "stratum": 1,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0004236",
+      "label": "focal segmental glomerulosclerosis",
+      "therapeutic_areas_2021": [
+        "OTAR_0000018",
+        "EFO_0009690"
+      ],
+      "n_targets_2021": 1024,
+      "part": "00061",
+      "stratum": 1,
+      "split": "test",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0005815",
+      "label": "tauopathy",
+      "therapeutic_areas_2021": [
+        "EFO_0000618"
+      ],
+      "n_targets_2021": 635,
+      "part": "00078",
+      "stratum": 1,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0005546",
+      "label": "congenital disorder of glycosylation type II",
+      "therapeutic_areas_2021": [
+        "MONDO_0024297",
+        "OTAR_0000018"
+      ],
+      "n_targets_2021": 602,
+      "part": "00075",
+      "stratum": 1,
+      "split": "test",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0000713",
+      "label": "subarachnoid hemorrhage",
+      "therapeutic_areas_2021": [
+        "EFO_0000618",
+        "EFO_0000319"
+      ],
+      "n_targets_2021": 908,
+      "part": "00033",
+      "stratum": 1,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0004994",
+      "label": "lumbar disc degeneration",
+      "therapeutic_areas_2021": [
+        "OTAR_0000006",
+        "OTAR_0000018"
+      ],
+      "n_targets_2021": 607,
+      "part": "00071",
+      "stratum": 1,
+      "split": "test",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0000501",
+      "label": "follicular thyroid carcinoma",
+      "therapeutic_areas_2021": [
+        "MONDO_0045024",
+        "EFO_0001379"
+      ],
+      "n_targets_2021": 745,
+      "part": "00019",
+      "stratum": 1,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0000549",
+      "label": "insulinoma",
+      "therapeutic_areas_2021": [
+        "MONDO_0045024",
+        "EFO_0001379",
+        "EFO_0009605",
+        "EFO_0010282"
+      ],
+      "n_targets_2021": 1084,
+      "part": "00022",
+      "stratum": 1,
+      "split": "test",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0003819",
+      "label": "dental caries",
+      "therapeutic_areas_2021": [
+        "OTAR_0000006",
+        "EFO_0010282"
+      ],
+      "n_targets_2021": 631,
+      "part": "00053",
+      "stratum": 1,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0004237",
+      "label": "Graves disease",
+      "therapeutic_areas_2021": [
+        "EFO_0001379",
+        "EFO_0000540"
+      ],
+      "n_targets_2021": 859,
+      "part": "00061",
+      "stratum": 1,
+      "split": "test",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0003929",
+      "label": "relapsing-remitting multiple sclerosis",
+      "therapeutic_areas_2021": [
+        "EFO_0000540",
+        "EFO_0000618"
+      ],
+      "n_targets_2021": 1144,
+      "part": "00058",
+      "stratum": 1,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0000191",
+      "label": "MALT lymphoma",
+      "therapeutic_areas_2021": [
+        "EFO_0005803",
+        "OTAR_0000018",
+        "MONDO_0045024",
+        "EFO_0000540",
+        "EFO_0010282"
+      ],
+      "n_targets_2021": 644,
+      "part": "00003",
+      "stratum": 1,
+      "split": "test",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0003966",
+      "label": "eye disease",
+      "therapeutic_areas_2021": [
+        "MONDO_0024458"
+      ],
+      "n_targets_2021": 824,
+      "part": "00059",
+      "stratum": 1,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0004190",
+      "label": "open-angle glaucoma",
+      "therapeutic_areas_2021": [
+        "MONDO_0024458"
+      ],
+      "n_targets_2021": 750,
+      "part": "00060",
+      "stratum": 1,
+      "split": "test",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0004255",
+      "label": "nephrotic syndrome",
+      "therapeutic_areas_2021": [
+        "EFO_0009690"
+      ],
+      "n_targets_2021": 878,
+      "part": "00062",
+      "stratum": 1,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0004242",
+      "label": "obsessive-compulsive disorder",
+      "therapeutic_areas_2021": [
+        "MONDO_0002025",
+        "OTAR_0000018",
+        "EFO_0000618"
+      ],
+      "n_targets_2021": 750,
+      "part": "00061",
+      "stratum": 1,
+      "split": "test",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0004268",
+      "label": "sclerosing cholangitis",
+      "therapeutic_areas_2021": [
+        "EFO_0001379",
+        "EFO_0010282"
+      ],
+      "n_targets_2021": 1012,
+      "part": "00063",
+      "stratum": 1,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0000783",
+      "label": "myositis",
+      "therapeutic_areas_2021": [
+        "OTAR_0000006",
+        "EFO_0000540"
+      ],
+      "n_targets_2021": 801,
+      "part": "00036",
+      "stratum": 1,
+      "split": "test",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0000564",
+      "label": "leiomyosarcoma",
+      "therapeutic_areas_2021": [
+        "OTAR_0000006",
+        "EFO_0005741",
+        "MONDO_0045024"
+      ],
+      "n_targets_2021": 813,
+      "part": "00023",
+      "stratum": 1,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0004265",
+      "label": "peripheral arterial disease",
+      "therapeutic_areas_2021": [
+        "EFO_0000319"
+      ],
+      "n_targets_2021": 925,
+      "part": "00063",
+      "stratum": 1,
+      "split": "test",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0004698",
+      "label": "insomnia",
+      "therapeutic_areas_2021": [
+        "MONDO_0002025",
+        "EFO_0000618"
+      ],
+      "n_targets_2021": 651,
+      "part": "00069",
+      "stratum": 1,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0003105",
+      "label": "spina bifida",
+      "therapeutic_areas_2021": [
+        "OTAR_0000018",
+        "EFO_0000618"
+      ],
+      "n_targets_2021": 997,
+      "part": "00049",
+      "stratum": 1,
+      "split": "test",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0003968",
+      "label": "angiosarcoma",
+      "therapeutic_areas_2021": [
+        "MONDO_0045024",
+        "EFO_0000319"
+      ],
+      "n_targets_2021": 740,
+      "part": "00059",
+      "stratum": 1,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0003103",
+      "label": "urinary tract infection",
+      "therapeutic_areas_2021": [
+        "EFO_0005741",
+        "EFO_0009690"
+      ],
+      "n_targets_2021": 858,
+      "part": "00049",
+      "stratum": 1,
+      "split": "test",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0004280",
+      "label": "movement disorder",
+      "therapeutic_areas_2021": [
+        "EFO_0000618"
+      ],
+      "n_targets_2021": 624,
+      "part": "00063",
+      "stratum": 1,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0000693",
+      "label": "schwannoma",
+      "therapeutic_areas_2021": [
+        "MONDO_0045024",
+        "EFO_0000618"
+      ],
+      "n_targets_2021": 604,
+      "part": "00031",
+      "stratum": 1,
+      "split": "test",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0000706",
+      "label": "spondyloarthropathy",
+      "therapeutic_areas_2021": [
+        "OTAR_0000006",
+        "EFO_0000540"
+      ],
+      "n_targets_2021": 607,
+      "part": "00032",
+      "stratum": 1,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0004719",
+      "label": "pemphigus vulgaris",
+      "therapeutic_areas_2021": [
+        "EFO_0000540",
+        "EFO_0010285"
+      ],
+      "n_targets_2021": 715,
+      "part": "00069",
+      "stratum": 1,
+      "split": "test",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0003030",
+      "label": "abscess",
+      "therapeutic_areas_2021": [
+        "EFO_0005741"
+      ],
+      "n_targets_2021": 951,
+      "part": "00047",
+      "stratum": 1,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0003035",
+      "label": "cellulitis",
+      "therapeutic_areas_2021": [
+        "EFO_0005741",
+        "EFO_0010285"
+      ],
+      "n_targets_2021": 666,
+      "part": "00047",
+      "stratum": 1,
+      "split": "test",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0001059",
+      "label": "cataract",
+      "therapeutic_areas_2021": [
+        "OTAR_0000018",
+        "MONDO_0024458"
+      ],
+      "n_targets_2021": 724,
+      "part": "00036",
+      "stratum": 1,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0003100",
+      "label": "peripheral neuropathy",
+      "therapeutic_areas_2021": [
+        "EFO_0000618"
+      ],
+      "n_targets_2021": 1127,
+      "part": "00049",
+      "stratum": 1,
+      "split": "test",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0000569",
+      "label": "liposarcoma",
+      "therapeutic_areas_2021": [
+        "OTAR_0000006",
+        "MONDO_0045024"
+      ],
+      "n_targets_2021": 686,
+      "part": "00023",
+      "stratum": 1,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0003032",
+      "label": "anaplastic large cell lymphoma",
+      "therapeutic_areas_2021": [
+        "OTAR_0000018",
+        "MONDO_0045024",
+        "EFO_0005803"
+      ],
+      "n_targets_2021": 873,
+      "part": "00047",
+      "stratum": 1,
+      "split": "test",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0003900",
+      "label": "ciliopathy",
+      "therapeutic_areas_2021": [
+        "OTAR_0000018"
+      ],
+      "n_targets_2021": 604,
+      "part": "00057",
+      "stratum": 1,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0005761",
+      "label": "lupus nephritis",
+      "therapeutic_areas_2021": [
+        "EFO_0009690",
+        "EFO_0001444",
+        "EFO_0000540"
+      ],
+      "n_targets_2021": 1048,
+      "part": "00077",
+      "stratum": 1,
+      "split": "test",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0002913",
+      "label": "Cutaneous T-cell lymphoma",
+      "therapeutic_areas_2021": [
+        "OTAR_0000018",
+        "MONDO_0045024",
+        "EFO_0010285",
+        "EFO_0005803"
+      ],
+      "n_targets_2021": 811,
+      "part": "00046",
+      "stratum": 1,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0000333",
+      "label": "chondrosarcoma",
+      "therapeutic_areas_2021": [
+        "OTAR_0000006",
+        "MONDO_0045024"
+      ],
+      "n_targets_2021": 998,
+      "part": "00013",
+      "stratum": 1,
+      "split": "test",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0003875",
+      "label": "peripheral vascular disease",
+      "therapeutic_areas_2021": [
+        "EFO_0000319"
+      ],
+      "n_targets_2021": 746,
+      "part": "00056",
+      "stratum": 1,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0004239",
+      "label": "chronic hepatitis B virus infection",
+      "therapeutic_areas_2021": [
+        "EFO_0001379",
+        "EFO_0005741",
+        "EFO_0010282"
+      ],
+      "n_targets_2021": 832,
+      "part": "00061",
+      "stratum": 1,
+      "split": "test",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0005407",
+      "label": "psychosis",
+      "therapeutic_areas_2021": [
+        "MONDO_0002025",
+        "EFO_0000618"
+      ],
+      "n_targets_2021": 985,
+      "part": "00074",
+      "stratum": 1,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0003817",
+      "label": "laryngeal neoplasm",
+      "therapeutic_areas_2021": [
+        "OTAR_0000010",
+        "MONDO_0045024"
+      ],
+      "n_targets_2021": 1009,
+      "part": "00053",
+      "stratum": 1,
+      "split": "test",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0001666",
+      "label": "aortic aneurysm",
+      "therapeutic_areas_2021": [
+        "EFO_0000319"
+      ],
+      "n_targets_2021": 861,
+      "part": "00042",
+      "stratum": 1,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0004220",
+      "label": "chronic hepatitis C virus infection",
+      "therapeutic_areas_2021": [
+        "EFO_0001379",
+        "EFO_0005741",
+        "EFO_0010282"
+      ],
+      "n_targets_2021": 987,
+      "part": "00061",
+      "stratum": 1,
+      "split": "test",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0003825",
+      "label": "serous adenocarcinoma",
+      "therapeutic_areas_2021": [
+        "MONDO_0045024"
+      ],
+      "n_targets_2021": 605,
+      "part": "00053",
+      "stratum": 1,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0004274",
+      "label": "gout",
+      "therapeutic_areas_2021": [
+        "MONDO_0024297",
+        "OTAR_0000006"
+      ],
+      "n_targets_2021": 981,
+      "part": "00063",
+      "stratum": 1,
+      "split": "test",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0000342",
+      "label": "chronic pancreatitis",
+      "therapeutic_areas_2021": [
+        "EFO_0001379",
+        "EFO_0009605",
+        "EFO_0010282"
+      ],
+      "n_targets_2021": 1085,
+      "part": "00014",
+      "stratum": 1,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0002428",
+      "label": "chronic myeloproliferative disorder",
+      "therapeutic_areas_2021": [
+        "OTAR_0000006",
+        "EFO_0005803",
+        "OTAR_0000018",
+        "MONDO_0045024",
+        "EFO_0000540"
+      ],
+      "n_targets_2021": 1124,
+      "part": "00042",
+      "stratum": 1,
+      "split": "test",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0002621",
+      "label": "prostate intraepithelial neoplasia",
+      "therapeutic_areas_2021": [
+        "OTAR_0000017",
+        "EFO_0009690",
+        "MONDO_0045024"
+      ],
+      "n_targets_2021": 900,
+      "part": "00045",
+      "stratum": 1,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0000094",
+      "label": "B-cell acute lymphoblastic leukemia",
+      "therapeutic_areas_2021": [
+        "OTAR_0000006",
+        "EFO_0005803",
+        "OTAR_0000018",
+        "MONDO_0045024",
+        "EFO_0000540"
+      ],
+      "n_targets_2021": 702,
+      "part": "00000",
+      "stratum": 1,
+      "split": "test",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0000694",
+      "label": "severe acute respiratory syndrome",
+      "therapeutic_areas_2021": [
+        "EFO_0005741",
+        "OTAR_0000010"
+      ],
+      "n_targets_2021": 743,
+      "part": "00031",
+      "stratum": 1,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0003779",
+      "label": "Hashimoto's thyroiditis",
+      "therapeutic_areas_2021": [
+        "EFO_0001379",
+        "EFO_0000540"
+      ],
+      "n_targets_2021": 794,
+      "part": "00052",
+      "stratum": 1,
+      "split": "test",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0004198",
+      "label": "skin neoplasm",
+      "therapeutic_areas_2021": [
+        "MONDO_0045024",
+        "EFO_0010285"
+      ],
+      "n_targets_2021": 1053,
+      "part": "00060",
+      "stratum": 1,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0003047",
+      "label": "hepatitis C virus infection",
+      "therapeutic_areas_2021": [
+        "EFO_0001379",
+        "EFO_0005741",
+        "EFO_0010282"
+      ],
+      "n_targets_2021": 677,
+      "part": "00047",
+      "stratum": 1,
+      "split": "test",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0000760",
+      "label": "malignant peripheral nerve sheath tumor",
+      "therapeutic_areas_2021": [
+        "MONDO_0045024",
+        "EFO_0000618"
+      ],
+      "n_targets_2021": 682,
+      "part": "00034",
+      "stratum": 1,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0004289",
+      "label": "lymphoid leukemia",
+      "therapeutic_areas_2021": [
+        "OTAR_0000006",
+        "MONDO_0045024",
+        "EFO_0000540",
+        "EFO_0005803"
+      ],
+      "n_targets_2021": 628,
+      "part": "00064",
+      "stratum": 1,
+      "split": "test",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0000584",
+      "label": "infectious meningitis",
+      "therapeutic_areas_2021": [
+        "EFO_0005741",
+        "EFO_0000618"
+      ],
+      "n_targets_2021": 655,
+      "part": "00024",
+      "stratum": 1,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0005569",
+      "label": "microphthalmia",
+      "therapeutic_areas_2021": [
+        "OTAR_0000018",
+        "MONDO_0024458"
+      ],
+      "n_targets_2021": 616,
+      "part": "00075",
+      "stratum": 1,
+      "split": "test",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0004260",
+      "label": "bone disease",
+      "therapeutic_areas_2021": [
+        "OTAR_0000006"
+      ],
+      "n_targets_2021": 1230,
+      "part": "00062",
+      "stratum": 2,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0004193",
+      "label": "basal cell carcinoma",
+      "therapeutic_areas_2021": [
+        "MONDO_0045024",
+        "EFO_0010285"
+      ],
+      "n_targets_2021": 1573,
+      "part": "00060",
+      "stratum": 2,
+      "split": "test",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0003829",
+      "label": "alcohol dependence",
+      "therapeutic_areas_2021": [
+        "MONDO_0002025",
+        "EFO_0000618"
+      ],
+      "n_targets_2021": 1198,
+      "part": "00053",
+      "stratum": 2,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0005423",
+      "label": "adolescent idiopathic scoliosis",
+      "therapeutic_areas_2021": [
+        "OTAR_0000006"
+      ],
+      "n_targets_2021": 1597,
+      "part": "00074",
+      "stratum": 2,
+      "split": "test",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0005774",
+      "label": "brain disease",
+      "therapeutic_areas_2021": [
+        "EFO_0000618"
+      ],
+      "n_targets_2021": 1216,
+      "part": "00078",
+      "stratum": 2,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0001062",
+      "label": "cytomegalovirus infection",
+      "therapeutic_areas_2021": [
+        "EFO_0005741"
+      ],
+      "n_targets_2021": 1378,
+      "part": "00036",
+      "stratum": 2,
+      "split": "test",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0003778",
+      "label": "psoriatic arthritis",
+      "therapeutic_areas_2021": [
+        "OTAR_0000006",
+        "EFO_0000540"
+      ],
+      "n_targets_2021": 1254,
+      "part": "00052",
+      "stratum": 2,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0000096",
+      "label": "neoplasm of mature B-cells",
+      "therapeutic_areas_2021": [
+        "OTAR_0000018",
+        "MONDO_0045024",
+        "EFO_0000540",
+        "EFO_0005803"
+      ],
+      "n_targets_2021": 1838,
+      "part": "00000",
+      "stratum": 2,
+      "split": "test",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0004197",
+      "label": "hepatitis B virus infection",
+      "therapeutic_areas_2021": [
+        "EFO_0001379",
+        "EFO_0005741",
+        "EFO_0010282"
+      ],
+      "n_targets_2021": 1477,
+      "part": "00060",
+      "stratum": 2,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0000174",
+      "label": "Ewing sarcoma",
+      "therapeutic_areas_2021": [
+        "MONDO_0045024"
+      ],
+      "n_targets_2021": 1606,
+      "part": "00000",
+      "stratum": 2,
+      "split": "test",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0005809",
+      "label": "type II hypersensitivity reaction disease",
+      "therapeutic_areas_2021": [
+        "EFO_0000540"
+      ],
+      "n_targets_2021": 1216,
+      "part": "00078",
+      "stratum": 2,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0005045",
+      "label": "visceral Leishmaniasis",
+      "therapeutic_areas_2021": [
+        "OTAR_0000018",
+        "EFO_0005741"
+      ],
+      "n_targets_2021": 1338,
+      "part": "00071",
+      "stratum": 2,
+      "split": "test",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0005207",
+      "label": "congenital heart disease",
+      "therapeutic_areas_2021": [
+        "OTAR_0000018",
+        "OTAR_0000010",
+        "EFO_0000319"
+      ],
+      "n_targets_2021": 2199,
+      "part": "00072",
+      "stratum": 2,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0000558",
+      "label": "Kaposi's sarcoma",
+      "therapeutic_areas_2021": [
+        "EFO_0000319",
+        "EFO_0005741",
+        "MONDO_0045024",
+        "EFO_0010285"
+      ],
+      "n_targets_2021": 1208,
+      "part": "00023",
+      "stratum": 2,
+      "split": "test",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0003928",
+      "label": "necrotizing enterocolitis",
+      "therapeutic_areas_2021": [
+        "OTAR_0000018",
+        "EFO_0010282"
+      ],
+      "n_targets_2021": 1351,
+      "part": "00058",
+      "stratum": 2,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0002890",
+      "label": "renal carcinoma",
+      "therapeutic_areas_2021": [
+        "EFO_0009690",
+        "MONDO_0045024"
+      ],
+      "n_targets_2021": 2171,
+      "part": "00046",
+      "stratum": 2,
+      "split": "test",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0000326",
+      "label": "central nervous system cancer",
+      "therapeutic_areas_2021": [
+        "EFO_0000618",
+        "MONDO_0045024"
+      ],
+      "n_targets_2021": 2064,
+      "part": "00013",
+      "stratum": 2,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0000538",
+      "label": "hypertrophic cardiomyopathy",
+      "therapeutic_areas_2021": [
+        "OTAR_0000006",
+        "OTAR_0000010",
+        "EFO_0000319"
+      ],
+      "n_targets_2021": 1479,
+      "part": "00021",
+      "stratum": 2,
+      "split": "test",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0004149",
+      "label": "neuropathy",
+      "therapeutic_areas_2021": [
+        "EFO_0000618"
+      ],
+      "n_targets_2021": 1413,
+      "part": "00059",
+      "stratum": 2,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0003096",
+      "label": "Pick disease",
+      "therapeutic_areas_2021": [
+        "MONDO_0002025",
+        "OTAR_0000018",
+        "EFO_0000618"
+      ],
+      "n_targets_2021": 2019,
+      "part": "00049",
+      "stratum": 2,
+      "split": "test",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0000280",
+      "label": "Barrett's esophagus",
+      "therapeutic_areas_2021": [
+        "OTAR_0000010",
+        "EFO_0010282"
+      ],
+      "n_targets_2021": 2260,
+      "part": "00009",
+      "stratum": 2,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0003898",
+      "label": "ankylosing spondylitis",
+      "therapeutic_areas_2021": [
+        "OTAR_0000006",
+        "EFO_0000540"
+      ],
+      "n_targets_2021": 1218,
+      "part": "00057",
+      "stratum": 2,
+      "split": "test",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0005235",
+      "label": "primitive neuroectodermal tumor",
+      "therapeutic_areas_2021": [
+        "EFO_0000618",
+        "MONDO_0045024"
+      ],
+      "n_targets_2021": 1705,
+      "part": "00073",
+      "stratum": 2,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0002916",
+      "label": "esophageal carcinoma",
+      "therapeutic_areas_2021": [
+        "OTAR_0000010",
+        "MONDO_0045024",
+        "EFO_0010282"
+      ],
+      "n_targets_2021": 1465,
+      "part": "00046",
+      "stratum": 2,
+      "split": "test",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0004248",
+      "label": "male infertility",
+      "therapeutic_areas_2021": [
+        "OTAR_0000017",
+        "EFO_0009690"
+      ],
+      "n_targets_2021": 1352,
+      "part": "00062",
+      "stratum": 2,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0002917",
+      "label": "ovarian serous adenocarcinoma",
+      "therapeutic_areas_2021": [
+        "EFO_0009690",
+        "OTAR_0000017",
+        "MONDO_0045024",
+        "EFO_0001379"
+      ],
+      "n_targets_2021": 1586,
+      "part": "00046",
+      "stratum": 2,
+      "split": "test",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0001068",
+      "label": "malaria",
+      "therapeutic_areas_2021": [
+        "EFO_0001379",
+        "EFO_0005741",
+        "EFO_0005803",
+        "EFO_0010282"
+      ],
+      "n_targets_2021": 2153,
+      "part": "00037",
+      "stratum": 2,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0000289",
+      "label": "bipolar disorder",
+      "therapeutic_areas_2021": [
+        "MONDO_0002025",
+        "EFO_0000618"
+      ],
+      "n_targets_2021": 2237,
+      "part": "00009",
+      "stratum": 2,
+      "split": "test",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0000540",
+      "label": "immune system disease",
+      "therapeutic_areas_2021": [
+        "EFO_0000540"
+      ],
+      "n_targets_2021": 1422,
+      "part": "00021",
+      "stratum": 2,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0000180",
+      "label": "HIV-1 infection",
+      "therapeutic_areas_2021": [
+        "OTAR_0000017",
+        "EFO_0005741",
+        "EFO_0009690"
+      ],
+      "n_targets_2021": 1939,
+      "part": "00001",
+      "stratum": 2,
+      "split": "test",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0003894",
+      "label": "acne",
+      "therapeutic_areas_2021": [
+        "OTAR_0000018",
+        "EFO_0010285"
+      ],
+      "n_targets_2021": 1329,
+      "part": "00057",
+      "stratum": 2,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0003033",
+      "label": "bacteriemia",
+      "therapeutic_areas_2021": [
+        "EFO_0005741"
+      ],
+      "n_targets_2021": 1864,
+      "part": "00047",
+      "stratum": 2,
+      "split": "test",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0000479",
+      "label": "essential thrombocythemia",
+      "therapeutic_areas_2021": [
+        "OTAR_0000006",
+        "EFO_0005803",
+        "EFO_0000319",
+        "OTAR_0000018",
+        "MONDO_0045024",
+        "EFO_0000540"
+      ],
+      "n_targets_2021": 1242,
+      "part": "00018",
+      "stratum": 2,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0000701",
+      "label": "skin disease",
+      "therapeutic_areas_2021": [
+        "EFO_0010285"
+      ],
+      "n_targets_2021": 1472,
+      "part": "00031",
+      "stratum": 2,
+      "split": "test",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0002609",
+      "label": "juvenile idiopathic arthritis",
+      "therapeutic_areas_2021": [
+        "OTAR_0000006",
+        "EFO_0000540"
+      ],
+      "n_targets_2021": 1650,
+      "part": "00044",
+      "stratum": 2,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0004145",
+      "label": "myopathy",
+      "therapeutic_areas_2021": [
+        "OTAR_0000006"
+      ],
+      "n_targets_2021": 1176,
+      "part": "00059",
+      "stratum": 2,
+      "split": "test",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0003839",
+      "label": "retinopathy",
+      "therapeutic_areas_2021": [
+        "EFO_0000618",
+        "MONDO_0024458"
+      ],
+      "n_targets_2021": 1816,
+      "part": "00053",
+      "stratum": 2,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0000495",
+      "label": "fetal growth restriction",
+      "therapeutic_areas_2021": [
+        "OTAR_0000017",
+        "OTAR_0000014",
+        "EFO_0009690"
+      ],
+      "n_targets_2021": 1614,
+      "part": "00019",
+      "stratum": 2,
+      "split": "test",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0000684",
+      "label": "respiratory system disease",
+      "therapeutic_areas_2021": [
+        "OTAR_0000010"
+      ],
+      "n_targets_2021": 1504,
+      "part": "00030",
+      "stratum": 2,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0000717",
+      "label": "systemic scleroderma",
+      "therapeutic_areas_2021": [
+        "OTAR_0000006",
+        "EFO_0009690",
+        "MONDO_0024458",
+        "EFO_0000319",
+        "OTAR_0000018",
+        "OTAR_0000010",
+        "EFO_0000540",
+        "EFO_0010285"
+      ],
+      "n_targets_2021": 2093,
+      "part": "00033",
+      "stratum": 2,
+      "split": "test",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0002892",
+      "label": "thyroid carcinoma",
+      "therapeutic_areas_2021": [
+        "EFO_0001379",
+        "MONDO_0045024"
+      ],
+      "n_targets_2021": 1873,
+      "part": "00046",
+      "stratum": 2,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0003871",
+      "label": "tongue neoplasm",
+      "therapeutic_areas_2021": [
+        "MONDO_0045024",
+        "EFO_0010282"
+      ],
+      "n_targets_2021": 2014,
+      "part": "00055",
+      "stratum": 2,
+      "split": "test",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0003821",
+      "label": "migraine disorder",
+      "therapeutic_areas_2021": [
+        "EFO_0000618",
+        "EFO_0000319"
+      ],
+      "n_targets_2021": 1235,
+      "part": "00053",
+      "stratum": 2,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0003770",
+      "label": "diabetic retinopathy",
+      "therapeutic_areas_2021": [
+        "MONDO_0024297",
+        "MONDO_0024458",
+        "EFO_0000618",
+        "EFO_0000319"
+      ],
+      "n_targets_2021": 1372,
+      "part": "00051",
+      "stratum": 2,
+      "split": "test",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0000464",
+      "label": "emphysema",
+      "therapeutic_areas_2021": [
+        "OTAR_0000010"
+      ],
+      "n_targets_2021": 1214,
+      "part": "00018",
+      "stratum": 2,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0003834",
+      "label": "cutaneous lupus erythematosus",
+      "therapeutic_areas_2021": [
+        "OTAR_0000006",
+        "EFO_0000540"
+      ],
+      "n_targets_2021": 1654,
+      "part": "00053",
+      "stratum": 2,
+      "split": "test",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0003785",
+      "label": "allergy",
+      "therapeutic_areas_2021": [
+        "EFO_0000540"
+      ],
+      "n_targets_2021": 1850,
+      "part": "00052",
+      "stratum": 2,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0000279",
+      "label": "azoospermia",
+      "therapeutic_areas_2021": [
+        "OTAR_0000017",
+        "OTAR_0000018",
+        "EFO_0009690"
+      ],
+      "n_targets_2021": 1170,
+      "part": "00009",
+      "stratum": 2,
+      "split": "test",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0000278",
+      "label": "pancreatitis",
+      "therapeutic_areas_2021": [
+        "EFO_0001379",
+        "EFO_0009605",
+        "EFO_0010282"
+      ],
+      "n_targets_2021": 1316,
+      "part": "00009",
+      "stratum": 2,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0004986",
+      "label": "embryonal carcinoma",
+      "therapeutic_areas_2021": [
+        "MONDO_0045024"
+      ],
+      "n_targets_2021": 1204,
+      "part": "00071",
+      "stratum": 2,
+      "split": "test",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0000516",
+      "label": "glaucoma",
+      "therapeutic_areas_2021": [
+        "MONDO_0024458"
+      ],
+      "n_targets_2021": 1733,
+      "part": "00019",
+      "stratum": 2,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0000239",
+      "label": "adrenal gland pheochromocytoma",
+      "therapeutic_areas_2021": [
+        "OTAR_0000018",
+        "MONDO_0045024",
+        "EFO_0001379",
+        "EFO_0000618"
+      ],
+      "n_targets_2021": 1398,
+      "part": "00006",
+      "stratum": 2,
+      "split": "test",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0004284",
+      "label": "upper aerodigestive tract neoplasm",
+      "therapeutic_areas_2021": [
+        "MONDO_0045024"
+      ],
+      "n_targets_2021": 1871,
+      "part": "00063",
+      "stratum": 2,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0000266",
+      "label": "aortic stenosis",
+      "therapeutic_areas_2021": [
+        "OTAR_0000010",
+        "EFO_0000319"
+      ],
+      "n_targets_2021": 2304,
+      "part": "00007",
+      "stratum": 2,
+      "split": "test",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0001065",
+      "label": "endometriosis",
+      "therapeutic_areas_2021": [
+        "OTAR_0000017",
+        "EFO_0009690"
+      ],
+      "n_targets_2021": 2308,
+      "part": "00036",
+      "stratum": 2,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0003780",
+      "label": "Behcet's syndrome",
+      "therapeutic_areas_2021": [
+        "OTAR_0000006",
+        "EFO_0009690",
+        "EFO_0000618",
+        "EFO_0000319",
+        "EFO_0000540",
+        "EFO_0010285"
+      ],
+      "n_targets_2021": 1987,
+      "part": "00052",
+      "stratum": 2,
+      "split": "test",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0000660",
+      "label": "polycystic ovary syndrome",
+      "therapeutic_areas_2021": [
+        "OTAR_0000017",
+        "OTAR_0000018",
+        "EFO_0001379",
+        "EFO_0009690"
+      ],
+      "n_targets_2021": 1641,
+      "part": "00028",
+      "stratum": 2,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0004610",
+      "label": "acute lung injury",
+      "therapeutic_areas_2021": [
+        "OTAR_0000010"
+      ],
+      "n_targets_2021": 1461,
+      "part": "00068",
+      "stratum": 2,
+      "split": "test",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0001061",
+      "label": "cervical carcinoma",
+      "therapeutic_areas_2021": [
+        "OTAR_0000017",
+        "EFO_0009690",
+        "MONDO_0045024"
+      ],
+      "n_targets_2021": 1955,
+      "part": "00036",
+      "stratum": 2,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0004593",
+      "label": "gestational diabetes",
+      "therapeutic_areas_2021": [
+        "MONDO_0024297",
+        "EFO_0001379",
+        "OTAR_0000014",
+        "EFO_0009605",
+        "EFO_0010282"
+      ],
+      "n_targets_2021": 1395,
+      "part": "00068",
+      "stratum": 2,
+      "split": "test",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0000649",
+      "label": "periodontitis",
+      "therapeutic_areas_2021": [
+        "OTAR_0000006",
+        "EFO_0010282"
+      ],
+      "n_targets_2021": 1837,
+      "part": "00028",
+      "stratum": 2,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0002422",
+      "label": "benign neoplasm",
+      "therapeutic_areas_2021": [
+        "MONDO_0045024"
+      ],
+      "n_targets_2021": 1273,
+      "part": "00042",
+      "stratum": 2,
+      "split": "test",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0004269",
+      "label": "cardiac arrhythmia",
+      "therapeutic_areas_2021": [
+        "OTAR_0000010",
+        "EFO_0000319"
+      ],
+      "n_targets_2021": 1342,
+      "part": "00063",
+      "stratum": 2,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0000209",
+      "label": "T-cell acute lymphoblastic leukemia",
+      "therapeutic_areas_2021": [
+        "OTAR_0000006",
+        "EFO_0005803",
+        "OTAR_0000018",
+        "MONDO_0045024",
+        "EFO_0000540"
+      ],
+      "n_targets_2021": 1175,
+      "part": "00004",
+      "stratum": 2,
+      "split": "test",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0003106",
+      "label": "pneumonia",
+      "therapeutic_areas_2021": [
+        "EFO_0005741",
+        "OTAR_0000010"
+      ],
+      "n_targets_2021": 1691,
+      "part": "00049",
+      "stratum": 2,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0003095",
+      "label": "non-alcoholic fatty liver disease",
+      "therapeutic_areas_2021": [
+        "EFO_0001379",
+        "EFO_0010282"
+      ],
+      "n_targets_2021": 1456,
+      "part": "00049",
+      "stratum": 2,
+      "split": "test",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0003818",
+      "label": "lung disease",
+      "therapeutic_areas_2021": [
+        "OTAR_0000010"
+      ],
+      "n_targets_2021": 1794,
+      "part": "00053",
+      "stratum": 2,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0000632",
+      "label": "oligodendroglioma",
+      "therapeutic_areas_2021": [
+        "MONDO_0045024",
+        "EFO_0000618"
+      ],
+      "n_targets_2021": 2143,
+      "part": "00027",
+      "stratum": 2,
+      "split": "test",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0000284",
+      "label": "benign prostatic hyperplasia",
+      "therapeutic_areas_2021": [
+        "OTAR_0000017",
+        "EFO_0009690",
+        "MONDO_0045024"
+      ],
+      "n_targets_2021": 2293,
+      "part": "00009",
+      "stratum": 2,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0000729",
+      "label": "ulcerative colitis",
+      "therapeutic_areas_2021": [
+        "OTAR_0000018",
+        "EFO_0000540",
+        "EFO_0010282"
+      ],
+      "n_targets_2021": 6096,
+      "part": "00033",
+      "stratum": 3,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0000228",
+      "label": "adenocarcinoma",
+      "therapeutic_areas_2021": [
+        "MONDO_0045024"
+      ],
+      "n_targets_2021": 3791,
+      "part": "00005",
+      "stratum": 3,
+      "split": "test",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0000565",
+      "label": "leukemia",
+      "therapeutic_areas_2021": [
+        "OTAR_0000006",
+        "MONDO_0045024",
+        "EFO_0000540",
+        "EFO_0005803"
+      ],
+      "n_targets_2021": 5076,
+      "part": "00023",
+      "stratum": 3,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0000574",
+      "label": "lymphoma",
+      "therapeutic_areas_2021": [
+        "OTAR_0000018",
+        "MONDO_0045024",
+        "EFO_0005803"
+      ],
+      "n_targets_2021": 3987,
+      "part": "00024",
+      "stratum": 3,
+      "split": "test",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0004288",
+      "label": "colonic neoplasm",
+      "therapeutic_areas_2021": [
+        "MONDO_0045024",
+        "EFO_0010282"
+      ],
+      "n_targets_2021": 6422,
+      "part": "00063",
+      "stratum": 3,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0000349",
+      "label": "clear cell renal carcinoma",
+      "therapeutic_areas_2021": [
+        "EFO_0009690",
+        "MONDO_0045024"
+      ],
+      "n_targets_2021": 4337,
+      "part": "00014",
+      "stratum": 3,
+      "split": "test",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0000198",
+      "label": "myelodysplastic syndrome",
+      "therapeutic_areas_2021": [
+        "OTAR_0000018",
+        "MONDO_0045024",
+        "EFO_0005803"
+      ],
+      "n_targets_2021": 4261,
+      "part": "00003",
+      "stratum": 3,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0003833",
+      "label": "brain neoplasm",
+      "therapeutic_areas_2021": [
+        "EFO_0000618",
+        "MONDO_0045024"
+      ],
+      "n_targets_2021": 2353,
+      "part": "00053",
+      "stratum": 3,
+      "split": "test",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0001422",
+      "label": "cirrhosis of liver",
+      "therapeutic_areas_2021": [
+        "EFO_0001379",
+        "MONDO_0045024",
+        "EFO_0010282"
+      ],
+      "n_targets_2021": 3745,
+      "part": "00040",
+      "stratum": 3,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0004540",
+      "label": "chronic fatigue syndrome",
+      "therapeutic_areas_2021": [
+        "OTAR_0000006",
+        "OTAR_0000018",
+        "EFO_0000540"
+      ],
+      "n_targets_2021": 2354,
+      "part": "00068",
+      "stratum": 3,
+      "split": "test",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0002508",
+      "label": "Parkinson's disease",
+      "therapeutic_areas_2021": [
+        "OTAR_0000018",
+        "EFO_0000618"
+      ],
+      "n_targets_2021": 2797,
+      "part": "00043",
+      "stratum": 3,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0001663",
+      "label": "prostate carcinoma",
+      "therapeutic_areas_2021": [
+        "OTAR_0000017",
+        "EFO_0009690",
+        "MONDO_0045024"
+      ],
+      "n_targets_2021": 3853,
+      "part": "00041",
+      "stratum": 3,
+      "split": "test",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0000181",
+      "label": "head and neck squamous cell carcinoma",
+      "therapeutic_areas_2021": [
+        "MONDO_0045024",
+        "EFO_0010285"
+      ],
+      "n_targets_2021": 5417,
+      "part": "00001",
+      "stratum": 3,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0000232",
+      "label": "adenoma",
+      "therapeutic_areas_2021": [
+        "MONDO_0045024"
+      ],
+      "n_targets_2021": 2844,
+      "part": "00006",
+      "stratum": 3,
+      "split": "test",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0000691",
+      "label": "sarcoma",
+      "therapeutic_areas_2021": [
+        "MONDO_0045024"
+      ],
+      "n_targets_2021": 2463,
+      "part": "00030",
+      "stratum": 3,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0005842",
+      "label": "colorectal cancer",
+      "therapeutic_areas_2021": [
+        "MONDO_0045024",
+        "EFO_0010282"
+      ],
+      "n_targets_2021": 9139,
+      "part": "00078",
+      "stratum": 3,
+      "split": "test",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0003060",
+      "label": "non-small cell lung carcinoma",
+      "therapeutic_areas_2021": [
+        "OTAR_0000010",
+        "MONDO_0045024"
+      ],
+      "n_targets_2021": 8547,
+      "part": "00047",
+      "stratum": 3,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0000319",
+      "label": "cardiovascular disease",
+      "therapeutic_areas_2021": [
+        "EFO_0000319"
+      ],
+      "n_targets_2021": 4200,
+      "part": "00013",
+      "stratum": 3,
+      "split": "test",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0000195",
+      "label": "metabolic syndrome",
+      "therapeutic_areas_2021": [
+        "MONDO_0024297"
+      ],
+      "n_targets_2021": 2410,
+      "part": "00003",
+      "stratum": 3,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0003869",
+      "label": "breast neoplasm",
+      "therapeutic_areas_2021": [
+        "OTAR_0000017",
+        "OTAR_0000010",
+        "MONDO_0045024",
+        "EFO_0010285"
+      ],
+      "n_targets_2021": 4168,
+      "part": "00055",
+      "stratum": 3,
+      "split": "test",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0000400",
+      "label": "diabetes mellitus",
+      "therapeutic_areas_2021": [
+        "MONDO_0024297",
+        "EFO_0001379",
+        "EFO_0009605",
+        "EFO_0010282"
+      ],
+      "n_targets_2021": 6704,
+      "part": "00016",
+      "stratum": 3,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0001360",
+      "label": "type II diabetes mellitus",
+      "therapeutic_areas_2021": [
+        "MONDO_0024297",
+        "EFO_0001379",
+        "EFO_0009605",
+        "EFO_0010282"
+      ],
+      "n_targets_2021": 4656,
+      "part": "00039",
+      "stratum": 3,
+      "split": "test",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0000707",
+      "label": "squamous cell carcinoma",
+      "therapeutic_areas_2021": [
+        "MONDO_0045024",
+        "EFO_0010285"
+      ],
+      "n_targets_2021": 4651,
+      "part": "00032",
+      "stratum": 3,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0002517",
+      "label": "pancreatic ductal adenocarcinoma",
+      "therapeutic_areas_2021": [
+        "MONDO_0045024",
+        "EFO_0001379",
+        "EFO_0009605",
+        "EFO_0010282"
+      ],
+      "n_targets_2021": 3982,
+      "part": "00043",
+      "stratum": 3,
+      "split": "test",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0003882",
+      "label": "osteoporosis",
+      "therapeutic_areas_2021": [
+        "OTAR_0000006"
+      ],
+      "n_targets_2021": 2331,
+      "part": "00056",
+      "stratum": 3,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0000708",
+      "label": "squamous cell lung carcinoma",
+      "therapeutic_areas_2021": [
+        "OTAR_0000010",
+        "MONDO_0045024",
+        "EFO_0010285"
+      ],
+      "n_targets_2021": 3079,
+      "part": "00032",
+      "stratum": 3,
+      "split": "test",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0000756",
+      "label": "melanoma",
+      "therapeutic_areas_2021": [
+        "MONDO_0045024",
+        "EFO_0001379",
+        "EFO_0010285"
+      ],
+      "n_targets_2021": 6721,
+      "part": "00034",
+      "stratum": 3,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0000681",
+      "label": "renal cell carcinoma",
+      "therapeutic_areas_2021": [
+        "EFO_0009690",
+        "MONDO_0045024"
+      ],
+      "n_targets_2021": 3948,
+      "part": "00029",
+      "stratum": 3,
+      "split": "test",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0000249",
+      "label": "Alzheimer's disease",
+      "therapeutic_areas_2021": [
+        "MONDO_0002025",
+        "EFO_0000618"
+      ],
+      "n_targets_2021": 8722,
+      "part": "00006",
+      "stratum": 3,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0000612",
+      "label": "myocardial infarction",
+      "therapeutic_areas_2021": [
+        "OTAR_0000006",
+        "OTAR_0000010",
+        "EFO_0000319"
+      ],
+      "n_targets_2021": 3021,
+      "part": "00025",
+      "stratum": 3,
+      "split": "test",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0000685",
+      "label": "rheumatoid arthritis",
+      "therapeutic_areas_2021": [
+        "OTAR_0000006",
+        "EFO_0000540"
+      ],
+      "n_targets_2021": 6345,
+      "part": "00030",
+      "stratum": 3,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0005708",
+      "label": "renal cell adenocarcinoma",
+      "therapeutic_areas_2021": [
+        "EFO_0009690",
+        "MONDO_0045024"
+      ],
+      "n_targets_2021": 3309,
+      "part": "00076",
+      "stratum": 3,
+      "split": "test",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0001645",
+      "label": "coronary artery disease",
+      "therapeutic_areas_2021": [
+        "OTAR_0000010",
+        "EFO_0000319"
+      ],
+      "n_targets_2021": 4041,
+      "part": "00041",
+      "stratum": 3,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0001359",
+      "label": "type I diabetes mellitus",
+      "therapeutic_areas_2021": [
+        "MONDO_0024297",
+        "EFO_0001379",
+        "EFO_0000540",
+        "EFO_0009605",
+        "EFO_0010282"
+      ],
+      "n_targets_2021": 4104,
+      "part": "00038",
+      "stratum": 3,
+      "split": "test",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0001064",
+      "label": "Down syndrome",
+      "therapeutic_areas_2021": [
+        "OTAR_0000018"
+      ],
+      "n_targets_2021": 2416,
+      "part": "00036",
+      "stratum": 3,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0000537",
+      "label": "hypertension",
+      "therapeutic_areas_2021": [
+        "EFO_0000319"
+      ],
+      "n_targets_2021": 4264,
+      "part": "00021",
+      "stratum": 3,
+      "split": "test",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "DOID_7551",
+      "label": "gonorrhea",
+      "therapeutic_areas_2021": [
+        "OTAR_0000017",
+        "EFO_0005741",
+        "EFO_0009690"
+      ],
+      "n_targets_2021": 4192,
+      "part": "00000",
+      "stratum": 3,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0003767",
+      "label": "inflammatory bowel disease",
+      "therapeutic_areas_2021": [
+        "OTAR_0000018",
+        "EFO_0000540",
+        "EFO_0010282"
+      ],
+      "n_targets_2021": 4116,
+      "part": "00051",
+      "stratum": 3,
+      "split": "test",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0005221",
+      "label": "cholangiocarcinoma",
+      "therapeutic_areas_2021": [
+        "MONDO_0045024",
+        "EFO_0001379",
+        "EFO_0010282"
+      ],
+      "n_targets_2021": 3763,
+      "part": "00073",
+      "stratum": 3,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0003860",
+      "label": "pancreatic neoplasm",
+      "therapeutic_areas_2021": [
+        "EFO_0001379",
+        "EFO_0009605",
+        "MONDO_0045024",
+        "EFO_0010282"
+      ],
+      "n_targets_2021": 5124,
+      "part": "00054",
+      "stratum": 3,
+      "split": "test",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0000398",
+      "label": "dermatomyositis",
+      "therapeutic_areas_2021": [
+        "OTAR_0000006",
+        "EFO_0009690",
+        "EFO_0000618",
+        "OTAR_0000018",
+        "EFO_0000540",
+        "EFO_0010285"
+      ],
+      "n_targets_2021": 3057,
+      "part": "00016",
+      "stratum": 3,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0003761",
+      "label": "unipolar depression",
+      "therapeutic_areas_2021": [
+        "MONDO_0002025",
+        "EFO_0000618"
+      ],
+      "n_targets_2021": 3497,
+      "part": "00050",
+      "stratum": 3,
+      "split": "test",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0000712",
+      "label": "stroke",
+      "therapeutic_areas_2021": [
+        "EFO_0000618",
+        "EFO_0000319"
+      ],
+      "n_targets_2021": 3484,
+      "part": "00033",
+      "stratum": 3,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0001066",
+      "label": "experimental autoimmune encephalomyelitis",
+      "therapeutic_areas_2021": [
+        "EFO_0005741",
+        "EFO_0000540",
+        "EFO_0000618"
+      ],
+      "n_targets_2021": 2481,
+      "part": "00037",
+      "stratum": 3,
+      "split": "test",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0005543",
+      "label": "glioma",
+      "therapeutic_areas_2021": [
+        "EFO_0000618",
+        "MONDO_0045024"
+      ],
+      "n_targets_2021": 6334,
+      "part": "00075",
+      "stratum": 3,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0003144",
+      "label": "heart failure",
+      "therapeutic_areas_2021": [
+        "OTAR_0000010",
+        "EFO_0000319"
+      ],
+      "n_targets_2021": 3036,
+      "part": "00050",
+      "stratum": 3,
+      "split": "test",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0000186",
+      "label": "invasive breast ductal carcinoma",
+      "therapeutic_areas_2021": [
+        "OTAR_0000017",
+        "OTAR_0000010",
+        "MONDO_0045024",
+        "EFO_0010285"
+      ],
+      "n_targets_2021": 3750,
+      "part": "00003",
+      "stratum": 3,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0001071",
+      "label": "lung carcinoma",
+      "therapeutic_areas_2021": [
+        "OTAR_0000010",
+        "MONDO_0045024"
+      ],
+      "n_targets_2021": 4191,
+      "part": "00037",
+      "stratum": 3,
+      "split": "test",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0000616",
+      "label": "neoplasm",
+      "therapeutic_areas_2021": [
+        "MONDO_0045024"
+      ],
+      "n_targets_2021": 14995,
+      "part": "00025",
+      "stratum": 3,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0001073",
+      "label": "obesity",
+      "therapeutic_areas_2021": [
+        "MONDO_0024297"
+      ],
+      "n_targets_2021": 5859,
+      "part": "00038",
+      "stratum": 3,
+      "split": "test",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0000641",
+      "label": "papillary thyroid carcinoma",
+      "therapeutic_areas_2021": [
+        "MONDO_0045024",
+        "EFO_0001379"
+      ],
+      "n_targets_2021": 3423,
+      "part": "00028",
+      "stratum": 3,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0000508",
+      "label": "genetic disorder",
+      "therapeutic_areas_2021": [
+        "OTAR_0000018"
+      ],
+      "n_targets_2021": 2907,
+      "part": "00019",
+      "stratum": 3,
+      "split": "test",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0003758",
+      "label": "autism",
+      "therapeutic_areas_2021": [
+        "MONDO_0002025",
+        "EFO_0000618"
+      ],
+      "n_targets_2021": 3253,
+      "part": "00050",
+      "stratum": 3,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0003872",
+      "label": "colitis",
+      "therapeutic_areas_2021": [
+        "OTAR_0000018",
+        "EFO_0000540",
+        "EFO_0010282"
+      ],
+      "n_targets_2021": 2878,
+      "part": "00055",
+      "stratum": 3,
+      "split": "test",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0005856",
+      "label": "arthritis",
+      "therapeutic_areas_2021": [
+        "OTAR_0000006"
+      ],
+      "n_targets_2021": 2640,
+      "part": "00079",
+      "stratum": 3,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0002939",
+      "label": "medulloblastoma",
+      "therapeutic_areas_2021": [
+        "MONDO_0045024",
+        "EFO_0000618"
+      ],
+      "n_targets_2021": 2832,
+      "part": "00047",
+      "stratum": 3,
+      "split": "test",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0000621",
+      "label": "neuroblastoma",
+      "therapeutic_areas_2021": [
+        "MONDO_0045024",
+        "EFO_0000618"
+      ],
+      "n_targets_2021": 4905,
+      "part": "00027",
+      "stratum": 3,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0000673",
+      "label": "prostate adenocarcinoma",
+      "therapeutic_areas_2021": [
+        "OTAR_0000017",
+        "EFO_0009690",
+        "MONDO_0045024"
+      ],
+      "n_targets_2021": 2922,
+      "part": "00028",
+      "stratum": 3,
+      "split": "test",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0000275",
+      "label": "atrial fibrillation",
+      "therapeutic_areas_2021": [
+        "OTAR_0000010",
+        "EFO_0000319"
+      ],
+      "n_targets_2021": 3499,
+      "part": "00008",
+      "stratum": 3,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0000676",
+      "label": "psoriasis",
+      "therapeutic_areas_2021": [
+        "OTAR_0000018",
+        "EFO_0000540",
+        "EFO_0010285"
+      ],
+      "n_targets_2021": 6164,
+      "part": "00029",
+      "stratum": 3,
+      "split": "test",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0005922",
+      "label": "esophageal squamous cell carcinoma",
+      "therapeutic_areas_2021": [
+        "OTAR_0000010",
+        "MONDO_0045024",
+        "EFO_0010285",
+        "EFO_0010282"
+      ],
+      "n_targets_2021": 4586,
+      "part": "00079",
+      "stratum": 3,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0001421",
+      "label": "liver disease",
+      "therapeutic_areas_2021": [
+        "EFO_0001379",
+        "EFO_0010282"
+      ],
+      "n_targets_2021": 2694,
+      "part": "00040",
+      "stratum": 3,
+      "split": "test",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0000403",
+      "label": "diffuse large B-cell lymphoma",
+      "therapeutic_areas_2021": [
+        "OTAR_0000018",
+        "MONDO_0045024",
+        "EFO_0000540",
+        "EFO_0005803"
+      ],
+      "n_targets_2021": 2843,
+      "part": "00017",
+      "stratum": 3,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0000589",
+      "label": "metabolic disease",
+      "therapeutic_areas_2021": [
+        "MONDO_0024297"
+      ],
+      "n_targets_2021": 2792,
+      "part": "00025",
+      "stratum": 3,
+      "split": "test",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0000305",
+      "label": "breast carcinoma",
+      "therapeutic_areas_2021": [
+        "OTAR_0000017",
+        "OTAR_0000010",
+        "MONDO_0045024",
+        "EFO_0010285"
+      ],
+      "n_targets_2021": 7638,
+      "part": "00010",
+      "stratum": 3,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0003885",
+      "label": "multiple sclerosis",
+      "therapeutic_areas_2021": [
+        "EFO_0000540",
+        "EFO_0000618"
+      ],
+      "n_targets_2021": 4210,
+      "part": "00056",
+      "stratum": 3,
+      "split": "test",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0003086",
+      "label": "kidney disease",
+      "therapeutic_areas_2021": [
+        "EFO_0009690"
+      ],
+      "n_targets_2021": 2619,
+      "part": "00049",
+      "stratum": 3,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0005772",
+      "label": "neurodegenerative disease",
+      "therapeutic_areas_2021": [
+        "EFO_0000618"
+      ],
+      "n_targets_2021": 3117,
+      "part": "00077",
+      "stratum": 3,
+      "split": "test",
+      "source": "stratified_hash_draw"
+    },
+    {
+      "id": "EFO_0000771",
+      "label": "bacterial disease",
+      "therapeutic_areas_2021": [
+        "EFO_0005741"
+      ],
+      "n_targets_2021": 2615,
+      "part": "00035",
+      "stratum": 3,
+      "split": "train",
+      "source": "stratified_hash_draw"
+    }
+  ],
+  "meta_source": "ot_21_04_disease_meta.json.gz",
+  "meta_generated_at": "2026-11-30T17:55:17.036Z",
+  "index_source": "ot_21_04_disease_index.json.gz",
+  "generated_at": "2026-11-30T17:56:17.839Z"
+}

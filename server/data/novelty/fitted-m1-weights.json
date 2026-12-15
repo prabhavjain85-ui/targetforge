@@ -13,62 +13,62 @@
     "animal_model",
     "rna_expression"
   ],
-  "intercept": -0.2711,
+  "intercept": -0.302,
   "coefficients": {
-    "log1p_pub_count": 1.601,
-    "genetic_association": 0.0059,
-    "genetic_literature": -0.0099,
-    "somatic_mutation": 0.5358,
-    "overall": 0.3612,
-    "literature": 0.255,
-    "affected_pathway": -0.2925,
-    "animal_model": 0,
-    "rna_expression": -0.0324
+    "log1p_pub_count": 1.417,
+    "genetic_association": 0.0715,
+    "genetic_literature": 0.0017,
+    "somatic_mutation": 0.672,
+    "overall": 0.6,
+    "literature": 0.2369,
+    "affected_pathway": -0.128,
+    "animal_model": 0.0268,
+    "rna_expression": -0.0616
   },
   "pub_count_scale": 8,
   "heldOutPerformance": {
-    "rocAuc": 0.7214,
-    "prAuc": 0.069,
-    "precisionAt25": 0.24,
-    "recallAt25": 0.0233,
-    "nPairs": 11711,
-    "nPositives": 258,
-    "baseRate": 0.022
+    "rocAuc": 0.6818,
+    "prAuc": 0.0583,
+    "precisionAt25": 0.44,
+    "recallAt25": 0.0021,
+    "nPairs": 222191,
+    "nPositives": 5153,
+    "baseRate": 0.0232
   },
   "comparators": {
-    "publicationCountAlone": 0.6672,
-    "biologyFeaturesAlone": 0.683
+    "publicationCountAlone": 0.6657,
+    "biologyFeaturesAlone": 0.6207
   },
   "gainOverPublicationCount": {
-    "rocAucDelta": 0.0542,
+    "rocAucDelta": 0.0161,
     "ciPairs": [
-      0.0214,
-      0.0887
+      0.0096,
+      0.0219
     ],
     "ciDiseases": [
-      0.003,
-      0.1122
+      0.0055,
+      0.0272
     ],
-    "prAucSurvivesDiseaseResampling": false
+    "prAucSurvivesDiseaseResampling": true
   },
   "scopeLimit": {
-    "verdict": "oncology-scoped",
-    "detail": "Task 7 stratified the held-out set: of the diseases contributing data, 9 were cancers and 1 was not. The cancer stratum reproduces the pooled result and the single non-cancer disease showed no benefit, so this score is an oncology result and generalisation beyond cancer is untested.",
-    "cancerDiseases": 9,
-    "nonCancerDiseases": 1,
-    "nonCancerRocAucM0": 0.7295,
-    "nonCancerRocAucM1": 0.722,
+    "verdict": "oncology-specific",
+    "detail": "Task 7 stratified the held-out set: of the diseases contributing data, 59 were cancers and 89 were not. On the cancers the biology features add +0.044 over publication count; on the non-cancers they add +0.003, with an interval that includes zero. So the advantage over counting papers is specific to cancer: outside it the score still ranks, but no better than publication count alone. This is a measured negative, not an absence of evidence.",
+    "cancerDiseases": 59,
+    "nonCancerDiseases": 89,
+    "nonCancerRocAucM0": 0.6664,
+    "nonCancerRocAucM1": 0.6694,
     "source": "benchmark/docking/results/task7_cancer_stratification.json"
   },
   "provenance": {
     "releasePair": "21.04 (2021-05-05) -> 26.09 (2026-09)",
     "cohort": "cohort 2 — targets with drugCount_2021 == 0 (first-in-class progression)",
     "diseases": {
-      "training": 11,
-      "heldOut": 11
+      "training": 151,
+      "heldOut": 148
     },
     "generator": "benchmark/docking/scripts/attention_control.mjs",
-    "generatedAt": "2026-11-17T04:12:54.908Z",
+    "generatedAt": "2026-11-30T18:40:13.636Z",
     "sourceFiles": [
       "benchmark/docking/results/task4_attention_control.json",
       "benchmark/docking/results/task7_cancer_stratification.json"

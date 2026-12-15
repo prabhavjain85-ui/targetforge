@@ -10,20 +10,20 @@ Every score has been validated on held-out data, and the results are published i
 
 | Score | Held-out ROC-AUC | Status |
 | --- | --- | --- |
-| Repurposing model (drug + publication count) | **0.910** | Shipped — strongest result here |
+| Repurposing model (drug + publication count) | **0.923** | Shipped — strongest result here |
 | Tanimoto to the co-crystallised ligand | **0.662** | Shipped — the compound ranker |
-| Progression score (fitted) | **0.708** | Shipped |
-| Publication count (baseline) | 0.667 | Shown as its own column |
-| Evidence strength score | 0.637 undrugged / 0.555 all | Shipped |
+| Progression score (fitted) | **0.675** | Shipped |
+| Publication count (baseline) | 0.666 | Shown as its own column |
+| Evidence strength score | 0.610 undrugged / 0.533 all | Shipped |
 | `heuristic-v2` triage | 0.523 | **At chance** (random = 0.520). A filter, not a ranker |
 | Gene/PDB rule table alone | 0.482 | Below random — its rules name specific drugs |
-| Genetic association alone | 0.497 / 0.500 | **Chance in both cohorts** |
-| Old novelty score, `biology / (1 + drugCount)` | 0.361 | **Below chance — removed** |
+| Genetic association alone | 0.499 / 0.485 | **Chance in both cohorts** |
+| Old novelty score, `biology / (1 + drugCount)` | 0.337 | **Below chance — removed** |
 
-Retrospective on Open Targets 21.04 → 26.09, 22 diseases split 11 train / 11 held out. Two consequences worth stating plainly:
+Retrospective on Open Targets 21.04 → 26.09, 300 diseases split 151 train / 148 held out. The panel was 22 diseases until it was rebuilt; the earlier figures were computed on 41% of each Open Targets partition because the fetch was range-truncated, and one declared held-out disease contributed no rows at all. Two consequences worth stating plainly:
 
 - **No score here ranks targets by novelty.** The formula that did scored below chance and was deleted. The evidence score *rises* with evidence, so the best-studied targets score highest.
-- **Read every figure as an oncology result.** 9 of the 11 held-out diseases are cancers. On the single non-cancer held-out disease, publication count alone scored higher than the model (0.730 vs 0.722), and one disease with 22 positives cannot settle the question either way.
+- **Read every figure as an oncology result, now measured rather than assumed.** 59 of the 148 held-out diseases are cancers. Adding the eight biology features to publication count is worth **+0.044** (95% CI +0.024 to +0.068) on those cancers and **+0.003** (−0.005 to +0.010) on the 89 non-cancers, an interval including zero across 2,895 positives — enough data to have found the cancer effect had it been there. The earlier "untested outside oncology" was true of a panel with one non-cancer disease; it is now tested, and negative.
 
 ---
 
@@ -85,18 +85,18 @@ Scores 2–5 staged molecules specifically against the selected PDB target.
 
 The Target Discovery module ranks the targets Open Targets records evidence for, and shows separately how much medicinal chemistry already exists for each.
 
-> **The single novelty score this section used to document has been removed.** `biologySignal / (1 + drugCount)` scored held-out **ROC-AUC 0.361** — below chance — because dividing by drug count inverts the strongest real predictor of a target entering the clinic. The inverse drug-count term alone scored 0.129. Two separately-named scores replaced it.
+> **The single novelty score this section used to document has been removed.** `biologySignal / (1 + drugCount)` scored held-out **ROC-AUC 0.337** — below chance — because dividing by drug count inverts the strongest real predictor of a target entering the clinic. The inverse drug-count term alone scored 0.106. Two separately-named scores replaced it.
 
 - **Open Targets GraphQL API:** Live queries to `https://api.platform.opentargets.org/api/v4/graphql`. Free-text disease searches resolve to EFO/MONDO ontology IDs and retrieve target associations across genetic, somatic, literature, and pathway data types.
 - **Clinical Drug Saturation:** Tracks `target.drugAndClinicalCandidates.count` (the count of approved or clinical-stage drugs targeting the gene).
 - **Evidence strength score** — the hand-set weighting of the eight Open Targets biology scores, with the drug-count penalty deleted:
   $$100 \times (0.50\,\text{Genetic} + 0.12\,\text{GenLit} + 0.12\,\text{Somatic} + 0.10\,\text{Overall} + 0.08\,\text{Lit} + 0.05\,\text{Pathway} + 0.03\,\text{Animal} + 0.02\,\text{RNA})$$
-  Held-out ROC-AUC **0.637** on targets with no existing drug, **0.555** across all targets. It *rises* with evidence, so a well-studied target scores ~72.8 against ~3.7 for a barely-studied one. It is not a novelty score and not a prediction that a target will yield a drug.
-- **Progression score** — a logistic model fitted on the 11 training diseases: held-out ROC-AUC **0.708**, precision@25 **0.12**, about 3 true positives in a top-25 list. The fitted weights put **0.8135** of the simplex on the literature feature and **0.0175** on genetic association, so it behaves largely as a publication-count proxy — and publication count alone scores 0.667. Treat the two as near-duplicate signals.
+  Held-out ROC-AUC **0.610** on targets with no existing drug, **0.533** across all targets. It *rises* with evidence, so a well-studied target scores ~72.8 against ~3.7 for a barely-studied one. It is not a novelty score and not a prediction that a target will yield a drug.
+- **Progression score** — a logistic model fitted on the 151 training diseases: held-out ROC-AUC **0.675**, precision@25 **0.36**, about 9 true positives in a top-25 list. The fitted weights put **0.7243** of the simplex on the literature feature and **0.0121** on genetic association, so it behaves largely as a publication-count proxy — and publication count alone scores 0.666. Treat the two as near-duplicate signals.
 - **Publication count** — shown as its own column so you can see when a target is "novel" only in the sense of being unstudied.
 - **Drug count** — its own sortable column, never folded into a score.
-- **Evidence weighting profiles:** *Genetic & Somatic Evidence* (the weighting above) and *Repurposing*, the fitted Task 10 model that reaches **0.910** by combining drug count and publication count.
-- **Target Segmentation:** rows are grouped by whether a target has an approved or clinical drug *for the searched disease*. That grouping is a filter, not a recommendation: Task 8 measured existing compound count as the strongest single predictor of a target reaching the clinic (0.772), so an absence of chemistry points away from progression, not towards it.
+- **Evidence weighting profiles:** *Genetic & Somatic Evidence* (the weighting above) and *Repurposing*, the fitted Task 10 model that reaches **0.923** by combining drug count and publication count.
+- **Target Segmentation:** rows are grouped by whether a target has an approved or clinical drug *for the searched disease*. That grouping is a filter, not a recommendation: Task 8 measured existing compound count as the strongest single predictor of a target reaching the clinic (0.765), so an absence of chemistry points away from progression, not towards it.
 - **Bench Handoff:** 1-click transition transfers the gene to the Staging Bench or Repurposing Screen to locate viable PDB structures.
 
 ---
@@ -165,7 +165,7 @@ Whether docking ranks compounds better than a fingerprint comparison **has not b
 
 Targets with substantial biological evidence for a disease and little or no recorded medicinal chemistry, ranked by evidence and weighted by India's WHO Global Health Estimates DALYs.
 
-**These are not opportunities.** The screen inverts the Task 8 finding: existing compound count was the strongest single predictor of a target entering the clinic (0.772), so this list is deliberately made of targets that signal predicts *against*. A target with good biology and no compounds is usually one the field has already looked at and left, and the reasons — no tractable pocket, no assay, no tool compound, an unpublished failure — are in no public dataset.
+**These are not opportunities.** The screen inverts the Task 8 finding: existing compound count was the strongest single predictor of a target entering the clinic (0.765), so this list is deliberately made of targets that signal predicts *against*. A target with good biology and no compounds is usually one the field has already looked at and left, and the reasons — no tractable pocket, no assay, no tool compound, an unpublished failure — are in no public dataset.
 
 It also cannot establish that a target is unpursued: Open Targets records approved and clinical-stage drugs, not failed or abandoned programmes. The page carries a per-target checklist of patent, trial-registry and literature searches, as outbound links only; nothing queries a patent office or registry, and ticks stay in your browser.
 

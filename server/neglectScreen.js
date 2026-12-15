@@ -24,8 +24,15 @@
  * the list and the UI is expected to render it.
  */
 import { nodeRequire } from "./nodeRequire.js";
+// The evidence model moved to its own module when target discovery began
+// ranking by it too; re-exported below so importers of this file are unchanged.
+import {
+  EVIDENCE_MODEL,
+  assertNoEffortTermInEvidence,
+  evidenceScore,
+} from "./evidenceModel.js";
 
-const M1 = nodeRequire()("./data/novelty/fitted-m1-weights.json");
+export { EVIDENCE_MODEL, assertNoEffortTermInEvidence, evidenceScore };
 
 /** Optional assets: the screen degrades rather than failing when absent. */
 function optional(rel) {
@@ -60,63 +67,6 @@ const PRE2021_EFFORT =
   optionalGz("./data/effort/pre2021-effort.json.gz") ||
   // Uncompressed fallback, so an older working tree keeps working.
   optional("./data/effort/pre2021-effort.json");
-
-export const EVIDENCE_MODEL = {
-  id: M1.id,
-  featureOrder: M1.feature_order,
-  heldOutRocAuc: M1.heldOutPerformance.rocAuc,
-  heldOutPrAuc: M1.heldOutPerformance.prAuc,
-  scopeLimit: M1.scopeLimit,
-  comparators: M1.comparators,
-  caveat: M1.caveat,
-  provenance: M1.provenance,
-};
-
-/**
- * Guard, not decoration: fails loudly if an effort feature ever reaches the
- * evidence model. The whole point of the screen is that effort cannot raise a
- * target's score, and a future edit to the weights asset could silently break
- * that.
- */
-const EFFORT_FEATURE_PATTERN =
-  /drug|compound|precedence|tractab|clinical|ligand|chembl|molecule|phase/i;
-
-export function assertNoEffortTermInEvidence(featureOrder = M1.feature_order) {
-  const offenders = (featureOrder || []).filter((f) => EFFORT_FEATURE_PATTERN.test(String(f)));
-  if (offenders.length) {
-    throw new Error(
-      `the evidence model must contain no measure of prior effort, but carries: ${offenders.join(", ")}. ` +
-        "Task 8 declined to ship such a score; see server/neglectScreen.js."
-    );
-  }
-  return true;
-}
-assertNoEffortTermInEvidence();
-
-/**
- * Evidence score, 0-100, from the fitted M1 coefficients.
- *
- * Deliberately a monotone rescale of the fitted logit, not a recalibration: the
- * ordering is the model's, and the 0-100 is presentation only.
- */
-export function evidenceScore(datatypeScores = {}, overallScore = 0, publicationCount = 0) {
-  const dt = datatypeScores || {};
-  const coef = M1.coefficients;
-  let z = M1.intercept;
-  for (const name of M1.feature_order) {
-    let x;
-    if (name === "log1p_pub_count") {
-      x = Math.log1p(Math.max(0, Number(publicationCount) || 0)) / (M1.pub_count_scale || 8);
-    } else if (name === "overall") {
-      x = Number(overallScore) || 0;
-    } else {
-      x = Number(dt[name]) || 0;
-    }
-    z += (Number(coef[name]) || 0) * x;
-  }
-  const p = 1 / (1 + Math.exp(-Math.max(-20, Math.min(20, z))));
-  return Math.round(p * 1000) / 10;
-}
 
 // ---------------------------------------------------------------------------
 // Effort axis

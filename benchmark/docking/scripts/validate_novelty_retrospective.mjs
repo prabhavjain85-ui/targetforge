@@ -51,6 +51,10 @@ import {
   rocAuc,
   prAuc,
 } from "../../../server/benchmark/metrics.js";
+import {
+  encodeSnapshot,
+  decodeSnapshot,
+} from "../../../server/benchmark/snapshotCodec.js";
 
 /**
  * The novelty v1 and v2 formulas as they were shipped, kept here so the
@@ -64,6 +68,9 @@ import {
  * server/noveltyScore.js no longer carries them.
  */
 const HISTORICAL_MAX_CLINICAL_PENALTY = 0.95;
+
+/** The historical release every predictor in this snapshot is read from. */
+const HISTORICAL_RELEASE = "21.04 (2021-05-05)";
 
 function historicalDiseaseNoveltyFactor(clinicalScore) {
   const c = Math.min(1, Math.max(0, Number(clinicalScore) || 0));
@@ -105,9 +112,11 @@ const SNAPSHOT_CACHE_PATH_GZ = SNAPSHOT_CACHE_PATH + ".gz";
 
 function readSnapshotCache() {
   if (fs.existsSync(SNAPSHOT_CACHE_PATH_GZ)) {
-    return JSON.parse(zlib.gunzipSync(fs.readFileSync(SNAPSHOT_CACHE_PATH_GZ)).toString("utf8"));
+    return decodeSnapshot(
+      JSON.parse(zlib.gunzipSync(fs.readFileSync(SNAPSHOT_CACHE_PATH_GZ)).toString("utf8"))
+    );
   }
-  return JSON.parse(fs.readFileSync(SNAPSHOT_CACHE_PATH, "utf8"));
+  return decodeSnapshot(JSON.parse(fs.readFileSync(SNAPSHOT_CACHE_PATH, "utf8")));
 }
 
 function snapshotCacheExists() {
@@ -116,7 +125,10 @@ function snapshotCacheExists() {
 
 function writeSnapshotCache(payload) {
   fs.mkdirSync(path.dirname(SNAPSHOT_CACHE_PATH_GZ), { recursive: true });
-  const json = JSON.stringify(payload, null, 2);
+  // Stored columnwise. At 300 diseases the row-per-object form came to about
+  // 20 MB gzipped; the columns are a few MB and decode back to byte-identical
+  // rows, so the eight scripts that read this see no change.
+  const json = JSON.stringify(encodeSnapshot(payload));
   fs.writeFileSync(SNAPSHOT_CACHE_PATH_GZ, zlib.gzipSync(Buffer.from(json, "utf8"), { level: 9 }));
   // Never leave a stale uncompressed copy beside the gzip.
   if (fs.existsSync(SNAPSHOT_CACHE_PATH)) fs.rmSync(SNAPSHOT_CACHE_PATH);
@@ -135,32 +147,48 @@ const OT_21_04_BASE =
   "https://ftp.ebi.ac.uk/pub/databases/opentargets/platform/21.04/output/etl/json";
 const OT_GQL_26_09 = "https://api.platform.opentargets.org/api/v4/graphql";
 
-// 22 diverse diseases present in Open Targets 21.04 associationByOverallDirect partitions,
-// split deterministically (alternating odd/even index) into 11 training and 11 held-out test diseases.
-const DISEASE_PANEL = [
-  { id2021: "EFO_0000199", label2021: "oral squamous cell carcinoma", part: "00004", split: "train" },
-  { id2021: "EFO_0000222", label2021: "acute myeloid leukemia", part: "00005", split: "test" },
-  { id2021: "EFO_0000231", label2021: "adenoid cystic carcinoma", part: "00006", split: "train" },
-  { id2021: "EFO_0000253", label2021: "amyotrophic lateral sclerosis", part: "00007", split: "test" },
-  { id2021: "EFO_0000272", label2021: "astrocytoma", part: "00008", split: "train" },
-  { id2021: "EFO_0000294", label2021: "bladder tumor", part: "00009", split: "test" },
-  { id2021: "EFO_0000304", label2021: "breast adenocarcinoma", part: "00010", split: "train" },
-  { id2021: "EFO_0000308", label2021: "bronchoalveolar adenocarcinoma", part: "00010", split: "test" },
-  { id2021: "EFO_0000309", label2021: "Burkitts lymphoma", part: "00010", split: "train" },
-  { id2021: "EFO_0000313", label2021: "carcinoma", part: "00011", split: "test" },
-  { id2021: "EFO_0000318", label2021: "cardiomyopathy", part: "00012", split: "train" },
-  { id2021: "EFO_0000341", label2021: "chronic obstructive pulmonary disease", part: "00013", split: "test" },
-  { id2021: "EFO_0000373", label2021: "congestive heart failure", part: "00015", split: "train" },
-  { id2021: "EFO_0000389", label2021: "cutaneous melanoma", part: "00016", split: "test" },
-  { id2021: "EFO_0000401", label2021: "diabetic nephropathy", part: "00017", split: "train" },
-  { id2021: "EFO_0000519", label2021: "glioblastoma multiforme", part: "00020", split: "test" },
-  { id2021: "EFO_0000545", label2021: "infertility", part: "00022", split: "train" },
-  { id2021: "EFO_0000588", label2021: "mesothelioma", part: "00025", split: "test" },
-  { id2021: "EFO_0000640", label2021: "papillary renal cell carcinoma", part: "00028", split: "train" },
-  { id2021: "EFO_0000702", label2021: "small cell lung carcinoma", part: "00032", split: "test" },
-  { id2021: "EFO_0000764", label2021: "HIV infection", part: "00035", split: "train" },
-  { id2021: "EFO_0001378", label2021: "multiple myeloma", part: "00040", split: "test" },
-];
+/**
+ * Two diseases are pooled into one bootstrap cluster when the Jaccard overlap
+ * of their candidate target sets exceeds this: above a half they share more
+ * rows than they do not. Not tuned - the artifact records the pair counts at
+ * several thresholds so it is visible that the value is not doing the work.
+ */
+const NEAR_DUPLICATE_JACCARD = 0.5;
+const OVERLAP_REPORT_THRESHOLDS = [0.3, 0.4, 0.5, 0.7, 0.9];
+
+/**
+ * The panel is a committed artifact, not a list typed into this file.
+ *
+ * It was 22 diseases written in here by hand, nine of them cancers. They are
+ * still in the panel - pinned, with the splits they were published under - but
+ * the other 278 are drawn at random within association-count strata by
+ * `scripts/select-disease-panel.mjs`, so the selection has an answer to "why
+ * these diseases" that a hand-written list does not.
+ */
+const PANEL_PATH = path.join(DOCKING_DIR, "data", "disease_panel.json");
+
+/** Where `scripts/fetch-panel-rows.mjs` leaves the 21.04 association rows. */
+const ROW_CACHE_DIR = path.join(DOCKING_DIR, "data", ".panel_rows_cache");
+
+function loadPanel() {
+  if (!fs.existsSync(PANEL_PATH)) {
+    throw new Error(
+      `Missing ${PANEL_PATH}. Run: node scripts/select-disease-panel.mjs`
+    );
+  }
+  const panel = JSON.parse(fs.readFileSync(PANEL_PATH, "utf8"));
+  return {
+    meta: panel,
+    entries: panel.diseases.map((d) => ({
+      id2021: d.id,
+      label2021: d.label,
+      split: d.split,
+      stratum: d.stratum,
+      source: d.source,
+      n_targets_2021_indexed: d.n_targets_2021,
+    })),
+  };
+}
 
 const BIOLOGY_FEATURE_KEYS = [
   "genetic_association",
@@ -179,7 +207,43 @@ const ipv4Agent = new https.Agent({
   maxSockets: 24,
 });
 
-function httpsGetText(url, rangeBytes = null) {
+/**
+ * Retry a transient transport failure.
+ *
+ * This build is three stages and about twenty-five minutes of network: the
+ * 21.04 disease table, the molecule table, then a GraphQL round trip for each
+ * panel disease. Without a retry, one dropped socket anywhere in that window
+ * throws the whole run away - which is how a run died on "socket hang up"
+ * four lines into the first stage.
+ *
+ * Only transport errors and 5xx/429 responses are retried. A 404 is an answer,
+ * not a glitch, and retrying it would turn a real "this file is not there"
+ * into a slow one.
+ */
+async function withRetry(label, fn, { attempts = 5, baseMs = 1000 } = {}) {
+  let lastErr;
+  for (let i = 0; i < attempts; i += 1) {
+    try {
+      return await fn();
+    } catch (err) {
+      lastErr = err;
+      const msg = String(err?.message || err);
+      const retryable =
+        /socket hang up|ECONNRESET|ETIMEDOUT|EAI_AGAIN|ENOTFOUND|EPIPE|network|fetch failed|aborted/i.test(
+          msg
+        ) || /HTTP (5\d\d|429)/.test(msg);
+      if (!retryable || i === attempts - 1) throw err;
+      const waitMs = baseMs * 2 ** i;
+      process.stderr.write(
+        `[Task 3] ${label}: ${msg}; retry ${i + 1}/${attempts - 1} in ${waitMs}ms\n`
+      );
+      await new Promise((r) => setTimeout(r, waitMs));
+    }
+  }
+  throw lastErr;
+}
+
+function httpsGetTextOnce(url, rangeBytes = null) {
   return new Promise((resolve, reject) => {
     const headers = {
       "User-Agent": "TargetForge-Benchmark/1.0",
@@ -203,7 +267,13 @@ function httpsGetText(url, rangeBytes = null) {
   });
 }
 
-async function otGraphqlQuery(query, variables = {}) {
+function httpsGetText(url, rangeBytes = null) {
+  return withRetry(url.slice(url.lastIndexOf("/") + 1), () =>
+    httpsGetTextOnce(url, rangeBytes)
+  );
+}
+
+async function otGraphqlQueryOnce(query, variables = {}) {
   const res = await fetch(OT_GQL_26_09, {
     method: "POST",
     headers: {
@@ -221,6 +291,10 @@ async function otGraphqlQuery(query, variables = {}) {
     throw new Error(body.errors.map((e) => e.message).join("; "));
   }
   return body?.data;
+}
+
+function otGraphqlQuery(query, variables = {}) {
+  return withRetry("graphql", () => otGraphqlQueryOnce(query, variables));
 }
 
 /**
@@ -276,6 +350,57 @@ async function fetch2021MoleculeTable() {
     targetApproved,
     targetDiseasePairs2021,
   };
+}
+
+/**
+ * Fetch the 21.04 disease table: name, ontology ancestors and therapeutic
+ * areas for every disease in that release.
+ *
+ * This exists because the first attempt at a 300-disease panel resolved 65 of
+ * them. Open Targets re-keyed its disease entities to MONDO between 21.04 and
+ * 26.09, so `disease(efoId: "EFO_0000400")` returns null in 26.09 even though
+ * diabetes mellitus is obviously still there. The 22 hand-listed diseases
+ * survived only because each had a label typed in beside it to search on; the
+ * drawn diseases had no label, so they failed, and the failure looked like 235
+ * diseases simply not existing.
+ *
+ * Taking the names from 21.04 gives every panel disease the same fallback the
+ * 22 had. The ancestors are worth more than the names: they come from the same
+ * release as the association rows, so the parent/child grouping describes the
+ * ontology the snapshot was actually built against rather than a later one.
+ *
+ * 16 files, about 31 MB.
+ */
+async function fetch2021DiseaseTable(wantedIds) {
+  const baseUrl = `${OT_21_04_BASE}/diseases/`;
+  const dirHtml = await httpsGetText(baseUrl);
+  const files = [
+    ...new Set(
+      [...dirHtml.matchAll(/part-[0-9]+-[a-z0-9-]+-c000\.json/g)].map((m) => m[0])
+    ),
+  ];
+  const texts = await Promise.all(files.map((f) => httpsGetText(baseUrl + f)));
+
+  const byId = new Map();
+  for (const txt of texts) {
+    for (const line of txt.split("\n")) {
+      if (!line.trim()) continue;
+      let d;
+      try {
+        d = JSON.parse(line);
+      } catch {
+        continue;
+      }
+      if (!d.id || !wantedIds.has(d.id)) continue;
+      byId.set(d.id, {
+        id: d.id,
+        name: d.name || null,
+        ancestors: d.ancestors || [],
+        therapeuticAreas: d.therapeuticAreas || [],
+      });
+    }
+  }
+  return byId;
 }
 
 /**
@@ -336,11 +461,213 @@ function parse2021AssociationRow(raw, globalDrugCount, globalApprovedCount) {
 }
 
 /**
+ * Assign each disease an independence group for the disease-clustered
+ * bootstrap, and measure how much the panel's diseases actually overlap.
+ *
+ * Exported and separate from the build so that correcting the grouping does
+ * not mean refetching the snapshot, and so `src/independenceGroups.test.js`
+ * can run it on fixtures.
+ */
+export function computeIndependenceGroups(diseasesOut) {
+/**
+ * Group diseases that are near-duplicates of each other, so the
+ * disease-clustered bootstrap does not count the same rows twice as two
+ * independent clusters.
+ *
+ * The first version of this grouped by 21.04 ontology ancestry, as
+ * connected components over "is an ancestor of". That collapsed 277 of the
+ * 299 diseases into one group - amyotrophic lateral sclerosis pooled with
+ * acute myeloid leukemia - because transitive closure chains everything
+ * through umbrella terms. A bootstrap over clusters like that measures
+ * nothing.
+ *
+ * This measures the overlap instead. Two diseases are pooled when the
+ * Jaccard overlap of their candidate target sets exceeds
+ * NEAR_DUPLICATE_JACCARD: they then share more rows than they do not, which
+ * is the condition under which treating them as two clusters is false
+ * precision. Jaccard rather than containment, because containment is
+ * dominated by size - a 369-target disease is 92% "inside" a 14,462-target
+ * one whatever their relationship.
+ *
+ * Counts at several thresholds go into the artifact, so the choice of 0.5
+ * can be seen not to be doing the work: on this panel the maximum pairwise
+ * Jaccard is 0.823 and the threshold pools two pairs.
+ */
+const targetSets = new Map(
+  diseasesOut.map((d) => [d.disease_id_2021, new Set(d.targets.map((t) => t.targetId))])
+);
+const overlapCounts = new Map(OVERLAP_REPORT_THRESHOLDS.map((t) => [t, 0]));
+const nearDuplicatePairs = [];
+let maxJaccard = 0;
+let maxJaccardPair = null;
+const jaccards = [];
+
+const ids = diseasesOut.map((d) => d.disease_id_2021);
+const parent = new Map(ids.map((id) => [id, id]));
+const find = (x) => {
+  while (parent.get(x) !== x) {
+    parent.set(x, parent.get(parent.get(x)));
+    x = parent.get(x);
+  }
+  return x;
+};
+const union = (a, b) => {
+  const ra = find(a);
+  const rb = find(b);
+  if (ra !== rb) parent.set(ra, rb);
+};
+
+for (let i = 0; i < ids.length; i += 1) {
+  for (let j = i + 1; j < ids.length; j += 1) {
+    const a = targetSets.get(ids[i]);
+    const b = targetSets.get(ids[j]);
+    const [small, large] = a.size <= b.size ? [a, b] : [b, a];
+    let inter = 0;
+    for (const x of small) if (large.has(x)) inter += 1;
+    const jac = inter / (a.size + b.size - inter);
+    jaccards.push(jac);
+    for (const t of OVERLAP_REPORT_THRESHOLDS) {
+      if (jac > t) overlapCounts.set(t, overlapCounts.get(t) + 1);
+    }
+    if (jac > maxJaccard) {
+      maxJaccard = jac;
+      maxJaccardPair = [ids[i], ids[j]];
+    }
+    if (jac > NEAR_DUPLICATE_JACCARD) {
+      union(ids[i], ids[j]);
+      nearDuplicatePairs.push({
+        a: ids[i],
+        b: ids[j],
+        jaccard: Number(jac.toFixed(4)),
+      });
+    }
+  }
+}
+
+const groupOf = new Map();
+for (const d of diseasesOut) {
+  const root = find(d.disease_id_2021);
+  if (!groupOf.has(root)) groupOf.set(root, groupOf.size);
+  d.independence_group = groupOf.get(root);
+}
+const groupSizes = new Map();
+for (const d of diseasesOut) {
+  groupSizes.set(
+    d.independence_group,
+    (groupSizes.get(d.independence_group) || 0) + 1
+  );
+}
+const nGroups = groupSizes.size;
+const quantile = (arr, p) => {
+  const srt = [...arr].sort((x, y) => x - y);
+  return Number(srt[Math.floor(p * (srt.length - 1))].toFixed(4));
+};
+const overlapStats = {
+  n_pairs: jaccards.length,
+  jaccard_p50: quantile(jaccards, 0.5),
+  jaccard_p90: quantile(jaccards, 0.9),
+  jaccard_p99: quantile(jaccards, 0.99),
+  jaccard_max: Number(maxJaccard.toFixed(4)),
+  jaccard_max_pair: maxJaccardPair,
+  pairs_above: Object.fromEntries(
+    [...overlapCounts.entries()].map(([t, n]) => [String(t), n])
+  ),
+};
+
+
+  return { nGroups, groupSizes, nearDuplicatePairs, overlapStats };
+}
+
+/**
  * Load or build the paired 2021 (`21.04`) -> 2026 (`26.09`) retrospective dataset.
  */
-export async function buildOrLoadRetrospectiveSnapshot({ refresh = false } = {}) {
+export async function buildOrLoadRetrospectiveSnapshot({
+  refresh = false,
+  regroup = false,
+} = {}) {
+  /**
+   * Recompute the independence groups on the snapshot already on disk.
+   *
+   * The grouping is a pure function of the rows, so getting it wrong should
+   * not cost another pass over a public API. Everything else in the snapshot
+   * is left exactly as it was.
+   */
+  if (regroup) {
+    if (!snapshotCacheExists()) {
+      throw new Error("--regroup needs an existing snapshot; run --refresh first");
+    }
+    const existing = readSnapshotCache();
+    const { nGroups, groupSizes, nearDuplicatePairs, overlapStats } =
+      computeIndependenceGroups(existing.diseases);
+    existing.independence_groups = {
+      basis: "measured Jaccard overlap of candidate target sets",
+      // The release whose candidate sets were measured. The grouping is not
+      // an ontology closure any more - that collapsed 277 of 299 diseases
+      // into one component - but the ids and the target sets are 21.04 ones,
+      // and a grouping computed against a different release is a different
+      // grouping even at the same threshold.
+      ontology_release: HISTORICAL_RELEASE,
+      near_duplicate_jaccard_threshold: NEAR_DUPLICATE_JACCARD,
+      n_groups: nGroups,
+      n_near_duplicate_pairs: nearDuplicatePairs.length,
+      near_duplicate_pairs: nearDuplicatePairs,
+      largest_group: Math.max(...groupSizes.values()),
+      row_overlap: overlapStats,
+      note:
+        "The bootstrap resamples these groups. A group is more than one " +
+        "disease only where the diseases share more rows than they do not. " +
+        "An earlier version grouped by ontology ancestry instead and " +
+        "collapsed 277 of 299 diseases into one component, because " +
+        "transitive closure chains unrelated diseases through umbrella " +
+        "terms like neoplasm.",
+      residual_dependence:
+        "Grouping diseases does not make the clusters independent. The same " +
+        "target recurs across many diseases, so a target that acquired a " +
+        "drug contributes a positive to every disease it appears in, and " +
+        "neither resampling diseases nor resampling groups accounts for " +
+        "that. The disease-level interval is therefore still optimistic, " +
+        "by an amount this benchmark does not measure.",
+    };
+    existing.regrouped_at = new Date().toISOString();
+    process.stderr.write(
+      `[Task 3] regrouped: ${existing.diseases.length} diseases -> ${nGroups} groups ` +
+        `(max pairwise Jaccard ${overlapStats.jaccard_max})\n`
+    );
+    writeSnapshotCache(existing);
+    return existing;
+  }
+
   if (!refresh && snapshotCacheExists()) {
     return readSnapshotCache();
+  }
+
+  const { meta: panelMeta, entries: DISEASE_PANEL } = loadPanel();
+  process.stderr.write(
+    `[Task 3] Panel ${panelMeta.panel_id}: ${panelMeta.n_diseases} diseases ` +
+      `(${panelMeta.n_train} train / ${panelMeta.n_test} test)\n`
+  );
+
+  process.stderr.write(
+    `[Task 3] Fetching the 21.04 disease table for ${DISEASE_PANEL.length} panel diseases...\n`
+  );
+  const diseaseMeta2021 = await fetch2021DiseaseTable(
+    new Set(DISEASE_PANEL.map((d) => d.id2021))
+  );
+  const missingMeta = DISEASE_PANEL.filter((d) => !diseaseMeta2021.has(d.id2021));
+  if (missingMeta.length) {
+    throw new Error(
+      `${missingMeta.length} panel diseases are absent from the 21.04 disease ` +
+        `table: ${missingMeta.map((d) => d.id2021).join(", ")}. The panel was ` +
+        `drawn from 21.04 association rows, so this should be impossible.`
+    );
+  }
+  for (const d of DISEASE_PANEL) {
+    const meta = diseaseMeta2021.get(d.id2021);
+    // The pinned 22 keep the labels they were published with; the drawn
+    // diseases take the 21.04 name.
+    d.label2021 = d.label2021 || meta.name;
+    d.ancestors2021 = meta.ancestors;
+    d.therapeuticAreas2021 = meta.therapeuticAreas;
   }
 
   process.stderr.write(
@@ -349,18 +676,36 @@ export async function buildOrLoadRetrospectiveSnapshot({ refresh = false } = {})
   const { targetDrugs, targetApproved, targetDiseasePairs2021 } =
     await fetch2021MoleculeTable();
 
-  const uniqueParts = [...new Set(DISEASE_PANEL.map((d) => d.part))];
+  /**
+   * Read the 21.04 association rows from the local cache.
+   *
+   * This used to fetch each partition with `Range: bytes=0-1100000` and drop
+   * the truncated last line. The partitions are 10.4 MB, so that read the
+   * first 11% of each one. Measured against the full partitions, the snapshot
+   * it produced held 41% of the panel's associations - 17% for glioblastoma,
+   * 15% for breast adenocarcinoma - and for chronic obstructive pulmonary
+   * disease it held none at all, so a declared held-out test disease
+   * contributed nothing while every published figure counted it as one of 11.
+   * The rows kept were not a random sample either: partition byte order
+   * follows Ensembl gene id, so the cut systematically kept low-numbered
+   * genes.
+   *
+   * `scripts/fetch-panel-rows.mjs` reads whole partitions and keeps every row
+   * for the panel's diseases. It is a separate stage because it is a ~600 MB
+   * download, and because a truncated read must never again be the quiet
+   * default.
+   */
+  if (!fs.existsSync(ROW_CACHE_DIR)) {
+    throw new Error(
+      `Missing ${ROW_CACHE_DIR}. Run: node scripts/fetch-panel-rows.mjs`
+    );
+  }
+  const cacheFiles = fs
+    .readdirSync(ROW_CACHE_DIR)
+    .filter((f) => f.endsWith(".json.gz"))
+    .sort();
   process.stderr.write(
-    `[Task 3] Fetching ${uniqueParts.length} partitions of Open Targets 21.04 associationByOverallDirect...\n`
-  );
-
-  const partTexts = new Map();
-  await Promise.all(
-    uniqueParts.map(async (part) => {
-      const url = `${OT_21_04_BASE}/associationByOverallDirect/part-${part}-63ad73ec-1a2c-4a99-a336-2faea4121cb4-c000.json`;
-      const txt = await httpsGetText(url, "0-1100000");
-      partTexts.set(part, txt);
-    })
+    `[Task 3] Reading ${cacheFiles.length} cached 21.04 partitions...\n`
   );
 
   const rowsByDisease2021 = new Map();
@@ -368,17 +713,13 @@ export async function buildOrLoadRetrospectiveSnapshot({ refresh = false } = {})
     rowsByDisease2021.set(d.id2021, []);
   }
 
-  for (const txt of partTexts.values()) {
-    const lines = txt.split("\n");
-    lines.pop(); // drop truncated trailing line from Range request
-    for (const line of lines) {
-      if (!line.trim()) continue;
-      let o;
-      try {
-        o = JSON.parse(line);
-      } catch {
-        continue;
-      }
+  let cachedRowsSeen = 0;
+  for (const file of cacheFiles) {
+    const chunk = JSON.parse(
+      zlib.gunzipSync(fs.readFileSync(path.join(ROW_CACHE_DIR, file))).toString("utf8")
+    );
+    for (const o of chunk.rows) {
+      cachedRowsSeen += 1;
       if (!rowsByDisease2021.has(o.diseaseId)) continue;
       const gDrugs = targetDrugs.get(o.targetId)?.size || 0;
       const gAppr = targetApproved.get(o.targetId)?.size || 0;
@@ -392,6 +733,27 @@ export async function buildOrLoadRetrospectiveSnapshot({ refresh = false } = {})
       rowsByDisease2021.get(o.diseaseId).push(parsed);
     }
   }
+
+  /**
+   * A disease in the panel with no rows is the failure that went unnoticed
+   * last time, so it stops the build rather than shrinking the panel in
+   * silence.
+   */
+  const emptyDiseases = [...rowsByDisease2021.entries()]
+    .filter(([, rows]) => rows.length === 0)
+    .map(([id]) => id);
+  if (emptyDiseases.length) {
+    throw new Error(
+      `${emptyDiseases.length} panel diseases have no cached 21.04 rows: ` +
+        `${emptyDiseases.join(", ")}. Refetch their partitions with ` +
+        `scripts/fetch-panel-rows.mjs --parts <parts>`
+    );
+  }
+  process.stderr.write(
+    `[Task 3] ${cachedRowsSeen} cached rows, ` +
+      `${[...rowsByDisease2021.values()].reduce((a, r) => a + r.length, 0)} ` +
+      `for the ${DISEASE_PANEL.length} panel diseases\n`
+  );
 
   // Query current Open Targets 26.09 release for ground truth clinical/approved status
   const qSearch = `
@@ -408,6 +770,7 @@ export async function buildOrLoadRetrospectiveSnapshot({ refresh = false } = {})
         name
         obsoleteTerms
         dbXRefs
+        ancestors
         associatedTargets(page: { index: $index, size: $size }, orderByScore: "score desc") {
           count
           rows {
@@ -426,9 +789,18 @@ export async function buildOrLoadRetrospectiveSnapshot({ refresh = false } = {})
   `;
 
   const diseasesOut = [];
+  const unresolved = [];
+  const resolvedBySearch = [];
 
-  for (const dEntry of DISEASE_PANEL) {
+  /**
+   * One disease's ground truth. Lifted out of the loop so the 300 diseases
+   * can run a few at a time: serially this is 300 diseases times up to four
+   * GraphQL round trips, which is an hour of waiting on a public API for no
+   * reason. Four at a time is quick without hammering it.
+   */
+  const resolveDisease = async (dEntry) => {
     const rows2021 = rowsByDisease2021.get(dEntry.id2021) || [];
+    let resolvedVia = "direct id";
     // Resolve 26.09 disease ID (via direct ID or search fallback for migrated EFO->MONDO IDs)
     let id2026 = dEntry.id2021;
     let page0 = null;
@@ -444,22 +816,67 @@ export async function buildOrLoadRetrospectiveSnapshot({ refresh = false } = {})
       page0 = null;
     }
 
-    if (!page0) {
+    if (!page0 && dEntry.label2021) {
+      /**
+       * Open Targets re-keyed disease entities to MONDO after 21.04, so a
+       * 2021 EFO id often resolves to nothing. Searching by the 21.04 name
+       * finds the current entity.
+       *
+       * The hit is then checked rather than trusted. A name search returns
+       * the best match for a string, not the same disease, so accepting
+       * `hits[0]` unexamined would quietly attach one disease's 2021
+       * evidence to another's 2026 outcomes - a label leak that no later
+       * stage could detect. A hit counts only if it names the same disease
+       * or admits the old id as one of its own.
+       */
       const sData = await otGraphqlQuery(qSearch, { q: dEntry.label2021 });
-      const hit = sData?.search?.hits?.[0];
-      if (hit?.id) {
-        id2026 = hit.id;
-        page0 = (
-          await otGraphqlQuery(qDiseasePage, {
-            efoId: id2026,
-            index: 0,
-            size: 500,
-          })
-        )?.disease;
+      const sameName = (a, b) =>
+        String(a || "").trim().toLowerCase() === String(b || "").trim().toLowerCase();
+      for (const hit of sData?.search?.hits || []) {
+        if (!hit?.id) continue;
+        let cand = null;
+        try {
+          cand = (
+            await otGraphqlQuery(qDiseasePage, {
+              efoId: hit.id,
+              index: 0,
+              size: 500,
+            })
+          )?.disease;
+        } catch {
+          cand = null;
+        }
+        if (!cand) continue;
+        const claimsOldId =
+          (cand.obsoleteTerms || []).includes(dEntry.id2021) ||
+          (cand.dbXRefs || []).includes(dEntry.id2021) ||
+          cand.id === dEntry.id2021;
+        if (claimsOldId || sameName(cand.name, dEntry.label2021)) {
+          id2026 = cand.id;
+          page0 = cand;
+          resolvedVia = claimsOldId
+            ? "old id in obsoleteTerms/dbXRefs"
+            : "exact name match";
+          resolvedBySearch.push({
+            id_2021: dEntry.id2021,
+            id_2026: cand.id,
+            via: resolvedVia,
+          });
+          break;
+        }
       }
     }
 
-    if (!page0) continue;
+    if (!page0) {
+      // Recorded rather than skipped quietly: a disease that drops out
+      // changes the panel, and the panel is the whole basis of the intervals.
+      unresolved.push({
+        id_2021: dEntry.id2021,
+        label_2021: dEntry.label2021,
+        split: dEntry.split,
+      });
+      return;
+    }
 
     // Fetch page 1 and page 2 as well (up to 1,500 targets in 26.09) so we don't miss lower-ranked targets
     const all2026Rows = [...(page0.associatedTargets?.rows || [])];
@@ -569,6 +986,15 @@ export async function buildOrLoadRetrospectiveSnapshot({ refresh = false } = {})
 
     diseasesOut.push({
       disease_id_2021: dEntry.id2021,
+      panel_source: dEntry.source,
+      panel_stratum: dEntry.stratum,
+      resolved_via: resolvedVia,
+      // From 21.04. Recorded because the frame contains measurement traits
+      // ("basophil count", "abnormal glucose tolerance") alongside
+      // diseases, and a target acquiring a drug "for basophil count" is not
+      // the clinical event the label is meant to capture. Kept visible
+      // rather than filtered out silently.
+      therapeutic_areas_2021: dEntry.therapeuticAreas2021 || [],
       disease_id_2026: id2026,
       disease_name: page0.name,
       split: dEntry.split,
@@ -578,14 +1004,181 @@ export async function buildOrLoadRetrospectiveSnapshot({ refresh = false } = {})
       n_acquired_global_from_zero_2026: nPosGlobalFromZero,
       targets: candidateTargets,
     });
+  };
+
+  let nextDisease = 0;
+  await Promise.all(
+    Array.from({ length: 4 }, async () => {
+      for (;;) {
+        const i = nextDisease++;
+        if (i >= DISEASE_PANEL.length) return;
+        await resolveDisease(DISEASE_PANEL[i]);
+      }
+    })
+  );
+
+  if (unresolved.length) {
+    process.stderr.write(
+      `[Task 3] ${unresolved.length} panel diseases did not resolve in 26.09: ` +
+        `${unresolved.map((u) => u.id_2021).join(", ")}\n`
+    );
   }
+
+  /**
+   * Two different 2021 disease terms must not resolve to the same 26.09
+   * entity. The name search makes that possible - two sibling EFO terms can
+   * both best-match one MONDO term - and the result would be the same rows
+   * counted twice under two names, inflating every row count and quietly
+   * duplicating whichever disease got merged.
+   */
+  const by2026 = new Map();
+  for (const d of diseasesOut) {
+    if (!by2026.has(d.disease_id_2026)) by2026.set(d.disease_id_2026, []);
+    by2026.get(d.disease_id_2026).push(d.disease_id_2021);
+  }
+  const collisions = [...by2026.entries()].filter(([, ids]) => ids.length > 1);
+
+  /**
+   * Resolve each collision by keeping the disease whose own 2021 id still
+   * resolves in 26.09, and dropping the one that only got there by name
+   * search. A direct id match is the stronger claim on the entity: the other
+   * term was merged into it upstream.
+   *
+   * This is not a tidying step. The first collision found was "peripheral
+   * neuropathy" (EFO_0003100, held out) resolving onto "neuropathy"
+   * (EFO_0004149, training). Keeping both would have given the same 2026
+   * ground truth to a training disease and a test disease, which is a
+   * train/test leak and not merely a double count. Where neither resolved
+   * directly, both are dropped: there is no principled way to pick, and
+   * guessing is what the verification step exists to avoid.
+   */
+  const droppedForCollision = [];
+  for (const [id2026, ids2021] of collisions) {
+    const members = diseasesOut.filter((d) => d.disease_id_2026 === id2026);
+    const direct = members.filter((d) => d.resolved_via === "direct id");
+    const keep = direct.length === 1 ? direct[0] : null;
+    for (const m of members) {
+      if (m === keep) continue;
+      droppedForCollision.push({
+        id_2021: m.disease_id_2021,
+        id_2026: id2026,
+        split: m.split,
+        resolved_via: m.resolved_via,
+        kept_instead: keep ? keep.disease_id_2021 : null,
+        reason: keep
+          ? "merged upstream into a panel disease that still resolves by its own id"
+          : "two name-search resolutions onto one 26.09 disease, neither direct",
+      });
+    }
+  }
+  if (droppedForCollision.length) {
+    const dropIds = new Set(droppedForCollision.map((d) => d.id_2021));
+    for (let i = diseasesOut.length - 1; i >= 0; i -= 1) {
+      if (dropIds.has(diseasesOut[i].disease_id_2021)) diseasesOut.splice(i, 1);
+    }
+    process.stderr.write(
+      `[Task 3] dropped ${droppedForCollision.length} disease(s) that resolved onto ` +
+        `another panel disease in 26.09: ` +
+        `${droppedForCollision
+          .map((d) => `${d.id_2021} -> ${d.id_2026}`)
+          .join(", ")}\n`
+    );
+  }
+  const stillColliding = [
+    ...diseasesOut.reduce((m, d) => {
+      m.set(d.disease_id_2026, (m.get(d.disease_id_2026) || 0) + 1);
+      return m;
+    }, new Map()),
+  ].filter(([, n]) => n > 1);
+  if (stillColliding.length) {
+    throw new Error(
+      `collision resolution left ${stillColliding.length} duplicated 26.09 ` +
+        `disease(s): ${stillColliding.map(([k]) => k).join(", ")}`
+    );
+  }
+
+  const { nGroups, groupSizes, nearDuplicatePairs, overlapStats } =
+    computeIndependenceGroups(diseasesOut);
+  process.stderr.write(
+    `[Task 3] ${diseasesOut.length} diseases -> ${nGroups} independence groups ` +
+      `(${nearDuplicatePairs.length} pairs above Jaccard ${NEAR_DUPLICATE_JACCARD}; ` +
+      `max pairwise Jaccard ${overlapStats.jaccard_max})\n`
+  );
 
   const payload = {
     snapshot_id: "opentargets_21_04_to_26_09_retrospective",
-    historical_release: "21.04 (2021-05-05)",
+    historical_release: HISTORICAL_RELEASE,
     current_release: "26.09 (2026-09)",
     years_elapsed: 5.4,
     generated_at: new Date().toISOString(),
+    panel: {
+      panel_id: panelMeta.panel_id,
+      selection: panelMeta.selection,
+      n_requested: DISEASE_PANEL.length,
+      n_resolved_by_id: DISEASE_PANEL.length - unresolved.length - resolvedBySearch.length,
+      n_resolved_by_verified_name_search: resolvedBySearch.length,
+      resolved_by_search: resolvedBySearch,
+      n_unresolved_in_26_09: unresolved.length,
+      unresolved: unresolved,
+      n_dropped_for_collision: droppedForCollision.length,
+      dropped_for_collision: droppedForCollision,
+      resolution_note:
+        "Open Targets re-keyed disease entities to MONDO after 21.04, so a " +
+        "2021 EFO id frequently resolves to nothing in 26.09. Where the id " +
+        "fails, the 21.04 name is searched and the hit is accepted only if " +
+        "it carries the old id in obsoleteTerms/dbXRefs or its name matches " +
+        "exactly. Hits that match neither are left unresolved rather than " +
+        "guessed at, because attaching one disease's 2021 evidence to " +
+        "another's 2026 outcomes is not detectable downstream.",
+    },
+    /**
+     * Why the figures from this snapshot are not comparable to the ones
+     * before it, beyond the panel being larger.
+     */
+    supersedes: {
+      previous_panel: "22 diseases hand-listed in this script",
+      row_source_before:
+        "Range: bytes=0-1100000 of each 10.4 MB partition, i.e. the first 11%",
+      row_source_now: "whole partitions, via scripts/fetch-panel-rows.mjs",
+      measured_association_coverage_before: "41% of the panel's 21.04 associations",
+      worst_cases_before:
+        "glioblastoma multiforme 17%, breast adenocarcinoma 15%, " +
+        "chronic obstructive pulmonary disease 0%",
+      consequence:
+        "EFO_0000341 contributed no rows, so the held-out set was 10 " +
+        "diseases while every published figure reported 11. The rows that " +
+        "did survive were not a random sample: partition byte order follows " +
+        "Ensembl gene id, so the truncation kept low-numbered genes.",
+    },
+    independence_groups: {
+      basis: "measured Jaccard overlap of candidate target sets",
+      // The release whose candidate sets were measured. The grouping is not
+      // an ontology closure any more - that collapsed 277 of 299 diseases
+      // into one component - but the ids and the target sets are 21.04 ones,
+      // and a grouping computed against a different release is a different
+      // grouping even at the same threshold.
+      ontology_release: HISTORICAL_RELEASE,
+      near_duplicate_jaccard_threshold: NEAR_DUPLICATE_JACCARD,
+      n_groups: nGroups,
+      n_near_duplicate_pairs: nearDuplicatePairs.length,
+      near_duplicate_pairs: nearDuplicatePairs,
+      largest_group: Math.max(...groupSizes.values()),
+      row_overlap: overlapStats,
+      note:
+        "The bootstrap resamples these groups. A group is more than one " +
+        "disease only where the diseases share more rows than they do not. " +
+        "An earlier version grouped by ontology ancestry instead and " +
+        "collapsed 277 of 299 diseases into one component, because " +
+        "transitive closure chains unrelated diseases through umbrella " +
+        "terms like neoplasm.",
+      residual_dependence:
+        "Grouping diseases does not make the clusters independent. The same " +
+        "target recurs across many diseases, so a target that acquired a " +
+        "drug contributes a positive to every disease it appears in, and " +
+        "neither resampling diseases nor resampling groups accounts for " +
+        "that. The disease-level interval is therefore still optimistic, " +
+        "by an amount this benchmark does not measure.",
+    },
     n_diseases: diseasesOut.length,
     n_train_diseases: diseasesOut.filter((d) => d.split === "train").length,
     n_test_diseases: diseasesOut.filter((d) => d.split === "test").length,
@@ -895,7 +1488,7 @@ function renderTask3Markdown(report) {
     ],
     [
       "fitted_biology_simplex",
-      "Fitted Simplex Biology Weights (trained on 11 training diseases)",
+      `Fitted Simplex Biology Weights (trained on ${snapshot.n_train_diseases} training diseases)`,
     ],
     [
       "fitted_logistic_full",
@@ -1108,6 +1701,9 @@ export async function runNoveltyRetrospectiveValidation({
       disease_id_2021: d.disease_id_2021,
       disease_id_2026: d.disease_id_2026,
       disease_name: d.disease_name,
+      // Parent and child disease terms are not independent clusters; the
+      // snapshot groups them and mergeClustersByGroup pools them.
+      group: d.independence_group,
       split: d.split,
       n_candidates_undrugged_2021: d.n_candidates_undrugged_2021,
       n_acquired_disease_clinical_2026: d.n_acquired_disease_clinical_2026,
@@ -1193,6 +1789,15 @@ export async function runNoveltyRetrospectiveValidation({
 
 if (process.argv[1] && path.resolve(process.argv[1]) === __filename) {
   const refresh = process.argv.includes("--refresh");
+  const regroup = process.argv.includes("--regroup");
+  if (regroup) {
+    buildOrLoadRetrospectiveSnapshot({ regroup: true })
+      .then(() => process.exit(0))
+      .catch((err) => {
+        console.error(err);
+        process.exit(1);
+      });
+  } else
   runNoveltyRetrospectiveValidation({ refresh })
     .then((rep) => {
       process.stdout.write(

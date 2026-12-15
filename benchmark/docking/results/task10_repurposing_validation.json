@@ -1,12 +1,12 @@
 {
-  "generated_at": "2026-11-22T14:38:22.791Z",
+  "generated_at": "2026-11-30T19:15:24.817Z",
   "task": "Task 10 — repurposing score validation on cohort 1",
   "historical_release": "21.04 (2021-05-05)",
   "current_release": "26.09 (2026-09)",
   "cohort": "cohort 1 — targets associated with disease D in 21.04 with no clinical drug for D; outcome is acquiring one by 26.09",
   "label_key": "acquired_disease_clinical",
-  "n_train_diseases": 11,
-  "n_test_diseases": 11,
+  "n_train_diseases": 151,
+  "n_test_diseases": 148,
   "shipped_score": {
     "function": "repurposingSignal as it shipped before this run; the weights now live only in this script",
     "weights": {
@@ -19,7 +19,7 @@
       "literature": 0.08
     },
     "drug_count_role": "bonus capped at 0.15, via min(0.15, log1p(drugCount) * 0.035)",
-    "tractability_join_rate": 0.7592,
+    "tractability_join_rate": 0.7419,
     "tractability_note": "tractability is absent from the Task 3 snapshot and joined from the Task 8 pre-2021 feature table; where absent the shipped code applies no boost, which is reproduced here"
   },
   "models": {
@@ -59,85 +59,85 @@
     }
   },
   "train": {
-    "n_total": 15383,
-    "n_positives": 252,
+    "n_total": 286914,
+    "n_positives": 4795,
     "models": {
       "R0": {
         "label": "publication count alone",
-        "roc_auc": 0.6106,
-        "pr_auc": 0.0273,
-        "precision_at_25": 0.04,
-        "recall_at_25": 0.004
+        "roc_auc": 0.6676,
+        "pr_auc": 0.0397,
+        "precision_at_25": 0.28,
+        "recall_at_25": 0.0015
       },
       "R1": {
         "label": "drug count alone",
-        "roc_auc": 0.9082,
-        "pr_auc": 0.1662,
-        "precision_at_25": 0.36,
-        "recall_at_25": 0.0357
+        "roc_auc": 0.9001,
+        "pr_auc": 0.1713,
+        "precision_at_25": 0.2,
+        "recall_at_25": 0.001
       },
       "R2": {
         "label": "drug count + publication count",
-        "roc_auc": 0.9165,
-        "pr_auc": 0.1732,
-        "precision_at_25": 0.36,
-        "recall_at_25": 0.0357
+        "roc_auc": 0.9269,
+        "pr_auc": 0.1844,
+        "precision_at_25": 0.4,
+        "recall_at_25": 0.0021
       },
       "R3": {
         "label": "drug count + publication count + 8 biology features",
-        "roc_auc": 0.9241,
-        "pr_auc": 0.1993,
-        "precision_at_25": 0.44,
-        "recall_at_25": 0.0437
+        "roc_auc": 0.9262,
+        "pr_auc": 0.1879,
+        "precision_at_25": 0.48,
+        "recall_at_25": 0.0025
       },
       "RS": {
         "label": "shipped repurposingSignal (not fitted)",
-        "roc_auc": 0.8804,
-        "pr_auc": 0.1747,
-        "precision_at_25": 0.6,
-        "recall_at_25": 0.0595
+        "roc_auc": 0.8822,
+        "pr_auc": 0.1125,
+        "precision_at_25": 0.56,
+        "recall_at_25": 0.0029
       }
     }
   },
   "held_out": {
-    "n_total": 13601,
-    "n_positives": 300,
-    "prevalence": 0.0221,
+    "n_total": 260446,
+    "n_positives": 5363,
+    "prevalence": 0.0206,
     "models": {
       "R0": {
         "label": "publication count alone",
-        "roc_auc": 0.7072,
-        "pr_auc": 0.0704,
-        "precision_at_25": 0.16,
-        "recall_at_25": 0.0133
+        "roc_auc": 0.695,
+        "pr_auc": 0.0595,
+        "precision_at_25": 0.12,
+        "recall_at_25": 0.0006
       },
       "R1": {
         "label": "drug count alone",
-        "roc_auc": 0.8715,
-        "pr_auc": 0.1769,
+        "roc_auc": 0.8938,
+        "pr_auc": 0.1882,
         "precision_at_25": 0.24,
-        "recall_at_25": 0.02
+        "recall_at_25": 0.0011
       },
       "R2": {
         "label": "drug count + publication count",
-        "roc_auc": 0.9104,
-        "pr_auc": 0.1953,
-        "precision_at_25": 0.24,
-        "recall_at_25": 0.02
+        "roc_auc": 0.9228,
+        "pr_auc": 0.2082,
+        "precision_at_25": 0.6,
+        "recall_at_25": 0.0028
       },
       "R3": {
         "label": "drug count + publication count + 8 biology features",
-        "roc_auc": 0.8874,
-        "pr_auc": 0.1694,
-        "precision_at_25": 0.16,
-        "recall_at_25": 0.0133
+        "roc_auc": 0.9228,
+        "pr_auc": 0.2139,
+        "precision_at_25": 0.76,
+        "recall_at_25": 0.0035
       },
       "RS": {
         "label": "shipped repurposingSignal (not fitted)",
-        "roc_auc": 0.7875,
-        "pr_auc": 0.0843,
-        "precision_at_25": 0.32,
-        "recall_at_25": 0.0267
+        "roc_auc": 0.8667,
+        "pr_auc": 0.1163,
+        "precision_at_25": 0.4,
+        "recall_at_25": 0.0019
       }
     }
   },
@@ -146,17 +146,17 @@
       "n_boot_requested": 2000,
       "n_boot_skipped_degenerate": 0,
       "roc_auc": {
-        "delta": 0.1643,
-        "ci_low": 0.1252,
-        "ci_high": 0.2027,
+        "delta": 0.1988,
+        "ci_low": 0.1901,
+        "ci_high": 0.2076,
         "includes_zero": false,
         "frac_resamples_delta_le_zero": 0,
         "n_resamples_used": 2000
       },
       "pr_auc": {
-        "delta": 0.1065,
-        "ci_low": 0.0728,
-        "ci_high": 0.1457,
+        "delta": 0.1287,
+        "ci_low": 0.1204,
+        "ci_high": 0.1363,
         "includes_zero": false,
         "frac_resamples_delta_le_zero": 0,
         "n_resamples_used": 2000
@@ -166,17 +166,17 @@
       "n_boot_requested": 2000,
       "n_boot_skipped_degenerate": 0,
       "roc_auc": {
-        "delta": 0.039,
-        "ci_low": 0.0253,
-        "ci_high": 0.0532,
+        "delta": 0.029,
+        "ci_low": 0.026,
+        "ci_high": 0.0318,
         "includes_zero": false,
         "frac_resamples_delta_le_zero": 0,
         "n_resamples_used": 2000
       },
       "pr_auc": {
-        "delta": 0.0185,
-        "ci_low": 0.0114,
-        "ci_high": 0.0244,
+        "delta": 0.02,
+        "ci_low": 0.0175,
+        "ci_high": 0.0224,
         "includes_zero": false,
         "frac_resamples_delta_le_zero": 0,
         "n_resamples_used": 2000
@@ -186,17 +186,17 @@
       "n_boot_requested": 2000,
       "n_boot_skipped_degenerate": 0,
       "roc_auc": {
-        "delta": 0.1229,
-        "ci_low": 0.1071,
-        "ci_high": 0.138,
+        "delta": 0.0561,
+        "ci_low": 0.0534,
+        "ci_high": 0.0588,
         "includes_zero": false,
         "frac_resamples_delta_le_zero": 0,
         "n_resamples_used": 2000
       },
       "pr_auc": {
-        "delta": 0.111,
-        "ci_low": 0.078,
-        "ci_high": 0.1458,
+        "delta": 0.0919,
+        "ci_low": 0.0835,
+        "ci_high": 0.0986,
         "includes_zero": false,
         "frac_resamples_delta_le_zero": 0,
         "n_resamples_used": 2000
@@ -206,19 +206,19 @@
       "n_boot_requested": 2000,
       "n_boot_skipped_degenerate": 0,
       "roc_auc": {
-        "delta": 0.016,
-        "ci_low": 0.0044,
-        "ci_high": 0.0281,
+        "delta": 0.0289,
+        "ci_low": 0.0261,
+        "ci_high": 0.0318,
         "includes_zero": false,
-        "frac_resamples_delta_le_zero": 0.0025,
+        "frac_resamples_delta_le_zero": 0,
         "n_resamples_used": 2000
       },
       "pr_auc": {
-        "delta": -0.0075,
-        "ci_low": -0.0173,
-        "ci_high": 0.0003,
-        "includes_zero": true,
-        "frac_resamples_delta_le_zero": 0.9705,
+        "delta": 0.0257,
+        "ci_low": 0.0227,
+        "ci_high": 0.0288,
+        "includes_zero": false,
+        "frac_resamples_delta_le_zero": 0,
         "n_resamples_used": 2000
       }
     },
@@ -226,17 +226,17 @@
       "n_boot_requested": 2000,
       "n_boot_skipped_degenerate": 0,
       "roc_auc": {
-        "delta": 0.0839,
-        "ci_low": 0.0657,
-        "ci_high": 0.102,
+        "delta": 0.0271,
+        "ci_low": 0.024,
+        "ci_high": 0.0303,
         "includes_zero": false,
         "frac_resamples_delta_le_zero": 0,
         "n_resamples_used": 2000
       },
       "pr_auc": {
-        "delta": 0.0925,
-        "ci_low": 0.0622,
-        "ci_high": 0.1263,
+        "delta": 0.0718,
+        "ci_low": 0.0641,
+        "ci_high": 0.0777,
         "includes_zero": false,
         "frac_resamples_delta_le_zero": 0,
         "n_resamples_used": 2000
@@ -246,17 +246,17 @@
       "n_boot_requested": 2000,
       "n_boot_skipped_degenerate": 0,
       "roc_auc": {
-        "delta": 0.0999,
-        "ci_low": 0.0898,
-        "ci_high": 0.1105,
+        "delta": 0.0561,
+        "ci_low": 0.054,
+        "ci_high": 0.0581,
         "includes_zero": false,
         "frac_resamples_delta_le_zero": 0,
         "n_resamples_used": 2000
       },
       "pr_auc": {
-        "delta": 0.085,
-        "ci_low": 0.0598,
-        "ci_high": 0.1118,
+        "delta": 0.0976,
+        "ci_low": 0.0896,
+        "ci_high": 0.1041,
         "includes_zero": false,
         "frac_resamples_delta_le_zero": 0,
         "n_resamples_used": 2000
@@ -265,141 +265,147 @@
   },
   "precision_at_25_deltas": {
     "R2_vs_RS": {
-      "delta": -0.08,
-      "ci_low": -0.32,
-      "ci_high": 0.16,
+      "delta": 0.2,
+      "ci_low": -0.08,
+      "ci_high": 0.56,
       "includes_zero": true,
       "k": 25,
       "n_resamples_used": 2000
     },
     "R1_vs_RS": {
-      "delta": -0.08,
-      "ci_low": -0.32,
-      "ci_high": 0.12,
+      "delta": -0.16,
+      "ci_low": -0.4,
+      "ci_high": 0.16,
       "includes_zero": true,
       "k": 25,
       "n_resamples_used": 2000
     },
     "R2_vs_R1": {
-      "delta": 0,
-      "ci_low": -0.04,
-      "ci_high": 0.12,
-      "includes_zero": true,
+      "delta": 0.36,
+      "ci_low": 0.12,
+      "ci_high": 0.6,
+      "includes_zero": false,
       "k": 25,
       "n_resamples_used": 2000
     }
   },
   "clustered_deltas": {
     "R1_vs_R0": {
-      "resampling_unit": "disease (cluster)",
-      "n_clusters": 10,
+      "resampling_unit": "independence group (diseases pooled on measured row overlap)",
+      "n_clusters": 147,
+      "n_diseases_before_grouping": 148,
       "n_boot_requested": 2000,
       "roc_auc": {
-        "median_delta": 0.1679,
-        "ci_low": 0.1182,
-        "ci_high": 0.2284,
+        "median_delta": 0.1994,
+        "ci_low": 0.1714,
+        "ci_high": 0.2234,
         "includes_zero": false,
         "n_resamples_used": 2000
       },
       "pr_auc": {
-        "median_delta": 0.1078,
-        "ci_low": 0.0566,
-        "ci_high": 0.1708,
+        "median_delta": 0.1284,
+        "ci_low": 0.1013,
+        "ci_high": 0.1562,
         "includes_zero": false,
         "n_resamples_used": 2000
       }
     },
     "R3_vs_R1": {
-      "resampling_unit": "disease (cluster)",
-      "n_clusters": 10,
+      "resampling_unit": "independence group (diseases pooled on measured row overlap)",
+      "n_clusters": 147,
+      "n_diseases_before_grouping": 148,
       "n_boot_requested": 2000,
       "roc_auc": {
-        "median_delta": 0.0172,
-        "ci_low": -0.0003,
-        "ci_high": 0.035,
-        "includes_zero": true,
-        "n_resamples_used": 2000
-      },
-      "pr_auc": {
-        "median_delta": -0.0059,
-        "ci_low": -0.0238,
-        "ci_high": 0.0252,
-        "includes_zero": true,
-        "n_resamples_used": 2000
-      }
-    },
-    "R1_vs_RS": {
-      "resampling_unit": "disease (cluster)",
-      "n_clusters": 10,
-      "n_boot_requested": 2000,
-      "roc_auc": {
-        "median_delta": 0.0788,
-        "ci_low": 0.0141,
-        "ci_high": 0.151,
+        "median_delta": 0.0288,
+        "ci_low": 0.0236,
+        "ci_high": 0.0344,
         "includes_zero": false,
         "n_resamples_used": 2000
       },
       "pr_auc": {
-        "median_delta": 0.0857,
-        "ci_low": 0.0239,
-        "ci_high": 0.1474,
+        "median_delta": 0.0257,
+        "ci_low": 0.0199,
+        "ci_high": 0.0307,
+        "includes_zero": false,
+        "n_resamples_used": 2000
+      }
+    },
+    "R1_vs_RS": {
+      "resampling_unit": "independence group (diseases pooled on measured row overlap)",
+      "n_clusters": 147,
+      "n_diseases_before_grouping": 148,
+      "n_boot_requested": 2000,
+      "roc_auc": {
+        "median_delta": 0.0268,
+        "ci_low": 0.0139,
+        "ci_high": 0.0422,
+        "includes_zero": false,
+        "n_resamples_used": 2000
+      },
+      "pr_auc": {
+        "median_delta": 0.0709,
+        "ci_low": 0.044,
+        "ci_high": 0.0929,
         "includes_zero": false,
         "n_resamples_used": 2000
       }
     },
     "R3_vs_RS": {
-      "resampling_unit": "disease (cluster)",
-      "n_clusters": 10,
+      "resampling_unit": "independence group (diseases pooled on measured row overlap)",
+      "n_clusters": 147,
+      "n_diseases_before_grouping": 148,
       "n_boot_requested": 2000,
       "roc_auc": {
-        "median_delta": 0.0964,
-        "ci_low": 0.043,
-        "ci_high": 0.1539,
+        "median_delta": 0.0557,
+        "ci_low": 0.0419,
+        "ci_high": 0.0713,
         "includes_zero": false,
         "n_resamples_used": 2000
       },
       "pr_auc": {
-        "median_delta": 0.0826,
-        "ci_low": 0.0251,
-        "ci_high": 0.1425,
+        "median_delta": 0.0963,
+        "ci_low": 0.0684,
+        "ci_high": 0.1192,
         "includes_zero": false,
         "n_resamples_used": 2000
       }
     },
     "R2_vs_R1": {
-      "resampling_unit": "disease (cluster)",
-      "n_clusters": 10,
+      "resampling_unit": "independence group (diseases pooled on measured row overlap)",
+      "n_clusters": 147,
+      "n_diseases_before_grouping": 148,
       "n_boot_requested": 2000,
       "roc_auc": {
-        "median_delta": 0.0391,
-        "ci_low": 0.0213,
-        "ci_high": 0.0605,
+        "median_delta": 0.0288,
+        "ci_low": 0.0237,
+        "ci_high": 0.0348,
         "includes_zero": false,
         "n_resamples_used": 2000
       },
       "pr_auc": {
-        "median_delta": 0.0179,
-        "ci_low": 0.0111,
-        "ci_high": 0.0227,
+        "median_delta": 0.0199,
+        "ci_low": 0.0148,
+        "ci_high": 0.025,
         "includes_zero": false,
         "n_resamples_used": 2000
       }
     },
     "R2_vs_RS": {
-      "resampling_unit": "disease (cluster)",
-      "n_clusters": 10,
+      "resampling_unit": "independence group (diseases pooled on measured row overlap)",
+      "n_clusters": 147,
+      "n_diseases_before_grouping": 148,
       "n_boot_requested": 2000,
       "roc_auc": {
-        "median_delta": 0.1182,
-        "ci_low": 0.0481,
-        "ci_high": 0.1997,
+        "median_delta": 0.0558,
+        "ci_low": 0.0413,
+        "ci_high": 0.0724,
         "includes_zero": false,
         "n_resamples_used": 2000
       },
       "pr_auc": {
-        "median_delta": 0.1043,
-        "ci_low": 0.0386,
-        "ci_high": 0.1667,
+        "median_delta": 0.0906,
+        "ci_low": 0.0611,
+        "ci_high": 0.1161,
         "includes_zero": false,
         "n_resamples_used": 2000
       }
@@ -407,39 +413,39 @@
   },
   "per_stratum": {
     "cancer": {
-      "n_diseases": 9,
-      "n_total": 11953,
-      "n_positives": 283,
+      "n_diseases": 59,
+      "n_total": 128517,
+      "n_positives": 3227,
       "models": {
         "R0": {
-          "roc_auc": 0.7224,
-          "pr_auc": 0.0831,
-          "precision_at_25": 0.2,
-          "recall_at_25": 0.0177
+          "roc_auc": 0.7125,
+          "pr_auc": 0.0899,
+          "precision_at_25": 0.4,
+          "recall_at_25": 0.0031
         },
         "R1": {
-          "roc_auc": 0.8708,
-          "pr_auc": 0.1887,
-          "precision_at_25": 0.24,
-          "recall_at_25": 0.0212
+          "roc_auc": 0.8981,
+          "pr_auc": 0.2335,
+          "precision_at_25": 0.16,
+          "recall_at_25": 0.0012
         },
         "R2": {
-          "roc_auc": 0.9106,
-          "pr_auc": 0.2097,
-          "precision_at_25": 0.28,
-          "recall_at_25": 0.0247
+          "roc_auc": 0.9305,
+          "pr_auc": 0.2638,
+          "precision_at_25": 0.56,
+          "recall_at_25": 0.0043
         },
         "R3": {
-          "roc_auc": 0.8838,
-          "pr_auc": 0.1767,
-          "precision_at_25": 0.16,
-          "recall_at_25": 0.0141
+          "roc_auc": 0.9275,
+          "pr_auc": 0.2652,
+          "precision_at_25": 0.68,
+          "recall_at_25": 0.0053
         },
         "RS": {
-          "roc_auc": 0.7724,
-          "pr_auc": 0.0831,
-          "precision_at_25": 0.28,
-          "recall_at_25": 0.0247
+          "roc_auc": 0.8455,
+          "pr_auc": 0.1114,
+          "precision_at_25": 0.36,
+          "recall_at_25": 0.0028
         }
       },
       "paired_deltas": {
@@ -447,17 +453,17 @@
           "n_boot_requested": 2000,
           "n_boot_skipped_degenerate": 0,
           "roc_auc": {
-            "delta": 0.1484,
-            "ci_low": 0.1074,
-            "ci_high": 0.1882,
+            "delta": 0.1857,
+            "ci_low": 0.1744,
+            "ci_high": 0.1976,
             "includes_zero": false,
             "frac_resamples_delta_le_zero": 0,
             "n_resamples_used": 2000
           },
           "pr_auc": {
-            "delta": 0.1056,
-            "ci_low": 0.0682,
-            "ci_high": 0.1469,
+            "delta": 0.1437,
+            "ci_low": 0.1297,
+            "ci_high": 0.1567,
             "includes_zero": false,
             "frac_resamples_delta_le_zero": 0,
             "n_resamples_used": 2000
@@ -467,17 +473,17 @@
           "n_boot_requested": 2000,
           "n_boot_skipped_degenerate": 0,
           "roc_auc": {
-            "delta": 0.0983,
-            "ci_low": 0.0787,
-            "ci_high": 0.1181,
+            "delta": 0.0527,
+            "ci_low": 0.0485,
+            "ci_high": 0.0577,
             "includes_zero": false,
             "frac_resamples_delta_le_zero": 0,
             "n_resamples_used": 2000
           },
           "pr_auc": {
-            "delta": 0.1056,
-            "ci_low": 0.0747,
-            "ci_high": 0.1396,
+            "delta": 0.1221,
+            "ci_low": 0.1119,
+            "ci_high": 0.1319,
             "includes_zero": false,
             "frac_resamples_delta_le_zero": 0,
             "n_resamples_used": 2000
@@ -487,39 +493,39 @@
       "clustered_withheld": null
     },
     "non_cancer": {
-      "n_diseases": 1,
-      "n_total": 1648,
-      "n_positives": 17,
+      "n_diseases": 89,
+      "n_total": 131929,
+      "n_positives": 2136,
       "models": {
         "R0": {
-          "roc_auc": 0.5266,
-          "pr_auc": 0.0133,
-          "precision_at_25": 0,
-          "recall_at_25": 0
+          "roc_auc": 0.6728,
+          "pr_auc": 0.038,
+          "precision_at_25": 0.04,
+          "recall_at_25": 0.0005
         },
         "R1": {
-          "roc_auc": 0.8954,
-          "pr_auc": 0.1001,
-          "precision_at_25": 0.16,
-          "recall_at_25": 0.2353
+          "roc_auc": 0.8915,
+          "pr_auc": 0.1534,
+          "precision_at_25": 0.28,
+          "recall_at_25": 0.0033
         },
         "R2": {
-          "roc_auc": 0.937,
-          "pr_auc": 0.1055,
-          "precision_at_25": 0.16,
-          "recall_at_25": 0.2353
+          "roc_auc": 0.916,
+          "pr_auc": 0.1648,
+          "precision_at_25": 0.48,
+          "recall_at_25": 0.0056
         },
         "R3": {
-          "roc_auc": 0.9326,
-          "pr_auc": 0.1356,
-          "precision_at_25": 0.16,
-          "recall_at_25": 0.2353
+          "roc_auc": 0.9184,
+          "pr_auc": 0.1709,
+          "precision_at_25": 0.48,
+          "recall_at_25": 0.0056
         },
         "RS": {
-          "roc_auc": 0.9107,
-          "pr_auc": 0.1286,
-          "precision_at_25": 0.08,
-          "recall_at_25": 0.1176
+          "roc_auc": 0.8872,
+          "pr_auc": 0.1299,
+          "precision_at_25": 0.52,
+          "recall_at_25": 0.0061
         }
       },
       "paired_deltas": {
@@ -527,17 +533,17 @@
           "n_boot_requested": 2000,
           "n_boot_skipped_degenerate": 0,
           "roc_auc": {
-            "delta": 0.3688,
-            "ci_low": 0.1524,
-            "ci_high": 0.5754,
+            "delta": 0.2187,
+            "ci_low": 0.2037,
+            "ci_high": 0.2324,
             "includes_zero": false,
-            "frac_resamples_delta_le_zero": 0.001,
+            "frac_resamples_delta_le_zero": 0,
             "n_resamples_used": 2000
           },
           "pr_auc": {
-            "delta": 0.0868,
-            "ci_low": 0.0325,
-            "ci_high": 0.1732,
+            "delta": 0.1154,
+            "ci_low": 0.104,
+            "ci_high": 0.1269,
             "includes_zero": false,
             "frac_resamples_delta_le_zero": 0,
             "n_resamples_used": 2000
@@ -547,24 +553,24 @@
           "n_boot_requested": 2000,
           "n_boot_skipped_degenerate": 0,
           "roc_auc": {
-            "delta": -0.0154,
-            "ci_low": -0.0683,
-            "ci_high": 0.0191,
+            "delta": 0.0043,
+            "ci_low": -0.0005,
+            "ci_high": 0.0089,
             "includes_zero": true,
-            "frac_resamples_delta_le_zero": 0.73,
+            "frac_resamples_delta_le_zero": 0.0435,
             "n_resamples_used": 2000
           },
           "pr_auc": {
-            "delta": -0.0285,
-            "ci_low": -0.1611,
-            "ci_high": 0.0569,
-            "includes_zero": true,
-            "frac_resamples_delta_le_zero": 0.594,
+            "delta": 0.0235,
+            "ci_low": 0.0086,
+            "ci_high": 0.036,
+            "includes_zero": false,
+            "frac_resamples_delta_le_zero": 0.0005,
             "n_resamples_used": 2000
           }
         }
       },
-      "clustered_withheld": "only 1 held-out disease(s) with rows in this stratum"
+      "clustered_withheld": null
     }
   },
   "conclusions": {
@@ -573,50 +579,50 @@
     "recommended_beats_shipped_score": true,
     "shipped_score_precision_at_25_edge_is_noise": true,
     "drug_count_beats_shipped_score": true,
-    "biology_features_add_over_drug_count": false,
+    "biology_features_add_over_drug_count": true,
     "recommended_model": "R2",
     "recommended_label": "drug count + publication count"
   },
-  "finding": "**Drug count is the signal, and the shipped score does not use it.** On the held-out diseases of cohort 1 (13601 target-disease pairs, 300 positives), drug count alone reaches held-out ROC-AUC 0.872 (PR-AUC 0.177, precision@25 0.240), while the shipped `repurposingSignal` reaches 0.787 (PR-AUC 0.084, precision@25 0.320).\n\nDrug count against the shipped score: +0.084 ROC-AUC (95% CI +0.066 to +0.102 resampling pairs, +0.014 to +0.151 resampling diseases), excluding zero under both. A single feature the shipped score caps at a 0.15 bonus beats the whole hand-weighted formula.\n\n**It is not merely an attention effect.** Publication count alone reaches 0.707; drug count beats it by +0.164 (95% CI +0.125 to +0.203 pairs, +0.118 to +0.228 diseases), excluding zero under both. This was the load-bearing check: a well-drugged target attracts more trials, so drug count could have been popularity in disguise, as publication count largely was in Task 4. It is not.\n\nAdding the eight biology features to drug count does not help: +0.016 (95% CI +0.004 to +0.028 pairs, −0.000 to +0.035 diseases), an interval that includes zero under at least one scheme. The same null result Task 8 found for the gene-property features holds here.\n\n**The one metric the shipped score wins, and why it does not change the answer.** The shipped score shows precision@25 0.320 against 0.240 for the recommended model, which looks like it finds more at the very top of the list. It is computed from 25 rows, so that gap is two target-disease pairs. A paired bootstrap on precision@25 puts the difference at −0.080 with a 95% CI of −0.320 to +0.160 — an interval several times wider than the gap and comfortably including zero. There is no evidence the shipped score is better at the top of the list, and strong evidence it is worse across the whole list.\n\n**What this does not license.** Drug count ranks targets by how often the field has already drugged them elsewhere, which is a statement about where effort has gone, not about biology. It cannot say a repurposing hypothesis is correct, only that targets like it have historically entered the clinic for new indications more often. Cohort 1 is also the same panel Task 7 stratified — 9 held-out cancers against 1 non-cancer — so the oncology scope limit applies here exactly as it does to the neglect screen.",
+  "finding": "**Drug count is the signal, and the shipped score does not use it.** On the held-out diseases of cohort 1 (260446 target-disease pairs, 5363 positives), drug count alone reaches held-out ROC-AUC 0.894 (PR-AUC 0.188, precision@25 0.240), while the shipped `repurposingSignal` reaches 0.867 (PR-AUC 0.116, precision@25 0.400).\n\nDrug count against the shipped score: +0.027 ROC-AUC (95% CI +0.024 to +0.030 resampling pairs, +0.014 to +0.042 resampling diseases), excluding zero under both. A single feature the shipped score caps at a 0.15 bonus beats the whole hand-weighted formula.\n\n**It is not merely an attention effect.** Publication count alone reaches 0.695; drug count beats it by +0.199 (95% CI +0.190 to +0.208 pairs, +0.171 to +0.223 diseases), excluding zero under both. This was the load-bearing check: a well-drugged target attracts more trials, so drug count could have been popularity in disguise, as publication count largely was in Task 4. It is not.\n\nAdding the eight Open Targets biology features to drug count and publication count helps: +0.029 (95% CI +0.026 to +0.032 pairs, +0.024 to +0.034 diseases). R3 is the model to ship.\n\n**The one metric the shipped score wins, and why it does not change the answer.** The shipped score shows precision@25 0.400 against 0.600 for the recommended model, which looks like it finds more at the very top of the list. It is computed from 25 rows, so that gap is two target-disease pairs. A paired bootstrap on precision@25 puts the difference at +0.200 with a 95% CI of −0.080 to +0.560 — an interval several times wider than the gap and comfortably including zero. There is no evidence the shipped score is better at the top of the list, and strong evidence it is worse across the whole list.\n\n**What this does not license.** Drug count ranks targets by how often the field has already drugged them elsewhere, which is a statement about where effort has gone, not about biology. It cannot say a repurposing hypothesis is correct, only that targets like it have historically entered the clinic for new indications more often. Cohort 1 is also the same panel Task 7 stratified — 59 held-out cancers against 89 non-cancer — so the oncology scope limit applies here exactly as it does to the neglect screen.",
   "coefficients": {
     "R0": {
-      "intercept": -0.1207,
+      "intercept": -0.2773,
       "coefficients": {
-        "log1p_pub_count": 0.9498
+        "log1p_pub_count": 1.6571
       }
     },
     "R1": {
-      "intercept": -0.9921,
+      "intercept": -0.953,
       "coefficients": {
-        "log1p_drug_count": 4.5162
+        "log1p_drug_count": 4.569
       }
     },
     "R2": {
-      "intercept": -1.0412,
+      "intercept": -1.1553,
       "coefficients": {
-        "log1p_drug_count": 4.4913,
-        "log1p_pub_count": 0.4434
+        "log1p_drug_count": 4.4978,
+        "log1p_pub_count": 1.2889
       }
     },
     "R3": {
-      "intercept": -1.2812,
+      "intercept": -1.1983,
       "coefficients": {
-        "log1p_drug_count": 4.4555,
-        "log1p_pub_count": 0.5703,
-        "genetic_association": 0.3585,
-        "genetic_literature": -0.0069,
-        "somatic_mutation": -0.1482,
-        "overall": 1.0053,
-        "literature": 0.0273,
-        "affected_pathway": 0.9864,
-        "animal_model": 0,
-        "rna_expression": -0.0292
+        "log1p_drug_count": 4.4846,
+        "log1p_pub_count": 1.2554,
+        "genetic_association": 0.0764,
+        "genetic_literature": -0.0038,
+        "somatic_mutation": 0.263,
+        "overall": 0.4308,
+        "literature": 0.1547,
+        "affected_pathway": 0.18,
+        "animal_model": 0.0286,
+        "rna_expression": -0.046
       }
     }
   },
   "leakage_controls": [
     "Predictors come only from the Open Targets 21.04 snapshot; outcomes only from 26.09.",
-    "All four fitted models are fitted on the 11 training diseases; the 11 held-out diseases are scored once.",
+    "All four fitted models are fitted on the 151 training diseases; the 148 held-out diseases are scored once.",
     "The shipped score is not fitted at all, so it has no opportunity to learn the held-out data.",
     "The split is by disease, so a target appearing in two diseases cannot straddle train and test.",
     "Deltas are reported under both pair-level and disease-level resampling, with the disease-level interval governing the conclusions."

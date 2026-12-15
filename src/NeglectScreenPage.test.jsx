@@ -259,7 +259,11 @@ describe("NeglectScreenPage", () => {
     await runWithPreset(payload);
     expect(container.querySelectorAll(".context-col").length).toBeGreaterThan(0);
     expect(container.textContent).toMatch(/do not enter the ranking/i);
-    expect(container.textContent).toContain("−0.002");
+    // −0.002 with an interval spanning zero on the 22-disease panel; −0.016
+    // with an interval excluding it on 300. The page has to carry the result
+    // that is actually against the gene properties, not the softer null.
+    expect(container.textContent).toContain("−0.016");
+    expect(container.textContent).toMatch(/making the ranking worse/i);
   });
 
   test("a non-cancer run warns inline above the table, not only in the panel", async () => {

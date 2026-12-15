@@ -45,18 +45,18 @@ describe("ValidationPage", () => {
 
   test("shows the held-out figures for each target score", () => {
     const text = render();
-    for (const n of ["0.637", "0.708", "0.667", "0.500"]) {
+    for (const n of ["0.610", "0.675", "0.666", "0.485"]) {
       expect(text).toContain(n);
     }
-    expect(text).toContain("11,711");
-    expect(text).toContain("258 positives");
-    expect(text).toContain("2.2%");
+    expect(text).toContain("222,191");
+    expect(text).toContain("5,153 positives");
+    expect(text).toContain("2.3%");
   });
 
   test("reports the removed formula as below chance rather than omitting it", () => {
     const text = render();
-    expect(text).toContain("0.361");
-    expect(text).toContain("0.129");
+    expect(text).toContain("0.337");
+    expect(text).toContain("0.106");
     expect(text).toMatch(/below chance/i);
     expect(text).toMatch(/has been removed/i);
   });
@@ -98,14 +98,18 @@ describe("ValidationPage", () => {
     const text = render();
     expect(text).toMatch(/Do the biology scores beat counting papers/i);
     // The nested models and the paired delta.
-    for (const n of ["0.721", "0.683", "+0.054", "+0.021", "+0.089", "+0.012"]) {
+    for (const n of ["0.682", "0.621", "+0.016", "+0.010", "+0.022", "+0.005"]) {
       expect(text).toContain(n);
     }
-    // And the stricter disease-level bootstrap, where PR-AUC does not survive.
-    expect(text).toContain("0.003");
-    expect(text).toContain("0.112");
-    expect(text).toMatch(/includes zero/i);
-    expect(text).toMatch(/not a replacement/i);
+    // And the stricter clustered bootstrap. On the 22-disease panel this was
+    // where PR-AUC stopped excluding zero and the page had to say so; on 300
+    // both intervals exclude it, and what the page must still show is the
+    // clustered figures and the negative result for biology on its own.
+    expect(text).toContain("+0.005 to +0.027");
+    expect(text).toContain("147 independence groups");
+    expect(text).toContain("−0.045");
+    expect(text).toMatch(/WORSE than counting papers/);
+    expect(text).toMatch(/addition to attention and nothing else/i);
   });
 
   test("carries no promotional adjectives", () => {
@@ -118,26 +122,44 @@ describe("ValidationPage", () => {
   test("reports Task 8 as a negative result, not as a win", () => {
     const text = render();
     expect(text).toMatch(/Does anything else beat counting papers/i);
-    for (const n of ["0.807", "0.719", "0.772", "0.621", "+0.140"]) {
+    for (const n of ["0.666", "0.765", "0.601", "+0.000"]) {
       expect(text).toContain(n);
     }
-    // The headline must be that gene properties add nothing.
-    expect(text).toMatch(/add nothing/i);
-    expect(text).toContain("−0.002");
-    expect(text).toMatch(/no score was promoted/i);
+    // The headline is stronger than the earlier null: the gene properties make
+    // the ranking worse, with an interval excluding zero.
+    expect(text).toMatch(/make the ranking worse/i);
+    expect(text).toContain("−0.016");
+    // And the prior-chemistry score that shipped on the 22-disease panel is
+    // reported as withdrawn, with the gate that excluded its features, rather
+    // than quietly dropped from the page.
+    expect(text).toMatch(/were withdrawn/i);
+    expect(text).toContain("69.0%");
+    expect(text).toMatch(/rather than reshipped on a lowered gate/i);
   });
 
-  test("reports the oncology scope limit as underpowered, not as generalisation", () => {
+  test("reports the oncology scope limit as a measured negative, not as underpowered", () => {
     const text = render();
     expect(text).toMatch(/Is that an oncology result/i);
-    expect(text).toMatch(/underpowered to tell/i);
-    // The cancer stratum reproducing the pooled result is the established part.
-    expect(text).toContain("+0.057");
-    expect(text).toContain("10,308");
-    // The single non-cancer disease, reported as a count and not a comparison.
-    expect(text).toContain("1,403");
-    expect(text).toContain("−0.008");
-    expect(text).toMatch(/cannot establish/i);
+    // "Underpowered to tell" was the honest answer on one non-cancer disease
+    // and is no longer true on 89 of them. The page must not make that claim,
+    // because it reads as weaker than what was actually measured. The word
+    // itself is allowed — the copy says the question is "now measured rather
+    // than underpowered", which is the correction, not the claim — so what is
+    // banned is the verdict phrasing.
+    expect(text).not.toMatch(/underpowered to tell/i);
+    expect(text).not.toMatch(/is underpowered/i);
+    expect(text).toMatch(/measured rather than\s+underpowered/i);
+    expect(text).toMatch(/does not hold/i);
+    expect(text).toMatch(/tested, and negative/i);
+    // The cancer stratum.
+    expect(text).toContain("+0.044");
+    expect(text).toContain("111,248");
+    // The non-cancer stratum, with the interval that includes zero and the
+    // sample size that makes the null informative.
+    expect(text).toContain("110,943");
+    expect(text).toContain("+0.003");
+    expect(text).toContain("2,895 positives");
+    expect(text).toMatch(/includes zero/i);
   });
 
   test("discloses the IDG/Pharos prior art and the screen scope mismatch", () => {

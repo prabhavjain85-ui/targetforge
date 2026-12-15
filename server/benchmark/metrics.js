@@ -300,3 +300,171 @@ export function evaluateRankerMetrics(labels, scores, { nBoot = 1000, seed = 42,
     bedroc_20: bedroc20,
   };
 }
+
+/**
+ * Merge per-disease bootstrap clusters into independence groups.
+ *
+ * The disease-clustered bootstrap resamples whole diseases because rows within
+ * a disease are not independent. That reasoning does not stop at the disease
+ * boundary: a parent disease term and its child share nearly all of their
+ * targets, so "astrocytoma" and "glioma" resampled separately are counted as
+ * two independent clusters when they are close to one. The interval that comes
+ * out is too narrow, in the same direction and for the same reason the
+ * pair-level interval is too narrow.
+ *
+ * The snapshot assigns each disease an `independence_group` from the 21.04
+ * ontology - connected components over "is an ancestor of" within the panel.
+ * This concatenates the rows of every disease in a group, so the bootstrap
+ * resamples groups. Diseases in no group with anything else are unaffected.
+ *
+ * Every array-valued field is concatenated and every other field is taken from
+ * the first member, so this works for whatever score keys a task happens to
+ * carry without being told their names.
+ */
+export function mergeClustersByGroup(clusters, groupKey = "group") {
+  const byGroup = new Map();
+  for (const c of clusters) {
+    // A cluster with no group is its own group: never silently pooled with
+    // another disease's rows.
+    const g = c[groupKey] === undefined || c[groupKey] === null
+      ? `__ungrouped__${byGroup.size}`
+      : `g${c[groupKey]}`;
+    if (!byGroup.has(g)) byGroup.set(g, []);
+    byGroup.get(g).push(c);
+  }
+
+  return [...byGroup.entries()].map(([g, members]) => {
+    if (members.length === 1) return members[0];
+    const merged = { ...members[0] };
+    for (const key of Object.keys(members[0])) {
+      if (!Array.isArray(members[0][key])) continue;
+      merged[key] = members.flatMap((m) => m[key]);
+    }
+    merged[groupKey] = members[0][groupKey];
+    merged.disease_name = members.map((m) => m.disease_name).join(" + ");
+    merged.n_diseases_in_group = members.length;
+    return merged;
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Exact fast path for bootstrapped AUCs.
+//
+// `rocAuc` and `prAuc` both call `buildTieGroups`, which allocates one object
+// per row and comparator-sorts them. That is fine for a single call and
+// ruinous inside a bootstrap: the panel it was written for had 29k rows, and
+// at 547k rows with 2000 resamples it is hours of sorting and garbage
+// collection.
+//
+// The way out is not fewer resamples. A score's tie group depends only on the
+// ORDER of the scores, so ranking each score vector once up front -
+// descending, equal scores sharing a rank - lets every resample rebuild the
+// same tie groups by counting into an array indexed by rank. No sort, no
+// per-row allocation, and the groups are the same ones, so the numbers come
+// out identical rather than merely close. `src/metricsFastPath.test.js`
+// checks that against the slow path on the committed snapshot.
+// ---------------------------------------------------------------------------
+
+/**
+ * Rank a score vector descending, with equal scores sharing a rank.
+ * Non-finite scores are treated as -Infinity and so rank last, exactly as
+ * `buildTieGroups` treats them.
+ */
+export function buildRankIndex(scores) {
+  const n = scores.length;
+  const vals = new Float64Array(n);
+  for (let i = 0; i < n; i += 1) {
+    const v = Number(scores[i]);
+    vals[i] = Number.isFinite(v) ? v : -Infinity;
+  }
+  const order = new Array(n);
+  for (let i = 0; i < n; i += 1) order[i] = i;
+  order.sort((a, b) => vals[b] - vals[a]);
+
+  const ranks = new Int32Array(n);
+  let rank = -1;
+  let prev = NaN;
+  for (let p = 0; p < n; p += 1) {
+    const i = order[p];
+    if (p === 0 || vals[i] !== prev) {
+      rank += 1;
+      prev = vals[i];
+    }
+    ranks[i] = rank;
+  }
+  return { ranks, nRanks: rank + 1 };
+}
+
+/** Reusable counting buffers over one score vector's rank space. */
+export function createAucAccumulator(nRanks) {
+  return {
+    nRanks,
+    actives: new Int32Array(nRanks),
+    inactives: new Int32Array(nRanks),
+    nPos: 0,
+    nNeg: 0,
+  };
+}
+
+export function accumulateRank(acc, rank, isPositive) {
+  if (isPositive) {
+    acc.actives[rank] += 1;
+    acc.nPos += 1;
+  } else {
+    acc.inactives[rank] += 1;
+    acc.nNeg += 1;
+  }
+}
+
+/**
+ * Finish both AUCs from the accumulated counts, zeroing the buffers as it
+ * sweeps so the accumulator is reusable without a separate clearing pass -
+ * clearing a 547k-entry array per resample would cost more than the sweep.
+ *
+ * The two accumulations mirror `rocAuc` and `prAuc` group for group: the same
+ * trapezoid, and the same tie-aware average precision.
+ */
+export function finishRocPrAuc(acc) {
+  const { actives, inactives, nRanks, nPos, nNeg } = acc;
+  let tp = 0;
+  let fp = 0;
+  let roc = 0;
+  let seen = 0;
+  let ap = 0;
+  const usable = nPos > 0 && nNeg > 0;
+
+  for (let r = 0; r < nRanks; r += 1) {
+    const a = actives[r];
+    const i = inactives[r];
+    if (a === 0 && i === 0) continue;
+    actives[r] = 0;
+    inactives[r] = 0;
+    if (!usable) continue;
+
+    const count = a + i;
+    const nextTp = tp + a;
+    const nextFp = fp + i;
+    roc += ((tp + nextTp) * (nextFp - fp)) / 2;
+
+    if (a > 0) {
+      const rate = a / count;
+      let groupPrecSum = 0;
+      for (let j = 1; j <= count; j += 1) {
+        groupPrecSum += (tp + j * rate) / (seen + j);
+      }
+      ap += (a / nPos) * (groupPrecSum / count);
+    }
+
+    tp = nextTp;
+    fp = nextFp;
+    seen += count;
+  }
+
+  acc.nPos = 0;
+  acc.nNeg = 0;
+  if (!usable) return { roc: null, pr: null };
+  return {
+    roc: roc / (nPos * nNeg),
+    pr: Math.max(0, Math.min(1, ap)),
+  };
+}

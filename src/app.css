@@ -5910,3 +5910,14 @@ textarea.field-input {
   opacity: 0.6;
   font-style: italic;
 }
+
+/* Under the discovery table: the ranked list is longer than the table shows
+   since the evidence floor stopped gating it, so the remainder is reachable
+   rather than dropped. */
+.discovery-show-more {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin: 10px 0 4px;
+}

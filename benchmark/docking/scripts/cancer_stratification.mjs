@@ -18,16 +18,17 @@
  * table separately on the cancer and non-cancer held-out diseases.
  *
  * WHAT THIS SCRIPT EXPECTS TO FIND, AND WHY IT SAYS SO UP FRONT
- * The held-out non-cancer stratum is two diseases, and one of them contributes
- * zero cohort-2 pairs. One disease is not a stratum you can bootstrap over, so
+ * The stratum sizes are read from `benchmark/docking/data/disease_cancer_labels.json`,
+ * which derives cancer status from the 21.04 therapeutic areas rather than from
+ * per-disease judgement. A stratum too small to bootstrap over is possible, so
  * the honest answer is likely "underpowered to tell" rather than a comparison.
  * The script reports stratum counts first and refuses to emit a disease-level CI
  * for a stratum with fewer than MIN_CLUSTERS_FOR_CI diseases, substituting an
  * explicit statement of the counts.
  *
- * Models are always fitted on the FULL training set, never per stratum: with 5
- * non-cancer training diseases a stratum-fitted model would be measuring sample
- * size, and refitting per stratum would also change what is being compared
+ * Models are always fitted on the FULL training set, never per stratum: a
+ * stratum-fitted model would partly be measuring how much data its stratum
+ * has, and refitting per stratum would also change what is being compared
  * between strata. The strata differ only in which held-out rows are scored.
  *
  * Outputs:
@@ -185,6 +186,9 @@ export async function runCancerStratification({ refresh = false } = {}) {
       return {
         disease_id_2021: d.disease_id_2021,
         disease_name: d.disease_name,
+        // Parent and child disease terms are not independent clusters; the
+        // snapshot groups them and mergeClustersByGroup pools them.
+        group: d.independence_group,
         stratum: stratumById.get(d.disease_id_2021),
         n_pairs: rows.length,
         n_positives: rows.filter((r) => r[LABEL_KEY]).length,
@@ -308,17 +312,78 @@ export async function runCancerStratification({ refresh = false } = {}) {
       `more non-cancer diseases in the panel, not more analysis of these ` +
       `${strata.non_cancer.n_positives} positives.`;
   } else {
-    const holds = somNon.roc_auc_residual >= 0.6;
+    /**
+     * The verdict turns on whether M1 beats publication count outside cancer,
+     * because that is the claim Task 4 makes and the site repeats.
+     *
+     * It used to turn on `somNon.roc_auc_residual >= 0.6`: whether the
+     * residualised model still ranks above a threshold in non-cancers. That
+     * is a weaker and different question, and on this panel the two answers
+     * disagree - the residual clears 0.6 comfortably while the gain over
+     * publication count is +0.003 with an interval spanning zero. Reporting
+     * "the signal holds outside oncology" off the residual threshold would be
+     * choosing the framing that reads best rather than the one that answers
+     * the question.
+     *
+     * The test is the disease-clustered interval on the non-cancer stratum,
+     * which is the conservative one, and it has to exclude zero in the
+     * direction of M1.
+     */
+    const nonCancerGain =
+      strata.non_cancer.clustered_deltas?.M1_vs_M0?.roc_auc ??
+      strata.non_cancer.paired_deltas.M1_vs_M0.roc_auc;
+    const nonCancerDelta = nonCancerGain.median_delta ?? nonCancerGain.delta;
+    const holds = nonCancerGain.includes_zero === false && nonCancerDelta > 0;
     verdictLabel = holds ? "general" : "oncology-specific";
+
+    const cancerGain =
+      strata.cancer.clustered_deltas?.M1_vs_M0?.roc_auc ??
+      strata.cancer.paired_deltas.M1_vs_M0.roc_auc;
+    const cancerDelta = cancerGain.median_delta ?? cancerGain.delta;
+
     verdict =
-      `somatic_mutation residualises to ${fmt(somCancer.roc_auc_residual)} on the held-out cancers ` +
-      `and ${fmt(somNon.roc_auc_residual)} on the held-out non-cancers ` +
-      `(${nonCancerClusters} diseases, ${strata.non_cancer.n_total} pairs, ` +
-      `${strata.non_cancer.n_positives} positives). ` +
+      `**${holds ? "General." : "Oncology-specific."}** On the ` +
+      `${strata.cancer.n_diseases_in_split} held-out cancers the biology ` +
+      `features beat publication count by ${signed(cancerDelta)} ` +
+      `(disease-clustered 95% CI ${signed(cancerGain.ci_low)} to ` +
+      `${signed(cancerGain.ci_high)}). On the ` +
+      `${strata.non_cancer.n_diseases_in_split} held-out non-cancers the same ` +
+      `comparison gives ${signed(nonCancerDelta)} ` +
+      `(${signed(nonCancerGain.ci_low)} to ${signed(nonCancerGain.ci_high)})` +
+      `${nonCancerGain.includes_zero ? ", which includes zero" : ""}.\n\n` +
       (holds
-        ? `The signal holds outside oncology.`
-        : `The signal does not hold outside oncology: it is a cancer-genomics effect, and the ` +
-          `Task 4 finding should be scoped to cancers.`);
+        ? `The advantage is present in both strata, so Task 4's finding is not ` +
+          `a cancer-genomics effect.`
+        : `So the advantage is a cancer effect. Outside cancer, publication ` +
+          `count alone ranks as well as the eight biology features added to ` +
+          `it, on ${strata.non_cancer.n_positives} positives across ` +
+          `${nonCancerClusters} non-cancer diseases - enough to detect the ` +
+          `${signed(cancerDelta)} seen in cancers had it been there. This is ` +
+          `not the earlier "untested outside oncology": it is tested, and ` +
+          `negative.\n\n` +
+          `Every ROC-AUC figure in Task 4 should be read as driven by its ` +
+          `cancer stratum.`) +
+      `\n\nFor reference, somatic_mutation residualises to ` +
+      `${fmt(somCancer.roc_auc_residual)} on the held-out cancers and ` +
+      `${fmt(somNon.roc_auc_residual)} on the held-out non-cancers. That the ` +
+      `residual still ranks outside cancer is not evidence that the biology ` +
+      `features add anything there.`;
+  }
+
+  // Read rather than copied: see the docblock on this change.
+  function task4SomaticResidual() {
+    const p = path.join(REPO_ROOT, "benchmark/docking/results/task4_attention_control.json");
+    const t4 = JSON.parse(fs.readFileSync(p, "utf8"));
+    const row = (t4.residualised || []).find((r) => r.feature === "somatic_mutation");
+    const v = row?.held_out_roc_auc_residual;
+    if (typeof v !== "number") {
+      throw new Error(
+        `Could not read somatic_mutation held_out_roc_auc_residual from ${p}. ` +
+          "Task 7 quotes Task 4's pooled residual as a reference and will not " +
+          "substitute a literal for it."
+      );
+    }
+    return v;
   }
 
   const report = {
@@ -331,7 +396,7 @@ export async function runCancerStratification({ refresh = false } = {}) {
     labels_source: path.relative(REPO_ROOT, LABELS_PATH).replace(/\\/g, "/"),
     panel_counts: labelFile.counts,
     min_clusters_for_ci: MIN_CLUSTERS_FOR_CI,
-    models_fitted_on: "the full 11-disease training set, never per stratum",
+    models_fitted_on: `the full ${trainDiseases.length}-disease training set, never per stratum`,
     train: {
       n_total: trainRows.length,
       n_positives: trainRows.filter((r) => r[LABEL_KEY]).length,
@@ -344,13 +409,13 @@ export async function runCancerStratification({ refresh = false } = {}) {
       all: somAll ? somAll.roc_auc_residual : null,
       cancer: somCancer ? somCancer.roc_auc_residual : null,
       non_cancer: somNon ? somNon.roc_auc_residual : null,
-      task4_pooled_reference: 0.709,
+      task4_pooled_reference: task4SomaticResidual(),
     },
     strata,
     leakage_controls: [
       "Predictors come only from the Open Targets 21.04 snapshot; outcomes only from 26.09.",
       "The cancer/non-cancer labelling uses only the disease name, which is fixed in the 21.04 snapshot, so it introduces no post-2021 information.",
-      "All three models and every residualisation regression are fitted on the full 11-disease training set. No stratum is fitted on its own held-out data.",
+      `All three models and every residualisation regression are fitted on the full ${trainDiseases.length}-disease training set. No stratum is fitted on its own held-out data.`,
       "The split is by disease, so a target appearing in two diseases cannot straddle train and test.",
       "No disease-level interval is computed for a stratum with fewer than 4 held-out diseases.",
     ],

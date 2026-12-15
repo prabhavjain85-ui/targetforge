@@ -39,6 +39,15 @@ const argOf = (flag, dflt = null) => {
 };
 const argLimit = argOf("--limit");
 /**
+ * Walk only these partitions and merge the result into the committed index.
+ * This exists because the first walk lost two partitions to transport errors
+ * and reported success anyway, so the index described a frame it did not
+ * have.
+ */
+const argPartsIdx = process.argv.indexOf("--parts");
+const argParts =
+  argPartsIdx === -1 ? null : String(process.argv[argPartsIdx + 1]).split(",");
+/**
  * Concurrency. Measured: a single stream from this host pulls ~28 KB/s, four
  * in parallel pull ~104 KB/s aggregate, so the limit is per-connection rather
  * than total bandwidth. Eight keeps the walk near an hour instead of five
@@ -89,12 +98,45 @@ async function tallyPartition(name, tally) {
 
 async function main() {
   const all = await listPartitions();
-  const parts = argLimit ? all.slice(0, argLimit) : all;
+  const parts = argParts
+    ? all.filter((n) => argParts.includes(n.slice(5, 10)))
+    : argLimit
+      ? all.slice(0, argLimit)
+      : all;
   console.log(`indexing ${parts.length} of ${all.length} partitions`);
 
   const tally = new Map();
   let totalRows = 0;
   const done = new Set();
+  // Merge mode: start from the committed index so a repair run adds to it
+  // rather than replacing it with two partitions' worth of diseases.
+  if (argParts && fs.existsSync(OUT)) {
+    const prev = JSON.parse(zlib.gunzipSync(fs.readFileSync(OUT)).toString("utf8"));
+    for (const d of prev.diseases || []) {
+      tally.set(d.diseaseId, {
+        diseaseId: d.diseaseId,
+        n_targets: d.n_targets,
+        parts: new Set(d.parts),
+      });
+    }
+    totalRows = prev.n_rows || 0;
+    if (prev.partitions) {
+      for (const n of prev.partitions) done.add(n);
+    } else {
+      // The first index recorded only a count, and that count was wrong. The
+      // set of partitions it really covered is recoverable from the data:
+      // a partition that produced any disease appears in that disease's
+      // `parts`. Derived, so it cannot overstate coverage the way the count
+      // did.
+      const seen = new Set();
+      for (const d of prev.diseases || []) for (const q of d.parts) seen.add(q);
+      for (const n of all) if (seen.has(n.slice(5, 10))) done.add(n);
+      console.log(`recovered coverage from the data: ${done.size} partitions`);
+    }
+    console.log(
+      `merging into existing index: ${done.size} partitions, ${tally.size} diseases`
+    );
+  }
 
   // Resume from a previous run if one was interrupted.
   if (fs.existsSync(PARTIAL)) {
@@ -162,9 +204,14 @@ async function main() {
     source: BASE,
     release: "21.04",
     generated_at: new Date().toISOString(),
-    n_partitions_indexed: parts.length,
+    // Counted from the partitions that actually produced rows, not from the
+    // number requested. The first version of this file reported the request
+    // count, so an index built from 78 partitions claimed 80 and the two
+    // missing ones were invisible to everything downstream.
+    n_partitions_indexed: done.size,
     n_partitions_total: all.length,
-    complete: parts.length === all.length,
+    complete: done.size === all.length,
+    partitions: [...done].sort(),
     n_diseases: diseases.length,
     n_rows: totalRows,
     diseases,

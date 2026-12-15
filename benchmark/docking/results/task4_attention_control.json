@@ -1,18 +1,18 @@
 {
-  "generated_at": "2026-11-17T04:12:54.908Z",
+  "generated_at": "2026-11-30T18:40:13.636Z",
   "task": "Task 4 — attention control (nested model comparison on cohort 2)",
   "historical_release": "21.04 (2021-05-05)",
   "current_release": "26.09 (2026-09)",
   "snapshot_id": "opentargets_21_04_to_26_09_retrospective",
   "cohort": "cohort 2 — targets with drugCount_2021 == 0 (first-in-class progression)",
   "label_key": "acquired_global_from_zero",
-  "n_diseases": 22,
-  "n_train_diseases": 11,
-  "n_test_diseases": 11,
+  "n_diseases": 299,
+  "n_train_diseases": 151,
+  "n_test_diseases": 148,
   "bootstrap_n": 2000,
   "bootstrap_seed": 42,
   "top_k": 25,
-  "finding": "**The biology features carry ranking signal beyond attention.** Adding the eight biology features to publication count moves held-out ROC-AUC by +0.054 (95% CI +0.021 to +0.089) and PR-AUC by +0.012 (95% CI +0.001 to +0.025), resampling pairs. The ROC-AUC interval excludes zero under both resampling schemes: resampling whole diseases it is +0.003 to +0.112, with the lower bound close to zero. PR-AUC does not survive that stricter test: resampling diseases, its interval is −0.004 to +0.026, which includes zero. So the ranking improvement is established and the improvement in precision among the rare positives is not. Publication count alone reaches ROC-AUC 0.667; with the biology features, 0.721. The biology features ALONE (M2, ROC-AUC 0.683) do not beat publication count under disease resampling, so they are a useful addition to attention, not a replacement for it.",
+  "finding": "**The biology features carry ranking signal beyond attention.** Adding the eight biology features to publication count moves held-out ROC-AUC by +0.016 (95% CI +0.010 to +0.022) and PR-AUC by +0.005 (95% CI +0.002 to +0.008), resampling pairs. The ROC-AUC interval excludes zero under both resampling schemes: resampling whole diseases it is +0.005 to +0.027, with the lower bound close to zero. PR-AUC holds under disease resampling too (+0.001 to +0.009). Publication count alone reaches ROC-AUC 0.666; with the biology features, 0.682. The biology features ALONE (M2, ROC-AUC 0.621) do not beat publication count under disease resampling, so they are a useful addition to attention, not a replacement for it.",
   "models": {
     "M0": {
       "label": "publication_count alone",
@@ -49,57 +49,57 @@
     }
   },
   "train": {
-    "n_total": 12869,
-    "n_positives": 399,
+    "n_total": 246906,
+    "n_positives": 5020,
     "models": {
       "M0": {
         "label": "publication_count alone",
-        "roc_auc": 0.6837,
-        "pr_auc": 0.0742,
-        "precision_at_25": 0.04,
-        "recall_at_25": 0.0025
+        "roc_auc": 0.6573,
+        "pr_auc": 0.0413,
+        "precision_at_25": 0.24,
+        "recall_at_25": 0.0012
       },
       "M1": {
         "label": "publication_count + 8 biology features",
-        "roc_auc": 0.7223,
-        "pr_auc": 0.0744,
-        "precision_at_25": 0.08,
-        "recall_at_25": 0.005
+        "roc_auc": 0.6769,
+        "pr_auc": 0.0505,
+        "precision_at_25": 0.36,
+        "recall_at_25": 0.0018
       },
       "M2": {
         "label": "8 biology features alone",
-        "roc_auc": 0.6843,
-        "pr_auc": 0.0559,
-        "precision_at_25": 0.08,
-        "recall_at_25": 0.005
+        "roc_auc": 0.6153,
+        "pr_auc": 0.0348,
+        "precision_at_25": 0.24,
+        "recall_at_25": 0.0012
       }
     }
   },
   "held_out": {
-    "n_total": 11711,
-    "n_positives": 258,
-    "prevalence": 0.022,
+    "n_total": 222191,
+    "n_positives": 5153,
+    "prevalence": 0.0232,
     "models": {
       "M0": {
         "label": "publication_count alone",
-        "roc_auc": 0.6672,
-        "pr_auc": 0.0572,
-        "precision_at_25": 0.04,
-        "recall_at_25": 0.0039
+        "roc_auc": 0.6657,
+        "pr_auc": 0.0534,
+        "precision_at_25": 0.2,
+        "recall_at_25": 0.001
       },
       "M1": {
         "label": "publication_count + 8 biology features",
-        "roc_auc": 0.7214,
-        "pr_auc": 0.069,
-        "precision_at_25": 0.24,
-        "recall_at_25": 0.0233
+        "roc_auc": 0.6818,
+        "pr_auc": 0.0583,
+        "precision_at_25": 0.44,
+        "recall_at_25": 0.0021
       },
       "M2": {
         "label": "8 biology features alone",
-        "roc_auc": 0.683,
-        "pr_auc": 0.0489,
-        "precision_at_25": 0.08,
-        "recall_at_25": 0.0078
+        "roc_auc": 0.6207,
+        "pr_auc": 0.037,
+        "precision_at_25": 0.04,
+        "recall_at_25": 0.0002
       }
     }
   },
@@ -108,19 +108,19 @@
       "n_boot_requested": 2000,
       "n_boot_skipped_degenerate": 0,
       "roc_auc": {
-        "delta": 0.0542,
-        "ci_low": 0.0214,
-        "ci_high": 0.0887,
+        "delta": 0.0161,
+        "ci_low": 0.0096,
+        "ci_high": 0.0219,
         "includes_zero": false,
-        "frac_resamples_delta_le_zero": 0.0005,
+        "frac_resamples_delta_le_zero": 0,
         "n_resamples_used": 2000
       },
       "pr_auc": {
-        "delta": 0.0118,
-        "ci_low": 0.0012,
-        "ci_high": 0.0249,
+        "delta": 0.0049,
+        "ci_low": 0.0021,
+        "ci_high": 0.0078,
         "includes_zero": false,
-        "frac_resamples_delta_le_zero": 0.0125,
+        "frac_resamples_delta_le_zero": 0.0005,
         "n_resamples_used": 2000
       }
     },
@@ -128,59 +128,61 @@
       "n_boot_requested": 2000,
       "n_boot_skipped_degenerate": 0,
       "roc_auc": {
-        "delta": 0.0158,
-        "ci_low": -0.026,
-        "ci_high": 0.061,
-        "includes_zero": true,
-        "frac_resamples_delta_le_zero": 0.249,
+        "delta": -0.045,
+        "ci_low": -0.0544,
+        "ci_high": -0.0364,
+        "includes_zero": false,
+        "frac_resamples_delta_le_zero": 1,
         "n_resamples_used": 2000
       },
       "pr_auc": {
-        "delta": -0.0083,
-        "ci_low": -0.0252,
-        "ci_high": 0.0076,
-        "includes_zero": true,
-        "frac_resamples_delta_le_zero": 0.85,
+        "delta": -0.0164,
+        "ci_low": -0.0198,
+        "ci_high": -0.0137,
+        "includes_zero": false,
+        "frac_resamples_delta_le_zero": 1,
         "n_resamples_used": 2000
       }
     }
   },
   "clustered_deltas": {
     "M1_vs_M0": {
-      "resampling_unit": "disease (cluster)",
-      "n_clusters": 10,
+      "resampling_unit": "independence group (diseases pooled on measured row overlap)",
+      "n_clusters": 147,
+      "n_diseases_before_grouping": 148,
       "n_boot_requested": 2000,
       "roc_auc": {
-        "median_delta": 0.0517,
-        "ci_low": 0.003,
-        "ci_high": 0.1122,
+        "median_delta": 0.0159,
+        "ci_low": 0.0055,
+        "ci_high": 0.0272,
         "includes_zero": false,
         "n_resamples_used": 2000
       },
       "pr_auc": {
-        "median_delta": 0.0116,
-        "ci_low": -0.0042,
-        "ci_high": 0.0264,
-        "includes_zero": true,
+        "median_delta": 0.0049,
+        "ci_low": 0.0009,
+        "ci_high": 0.0089,
+        "includes_zero": false,
         "n_resamples_used": 2000
       }
     },
     "M2_vs_M0": {
-      "resampling_unit": "disease (cluster)",
-      "n_clusters": 10,
+      "resampling_unit": "independence group (diseases pooled on measured row overlap)",
+      "n_clusters": 147,
+      "n_diseases_before_grouping": 148,
       "n_boot_requested": 2000,
       "roc_auc": {
-        "median_delta": 0.015,
-        "ci_low": -0.0517,
-        "ci_high": 0.0758,
-        "includes_zero": true,
+        "median_delta": -0.0453,
+        "ci_low": -0.0661,
+        "ci_high": -0.025,
+        "includes_zero": false,
         "n_resamples_used": 2000
       },
       "pr_auc": {
-        "median_delta": -0.0093,
-        "ci_low": -0.0318,
-        "ci_high": 0.0106,
-        "includes_zero": true,
+        "median_delta": -0.0164,
+        "ci_low": -0.0219,
+        "ci_high": -0.0114,
+        "includes_zero": false,
         "n_resamples_used": 2000
       }
     }
@@ -189,131 +191,131 @@
     {
       "feature": "genetic_association",
       "regression_on_log1p_pub_count": {
-        "slope": 0.006,
-        "intercept": -0.0012,
-        "r2": 0.0092
+        "slope": -0.001,
+        "intercept": 0.0114,
+        "r2": 0.0002
       },
-      "held_out_roc_auc_raw": 0.4998,
-      "held_out_roc_auc_residual": 0.3422,
-      "held_out_pr_auc_residual": 0.0169
+      "held_out_roc_auc_raw": 0.485,
+      "held_out_roc_auc_residual": 0.6264,
+      "held_out_pr_auc_residual": 0.0338
     },
     {
       "feature": "genetic_literature",
       "regression_on_log1p_pub_count": {
-        "slope": 0.001,
-        "intercept": -0.0005,
-        "r2": 0.0019
+        "slope": 0.0008,
+        "intercept": -0.0004,
+        "r2": 0.0017
       },
-      "held_out_roc_auc_raw": 0.5037,
-      "held_out_roc_auc_residual": 0.3399,
-      "held_out_pr_auc_residual": 0.0195
+      "held_out_roc_auc_raw": 0.501,
+      "held_out_roc_auc_residual": 0.3364,
+      "held_out_pr_auc_residual": 0.0163
     },
     {
       "feature": "somatic_mutation",
       "regression_on_log1p_pub_count": {
-        "slope": -0.0284,
-        "intercept": 0.0599,
-        "r2": 0.0233
+        "slope": -0.0027,
+        "intercept": 0.0227,
+        "r2": 0.0006
       },
-      "held_out_roc_auc_raw": 0.5641,
-      "held_out_roc_auc_residual": 0.7089,
-      "held_out_pr_auc_residual": 0.0602
+      "held_out_roc_auc_raw": 0.5292,
+      "held_out_roc_auc_residual": 0.6831,
+      "held_out_pr_auc_residual": 0.0507
     },
     {
       "feature": "overall",
       "regression_on_log1p_pub_count": {
-        "slope": -0.0455,
-        "intercept": 0.1182,
-        "r2": 0.0381
+        "slope": 0.0005,
+        "intercept": 0.0647,
+        "r2": 0
       },
-      "held_out_roc_auc_raw": 0.6335,
-      "held_out_roc_auc_residual": 0.6592,
-      "held_out_pr_auc_residual": 0.0478
+      "held_out_roc_auc_raw": 0.6097,
+      "held_out_roc_auc_residual": 0.608,
+      "held_out_pr_auc_residual": 0.0336
     },
     {
       "feature": "literature",
       "regression_on_log1p_pub_count": {
-        "slope": 0.015,
-        "intercept": 0.0013,
-        "r2": 0.3404
+        "slope": 0.0237,
+        "intercept": -0.0013,
+        "r2": 0.4073
       },
-      "held_out_roc_auc_raw": 0.6569,
-      "held_out_roc_auc_residual": 0.5934,
-      "held_out_pr_auc_residual": 0.0354
+      "held_out_roc_auc_raw": 0.6537,
+      "held_out_roc_auc_residual": 0.4734,
+      "held_out_pr_auc_residual": 0.0264
     },
     {
       "feature": "affected_pathway",
       "regression_on_log1p_pub_count": {
-        "slope": -0.0299,
-        "intercept": 0.0525,
-        "r2": 0.0312
+        "slope": -0.009,
+        "intercept": 0.0207,
+        "r2": 0.0125
       },
-      "held_out_roc_auc_raw": 0.4846,
-      "held_out_roc_auc_residual": 0.609,
-      "held_out_pr_auc_residual": 0.038
+      "held_out_roc_auc_raw": 0.4972,
+      "held_out_roc_auc_residual": 0.6482,
+      "held_out_pr_auc_residual": 0.0402
     },
     {
       "feature": "animal_model",
       "regression_on_log1p_pub_count": {
-        "slope": 0,
-        "intercept": 0,
-        "r2": 0
+        "slope": -0.0009,
+        "intercept": 0.0031,
+        "r2": 0.0017
       },
-      "held_out_roc_auc_raw": 0.504,
-      "held_out_roc_auc_residual": 0.504,
-      "held_out_pr_auc_residual": 0.0233
+      "held_out_roc_auc_raw": 0.5038,
+      "held_out_roc_auc_residual": 0.6593,
+      "held_out_pr_auc_residual": 0.0443
     },
     {
       "feature": "rna_expression",
       "regression_on_log1p_pub_count": {
-        "slope": -0.0037,
-        "intercept": 0.0071,
-        "r2": 0.0701
+        "slope": -0.0036,
+        "intercept": 0.0081,
+        "r2": 0.0438
       },
-      "held_out_roc_auc_raw": 0.4807,
-      "held_out_roc_auc_residual": 0.6208,
-      "held_out_pr_auc_residual": 0.0382
+      "held_out_roc_auc_raw": 0.4654,
+      "held_out_roc_auc_residual": 0.6024,
+      "held_out_pr_auc_residual": 0.0299
     }
   ],
   "coefficients": {
     "M0": {
-      "intercept": -0.2098,
+      "intercept": -0.2269,
       "coefficients": {
-        "log1p_pub_count": 1.5751
+        "log1p_pub_count": 1.4644
       }
     },
     "M1": {
-      "intercept": -0.2711,
+      "intercept": -0.302,
       "coefficients": {
-        "log1p_pub_count": 1.601,
-        "genetic_association": 0.0059,
-        "genetic_literature": -0.0099,
-        "somatic_mutation": 0.5358,
-        "overall": 0.3612,
-        "literature": 0.255,
-        "affected_pathway": -0.2925,
-        "animal_model": 0,
-        "rna_expression": -0.0324
+        "log1p_pub_count": 1.417,
+        "genetic_association": 0.0715,
+        "genetic_literature": 0.0017,
+        "somatic_mutation": 0.672,
+        "overall": 0.6,
+        "literature": 0.2369,
+        "affected_pathway": -0.128,
+        "animal_model": 0.0268,
+        "rna_expression": -0.0616
       }
     },
     "M2": {
-      "intercept": -0.0519,
+      "intercept": -0.0898,
       "coefficients": {
-        "genetic_association": 0.0174,
-        "genetic_literature": -0.0092,
-        "somatic_mutation": 0.49,
-        "overall": 0.3164,
-        "literature": 0.2962,
-        "affected_pathway": -0.3315,
-        "animal_model": 0,
-        "rna_expression": -0.0375
+        "genetic_association": 0.0793,
+        "genetic_literature": 0.0033,
+        "somatic_mutation": 0.6844,
+        "overall": 0.6452,
+        "literature": 0.3175,
+        "affected_pathway": -0.1418,
+        "animal_model": 0.0275,
+        "rna_expression": -0.0674
       }
     }
   },
   "leakage_controls": [
     "Every predictor is read from the Open Targets 21.04 snapshot (2021-05-05). No quantity from any later release enters any model.",
     "Outcomes come only from 26.09.",
-    "All three models and every residualisation regression are fitted on the 11 training diseases. The 11 held-out test diseases are used once, for evaluation.",
+    "All three models and every residualisation regression are fitted on the 151 training diseases. The 148 held-out test diseases are used once, for evaluation.",
     "The split is by disease, not by target, so a target appearing in two diseases cannot straddle train and test.",
     "Bootstrap resamples pairs, and both models are rescored on the same resampled rows, so the delta CI is paired."
   ]

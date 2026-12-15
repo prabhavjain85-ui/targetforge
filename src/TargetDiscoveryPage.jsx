@@ -37,6 +37,18 @@ const CUSTOM_SLIDER_DEFS = [
   { key: "known_drug", label: "Clinical Precedence (Known Drugs)" },
 ];
 
+/**
+ * How many ranked targets the table shows before the "show all" control.
+ *
+ * Presentation, not measurement. The evidence floor used to keep this list to
+ * a few dozen rows as a side effect of gating which targets could be seen at
+ * all; it was removed as a ranking filter because it discarded most of the
+ * targets that went on to acquire a drug, so the length limit is explicit now.
+ * 50 is the longest list Task 12 evaluates Stage 1 recall over (N = 10, 25,
+ * 50), so the default view spans the range the pipeline is reported on.
+ */
+const DISCOVERY_ROWS_SHOWN = 50;
+
 const TDL_FILTERS = [
   { id: "ALL", label: "All TDLs" },
   { id: "Tclin", label: "Tclin (Approved Drug)" },
@@ -62,18 +74,8 @@ function compareDiscoveryField(a, b, key) {
     if (bv === null) return 1;
     return av - bv;
   }
-  if (key === "tractabilityScore") {
-    // Same treatment as progression: a target with no tractability record has
-    // UNKNOWN prior chemistry, so it sorts last in either direction rather
-    // than as 0, which would read as "no compounds" instead of "no record".
-    const av = a.tractabilityScore ?? null;
-    const bv = b.tractabilityScore ?? null;
-    if (av === null && bv === null) return 0;
-    if (av === null) return -1;
-    if (bv === null) return 1;
-    return av - bv;
-  }
   if (key === "understudyScore") return (a.understudyScore ?? 0) - (b.understudyScore ?? 0);
+  if (key === "evidenceScore") return (a.evidenceScore ?? 0) - (b.evidenceScore ?? 0);
   return (a.noveltyScore ?? 0) - (b.noveltyScore ?? 0);
 }
 
@@ -199,9 +201,13 @@ function DiscoveryTable({
 
   const cols = [
     { key: "symbol", label: "Target / gene", sortable: true },
+    // First of the score columns, because it is the one the rows are ordered
+    // by. Until it was added, every score column was something to inspect and
+    // none of them was the ranking, so sorting by "Understudy" replaced an
+    // ordering the user had no way to see.
+    { key: "evidenceScore", label: "Evidence score", sortable: true, chip: SCORE_CHIPS.evidence },
     { key: "understudyScore", label: "Understudy", sortable: true, chip: SCORE_CHIPS.understudy },
     { key: "progressionScore", label: "Progression", sortable: true, chip: SCORE_CHIPS.progression },
-    { key: "tractabilityScore", label: "Prior chemistry", sortable: true, chip: SCORE_CHIPS.tractability },
     { key: "publicationCount", label: "Publications", sortable: true, chip: SCORE_CHIPS.publications },
     { key: "geneticScore", label: "Genetic evidence", sortable: true },
     { key: "drugCount", label: "Drugs (any indication)", sortable: true },
@@ -405,6 +411,7 @@ function DiscoveryTable({
                       ) : null}
                     </div>
                   </td>
+                  <td className="mono score-num">{(r.evidenceScore ?? 0).toFixed(1)}</td>
                   <td className="mono score-num">
                     {(r.understudyScore ?? 0).toFixed(1)}
                     {divergence ? (
@@ -423,24 +430,6 @@ function DiscoveryTable({
                       </span>
                     ) : (
                       r.progressionScore.toFixed(1)
-                    )}
-                  </td>
-                  <td className="mono score-num">
-                    {/*
-                      Blank means Open Targets 21.04 recorded no tractability for this
-                      gene, which is UNKNOWN prior chemistry, not zero. Showing 0 here
-                      would rank an unrecorded target as though no compounds existed
-                      for it — the understudied targets most likely to be mis-read.
-                    */}
-                    {r.tractabilityScore === null || r.tractabilityScore === undefined ? (
-                      <span
-                        className="score-out-of-scope"
-                        title="Prior chemistry unknown: Open Targets 21.04 recorded no tractability for this target. Unknown is not the same as none."
-                      >
-                        unknown
-                      </span>
-                    ) : (
-                      r.tractabilityScore.toFixed(1)
                     )}
                   </td>
                   <td className="mono">{(r.publicationCount ?? 0).toLocaleString()}</td>
@@ -570,6 +559,7 @@ export default function TargetDiscoveryPage() {
   const [result, setResult] = useState(() => savedActive?.result || null);
   const [view, setView] = useState(() => savedActive?.view || "novelty");
   const [sort, setSort] = useState(() => savedActive?.sort || { key: "noveltyScore", dir: "desc" });
+  const [showAllRows, setShowAllRows] = useState(false);
   const reqId = useRef(0);
 
   useEffect(() => {
@@ -742,12 +732,32 @@ export default function TargetDiscoveryPage() {
     navigate(`/?${params.toString()}`);
   };
 
-  const rows = useMemo(() => {
+  const rankedRows = useMemo(() => {
     const baseRows = view === "established" ? result?.established || [] : result?.novelty || [];
     if (tdlFilter === "ALL") return baseRows;
     return baseRows.filter((r) => (r.tdl || "Tbio") === tdlFilter);
   }, [view, result, tdlFilter]);
 
+  /**
+   * The ranked list is no longer pre-filtered by the evidence floor, which cut
+   * it to a few dozen rows by discarding most of the targets that went on to
+   * acquire a drug. It can now run to hundreds, so the table shows the top of
+   * the ranking and offers the rest.
+   *
+   * DISCOVERY_ROWS_SHOWN is presentation, not measurement: 50 is the longest
+   * list Task 12 evaluates Stage 1 recall over, so the default view spans the
+   * range the pipeline is reported on.
+   */
+  const rows = useMemo(
+    () => (showAllRows ? rankedRows : rankedRows.slice(0, DISCOVERY_ROWS_SHOWN)),
+    [rankedRows, showAllRows]
+  );
+
+  useEffect(() => {
+    setShowAllRows(false);
+  }, [view, tdlFilter, result]);
+
+  const hiddenRowCount = Math.max(0, rankedRows.length - rows.length);
   const headline = (result?.novelty || []).filter((r) => r.highNovelty).slice(0, 8);
   const diseaseName = result?.disease?.name || "";
 
@@ -1062,7 +1072,7 @@ export default function TargetDiscoveryPage() {
                   ? `No targets in this view matched Pharos TDL filter "${tdlFilter}".`
                   : view === "established"
                     ? "No well-established (high association, many existing drugs) targets in this result set."
-                    : "No targets passed the evidence threshold for this disease. Novelty is not the same as a random gene list."}
+                    : "Open Targets records no target associations for this disease."}
               </div>
             ) : (
               <DiscoveryTable
@@ -1076,6 +1086,25 @@ export default function TargetDiscoveryPage() {
                 disease={result?.disease || null}
                 onRedesignFailedDrug={onRedesignFailedDrug}
               />
+            )}
+
+            {hiddenRowCount > 0 && (
+              <div className="discovery-show-more">
+                <button type="button" className="btn btn-ghost-sm" onClick={() => setShowAllRows(true)}>
+                  Show all {rankedRows.length} ranked targets
+                </button>
+                <span className="hint" style={{ margin: 0 }}>
+                  Showing the top {rows.length} by evidence score. The remaining {hiddenRowCount} rank
+                  below them; they are not excluded.
+                </span>
+              </div>
+            )}
+            {showAllRows && rankedRows.length > DISCOVERY_ROWS_SHOWN && (
+              <div className="discovery-show-more">
+                <button type="button" className="btn btn-ghost-sm" onClick={() => setShowAllRows(false)}>
+                  Show top {DISCOVERY_ROWS_SHOWN} only
+                </button>
+              </div>
             )}
 
             <div className="lipinski-note">

@@ -1,15 +1,21 @@
 {
   "task": "task11_model_class_comparison",
-  "generated_at": "2026-11-30T12:59:11.040Z",
+  "generated_at": "2026-11-30T20:49:44.352Z",
   "question": "Is the shipped progression model limited by its model class, or by the data?",
   "protocol": {
     "cohort": "Cohort 2 — targets with drugCount_2021 === 0",
     "label": "acquired_global_from_zero",
-    "n_train_rows": 12869,
-    "n_train_positives": 399,
-    "n_test_rows": 11711,
-    "n_test_positives": 258,
-    "selection": "leave-one-disease-out CV within the 11 training diseases; the held-out diseases are scored once per model after selection",
+    "n_train_rows": 246906,
+    "n_train_positives": 5020,
+    "n_test_rows": 222191,
+    "n_test_positives": 5153,
+    "selection": "10-fold disease-grouped CV within the 151 training diseases; the held-out diseases are scored once per model after selection",
+    "selection_cv": {
+      "scheme": "grouped k-fold",
+      "n_folds": 10,
+      "fold_assignment": "FNV-1a hash of the disease id, so the partition does not correlate with disease size or positive count",
+      "changed_from": "leave-one-disease-out, which cost 6.6 hours for the L2 search alone at 151 training diseases (26 s per fit over 246,906 rows). Selection only; the held-out comparison is unchanged and no held-out disease enters selection."
+    },
     "ship_rule": "disease-clustered paired CI must exclude zero, the same bar Task 8 used when it declined to ship a compound-count score",
     "n_boot": 2000,
     "seed": 42,
@@ -24,20 +30,159 @@
       "diabetic kidney disease",
       "Infertility",
       "papillary renal cell carcinoma",
-      "HIV infectious disease"
+      "HIV infectious disease",
+      "contact dermatitis",
+      "temporal lobe epilepsy",
+      "fibromyalgia",
+      "carcinoid tumor",
+      "adenosquamous lung carcinoma",
+      "primary ovarian failure",
+      "neuromyelitis optica",
+      "Hemolytic anemia",
+      "cartilage disease",
+      "follicular thyroid adenoma",
+      "type 2 diabetes nephropathy",
+      "otitis media",
+      "bone neoplasm",
+      "gastric intestinal type adenocarcinoma",
+      "animal viral hepatitis",
+      "acute monocytic leukemia",
+      "embryonal rhabdomyosarcoma",
+      "mucinous adenocarcinoma",
+      "seasonal allergic rhinitis",
+      "carpal tunnel syndrome",
+      "spinal fracture",
+      "hypotensive disorder",
+      "gallstones",
+      "monoclonal gammopathy",
+      "restless legs syndrome",
+      "hypospadias",
+      "adrenal gland neoplasm",
+      "brain aneurysm",
+      "antiphospholipid syndrome",
+      "portal hypertension",
+      "AIDS dementia complex",
+      "breast fibrocystic disease",
+      "membranous glomerulonephritis",
+      "sudden cardiac arrest",
+      "staphylococcus aureus infection",
+      "rectum adenocarcinoma",
+      "rheumatic disorder",
+      "cerebrovascular disorder",
+      "transient ischemic attack",
+      "deafness",
+      "abdominal aortic aneurysm",
+      "metastatic prostate carcinoma",
+      "tauopathy",
+      "subarachnoid hemorrhage",
+      "thyroid gland follicular carcinoma",
+      "dental caries",
+      "relapsing-remitting multiple sclerosis",
+      "eye disorder",
+      "nephrotic syndrome",
+      "sclerosing cholangitis",
+      "leiomyosarcoma",
+      "insomnia",
+      "angiosarcoma",
+      "movement disorder",
+      "spondyloarthropathy",
+      "abscess",
+      "cataract",
+      "liposarcoma",
+      "ciliopathy",
+      "primary cutaneous T-cell non-Hodgkin lymphoma",
+      "peripheral vascular disease",
+      "psychotic disorder",
+      "aortic aneurysm",
+      "serous adenocarcinoma",
+      "chronic pancreatitis",
+      "prostate intraepithelial neoplasia",
+      "severe acute respiratory syndrome",
+      "skin neoplasm",
+      "malignant peripheral nerve sheath tumor",
+      "infectious meningitis",
+      "bone disorder",
+      "alcohol dependence",
+      "psoriatic arthritis",
+      "brain disorder",
+      "hepatitis B virus infection",
+      "autoimmune disease",
+      "congenital heart disease",
+      "necrotizing enterocolitis",
+      "central nervous system cancer",
+      "neuropathy",
+      "Barrett esophagus",
+      "primitive neuroectodermal tumor",
+      "male infertility",
+      "malaria",
+      "immune system disorder",
+      "acne",
+      "essential thrombocythemia",
+      "juvenile idiopathic arthritis",
+      "retinal disorder",
+      "thyroid gland carcinoma",
+      "respiratory system disorder",
+      "migraine disorder",
+      "pulmonary emphysema",
+      "Allergy",
+      "glaucoma",
+      "pancreatitis",
+      "upper aerodigestive tract neoplasm",
+      "endometriosis",
+      "polycystic ovary syndrome",
+      "cervical carcinoma",
+      "periodontitis",
+      "cardiac arrhythmia",
+      "pneumonia",
+      "lung disorder",
+      "benign prostatic hyperplasia",
+      "ulcerative colitis",
+      "leukemia",
+      "colonic neoplasm",
+      "myelodysplastic syndrome",
+      "cirrhosis of liver",
+      "Parkinson disease",
+      "head and neck squamous cell carcinoma",
+      "sarcoma",
+      "metabolic syndrome",
+      "non-small cell lung carcinoma",
+      "diabetes mellitus",
+      "squamous cell carcinoma",
+      "osteoporosis",
+      "melanoma",
+      "Alzheimer disease",
+      "rheumatoid arthritis",
+      "coronary artery disorder",
+      "Down syndrome",
+      "gonorrhea",
+      "cholangiocarcinoma",
+      "dermatomyositis",
+      "stroke disorder",
+      "glioma",
+      "invasive ductal breast carcinoma",
+      "thyroid gland papillary carcinoma",
+      "neoplasm",
+      "autism",
+      "arthritic joint disease",
+      "neuroblastoma",
+      "atrial fibrillation",
+      "esophageal squamous cell carcinoma",
+      "diffuse large B-cell lymphoma",
+      "breast carcinoma",
+      "kidney disorder",
+      "bacterial infectious disease"
     ],
     "cv_fold_diseases": [
-      "oral cavity squamous cell carcinoma",
-      "adenoid cystic carcinoma",
-      "astrocytoma (excluding glioblastoma)",
-      "breast adenocarcinoma",
-      "Burkitt lymphoma",
-      "cardiomyopathy",
-      "congestive heart failure",
-      "diabetic kidney disease",
-      "Infertility",
-      "papillary renal cell carcinoma",
-      "HIV infectious disease"
+      "adenosquamous lung carcinoma + primary ovarian failure + otitis media + carpal tunnel syndrome + ciliopathy + endometriosis + benign prostatic hyperplasia + colonic neoplasm + myelodysplastic syndrome + squamous cell carcinoma + gonorrhea",
+      "congestive heart failure + carcinoid tumor + neuromyelitis optica + Hemolytic anemia + cartilage disease + acute monocytic leukemia + hypotensive disorder + gallstones + spondyloarthropathy + peripheral vascular disease + chronic pancreatitis + infectious meningitis + cirrhosis of liver + metabolic syndrome + rheumatoid arthritis + Down syndrome + invasive ductal breast carcinoma + autism + neuroblastoma",
+      "spinal fracture + portal hypertension + staphylococcus aureus infection + bone disorder + autoimmune disease + congenital heart disease + male infertility + acne + respiratory system disorder + migraine disorder + pneumonia + ulcerative colitis + cholangiocarcinoma + breast carcinoma",
+      "astrocytoma (excluding glioblastoma) + breast adenocarcinoma + bone neoplasm + gastric intestinal type adenocarcinoma + mucinous adenocarcinoma + restless legs syndrome + membranous glomerulonephritis + aortic aneurysm + severe acute respiratory syndrome + hepatitis B virus infection + malaria",
+      "contact dermatitis + follicular thyroid adenoma + animal viral hepatitis + embryonal rhabdomyosarcoma + metastatic prostate carcinoma + nephrotic syndrome + sclerosing cholangitis + alcohol dependence + necrotizing enterocolitis + neuropathy + essential thrombocythemia + upper aerodigestive tract neoplasm + polycystic ovary syndrome + cervical carcinoma + leukemia + melanoma + esophageal squamous cell carcinoma",
+      "type 2 diabetes nephropathy + seasonal allergic rhinitis + antiphospholipid syndrome + sudden cardiac arrest + cerebrovascular disorder + abdominal aortic aneurysm + relapsing-remitting multiple sclerosis + leiomyosarcoma + insomnia + prostate intraepithelial neoplasia + malignant peripheral nerve sheath tumor + psoriatic arthritis + primitive neuroectodermal tumor + retinal disorder + Allergy + cardiac arrhythmia + Parkinson disease + neoplasm + diffuse large B-cell lymphoma",
+      "Burkitt lymphoma + Infertility + papillary renal cell carcinoma + AIDS dementia complex + breast fibrocystic disease + rheumatic disorder + deafness + thyroid gland follicular carcinoma + eye disorder + angiosarcoma + abscess + serous adenocarcinoma + Barrett esophagus + lung disorder + coronary artery disorder",
+      "diabetic kidney disease + monoclonal gammopathy + dental caries + cataract + central nervous system cancer + juvenile idiopathic arthritis + thyroid gland carcinoma + Alzheimer disease + glioma + thyroid gland papillary carcinoma + bacterial infectious disease",
+      "adenoid cystic carcinoma + cardiomyopathy + fibromyalgia + adrenal gland neoplasm + brain aneurysm + transient ischemic attack + movement disorder + liposarcoma + psychotic disorder + skin neoplasm + pulmonary emphysema + glaucoma + head and neck squamous cell carcinoma + sarcoma + diabetes mellitus + dermatomyositis + stroke disorder + arthritic joint disease + atrial fibrillation",
+      "oral cavity squamous cell carcinoma + HIV infectious disease + temporal lobe epilepsy + hypospadias + rectum adenocarcinoma + tauopathy + subarachnoid hemorrhage + primary cutaneous T-cell non-Hodgkin lymphoma + brain disorder + immune system disorder + pancreatitis + periodontitis + non-small cell lung carcinoma + osteoporosis + kidney disorder"
     ]
   },
   "selection": {
@@ -50,37 +195,37 @@
         0.2,
         1
       ],
-      "chosen": 0.01,
+      "chosen": 0.05,
       "cv": [
         {
           "l2": 0.0005,
-          "mean": 0.6873173704577284,
-          "folds": 11
+          "mean": 0.6876471167323968,
+          "folds": 10
         },
         {
           "l2": 0.002,
-          "mean": 0.6873290152239349,
-          "folds": 11
+          "mean": 0.6876945588942156,
+          "folds": 10
         },
         {
           "l2": 0.01,
-          "mean": 0.6877981100983672,
-          "folds": 11
+          "mean": 0.6889803453411851,
+          "folds": 10
         },
         {
           "l2": 0.05,
-          "mean": 0.6876290553139073,
-          "folds": 11
+          "mean": 0.6922882450063723,
+          "folds": 10
         },
         {
           "l2": 0.2,
-          "mean": 0.6814621431089665,
-          "folds": 11
+          "mean": 0.6921128745400926,
+          "folds": 10
         },
         {
           "l2": 1,
-          "mean": 0.6804478055208184,
-          "folds": 11
+          "mean": 0.6875349511445557,
+          "folds": 10
         }
       ]
     },
@@ -89,260 +234,260 @@
       "chosen": {
         "depth": 2,
         "rounds": 100,
-        "lr": 0.12
+        "lr": 0.05
       },
       "cv": [
         {
           "depth": 2,
           "lr": 0.05,
           "rounds": 50,
-          "mean": 0.6954589401687513,
-          "folds": 11
+          "mean": 0.6924855193415201,
+          "folds": 10
         },
         {
           "depth": 2,
           "lr": 0.05,
           "rounds": 100,
-          "mean": 0.6966193115152678,
-          "folds": 11
+          "mean": 0.6934672570080977,
+          "folds": 10
         },
         {
           "depth": 2,
           "lr": 0.05,
           "rounds": 150,
-          "mean": 0.6986478685896688,
-          "folds": 11
+          "mean": 0.6930479258352619,
+          "folds": 10
         },
         {
           "depth": 2,
           "lr": 0.05,
           "rounds": 200,
-          "mean": 0.6984140616976164,
-          "folds": 11
+          "mean": 0.6929476677280232,
+          "folds": 10
         },
         {
           "depth": 2,
           "lr": 0.05,
           "rounds": 250,
-          "mean": 0.6977619992462756,
-          "folds": 11
+          "mean": 0.6926813307737039,
+          "folds": 10
         },
         {
           "depth": 2,
           "lr": 0.05,
           "rounds": 300,
-          "mean": 0.6975983796360385,
-          "folds": 11
+          "mean": 0.6924963058542064,
+          "folds": 10
         },
         {
           "depth": 2,
           "lr": 0.12,
           "rounds": 50,
-          "mean": 0.6945902971324269,
-          "folds": 11
+          "mean": 0.691299304257497,
+          "folds": 10
         },
         {
           "depth": 2,
           "lr": 0.12,
           "rounds": 100,
-          "mean": 0.698737795662296,
-          "folds": 11
+          "mean": 0.692764545880116,
+          "folds": 10
         },
         {
           "depth": 2,
           "lr": 0.12,
           "rounds": 150,
-          "mean": 0.696274862711125,
-          "folds": 11
+          "mean": 0.6925806417048996,
+          "folds": 10
         },
         {
           "depth": 2,
           "lr": 0.12,
           "rounds": 200,
-          "mean": 0.6956486858339962,
-          "folds": 11
+          "mean": 0.6924969441239518,
+          "folds": 10
         },
         {
           "depth": 2,
           "lr": 0.12,
           "rounds": 250,
-          "mean": 0.695790440167348,
-          "folds": 11
+          "mean": 0.6922524752695913,
+          "folds": 10
         },
         {
           "depth": 2,
           "lr": 0.12,
           "rounds": 300,
-          "mean": 0.695440743952595,
-          "folds": 11
+          "mean": 0.6916211460206537,
+          "folds": 10
         },
         {
           "depth": 3,
           "lr": 0.05,
           "rounds": 50,
-          "mean": 0.6946441205964372,
-          "folds": 11
+          "mean": 0.6929637845052674,
+          "folds": 10
         },
         {
           "depth": 3,
           "lr": 0.05,
           "rounds": 100,
-          "mean": 0.6951774194141984,
-          "folds": 11
+          "mean": 0.693143086024816,
+          "folds": 10
         },
         {
           "depth": 3,
           "lr": 0.05,
           "rounds": 150,
-          "mean": 0.6963441583171849,
-          "folds": 11
+          "mean": 0.6926598951739084,
+          "folds": 10
         },
         {
           "depth": 3,
           "lr": 0.05,
           "rounds": 200,
-          "mean": 0.693054327737554,
-          "folds": 11
+          "mean": 0.6922971332685742,
+          "folds": 10
         },
         {
           "depth": 3,
           "lr": 0.05,
           "rounds": 250,
-          "mean": 0.6883438845883952,
-          "folds": 11
+          "mean": 0.691465282354714,
+          "folds": 10
         },
         {
           "depth": 3,
           "lr": 0.05,
           "rounds": 300,
-          "mean": 0.6857872771481065,
-          "folds": 11
+          "mean": 0.6908757346636684,
+          "folds": 10
         },
         {
           "depth": 3,
           "lr": 0.12,
           "rounds": 50,
-          "mean": 0.6902309290995884,
-          "folds": 11
+          "mean": 0.6922059379931171,
+          "folds": 10
         },
         {
           "depth": 3,
           "lr": 0.12,
           "rounds": 100,
-          "mean": 0.6865895245609661,
-          "folds": 11
+          "mean": 0.6911674687644583,
+          "folds": 10
         },
         {
           "depth": 3,
           "lr": 0.12,
           "rounds": 150,
-          "mean": 0.6787226398590499,
-          "folds": 11
+          "mean": 0.6900671957774804,
+          "folds": 10
         },
         {
           "depth": 3,
           "lr": 0.12,
           "rounds": 200,
-          "mean": 0.6777615885964212,
-          "folds": 11
+          "mean": 0.6885861546150325,
+          "folds": 10
         },
         {
           "depth": 3,
           "lr": 0.12,
           "rounds": 250,
-          "mean": 0.6716621854512542,
-          "folds": 11
+          "mean": 0.6866856262623369,
+          "folds": 10
         },
         {
           "depth": 3,
           "lr": 0.12,
           "rounds": 300,
-          "mean": 0.6663830546436558,
-          "folds": 11
+          "mean": 0.6852967429497877,
+          "folds": 10
         },
         {
           "depth": 4,
           "lr": 0.05,
           "rounds": 50,
-          "mean": 0.6860573659569243,
-          "folds": 11
+          "mean": 0.691452550182819,
+          "folds": 10
         },
         {
           "depth": 4,
           "lr": 0.05,
           "rounds": 100,
-          "mean": 0.6809179824792143,
-          "folds": 11
+          "mean": 0.6908905576643298,
+          "folds": 10
         },
         {
           "depth": 4,
           "lr": 0.05,
           "rounds": 150,
-          "mean": 0.6782907786247493,
-          "folds": 11
+          "mean": 0.6895814715588326,
+          "folds": 10
         },
         {
           "depth": 4,
           "lr": 0.05,
           "rounds": 200,
-          "mean": 0.6763129347045701,
-          "folds": 11
+          "mean": 0.6884867264952576,
+          "folds": 10
         },
         {
           "depth": 4,
           "lr": 0.05,
           "rounds": 250,
-          "mean": 0.6719315657988036,
-          "folds": 11
+          "mean": 0.6872887794126045,
+          "folds": 10
         },
         {
           "depth": 4,
           "lr": 0.05,
           "rounds": 300,
-          "mean": 0.6681848777742876,
-          "folds": 11
+          "mean": 0.6858965367214869,
+          "folds": 10
         },
         {
           "depth": 4,
           "lr": 0.12,
           "rounds": 50,
-          "mean": 0.6705561180186276,
-          "folds": 11
+          "mean": 0.6903192332370127,
+          "folds": 10
         },
         {
           "depth": 4,
           "lr": 0.12,
           "rounds": 100,
-          "mean": 0.6625424676278372,
-          "folds": 11
+          "mean": 0.6858900763152118,
+          "folds": 10
         },
         {
           "depth": 4,
           "lr": 0.12,
           "rounds": 150,
-          "mean": 0.6567169570284325,
-          "folds": 11
+          "mean": 0.6819907134764132,
+          "folds": 10
         },
         {
           "depth": 4,
           "lr": 0.12,
           "rounds": 200,
-          "mean": 0.6493219141259593,
-          "folds": 11
+          "mean": 0.6794332739355874,
+          "folds": 10
         },
         {
           "depth": 4,
           "lr": 0.12,
           "rounds": 250,
-          "mean": 0.6429135540878431,
-          "folds": 11
+          "mean": 0.6773015690780982,
+          "folds": 10
         },
         {
           "depth": 4,
           "lr": 0.12,
           "rounds": 300,
-          "mean": 0.624040257337878,
-          "folds": 11
+          "mean": 0.6754306759202244,
+          "folds": 10
         }
       ]
     }
@@ -350,24 +495,24 @@
   "held_out": {
     "L_base": {
       "label": "committed logistic (Task 4 M1), reproduced",
-      "roc_auc": 0.7214,
-      "pr_auc": 0.069,
-      "precision_at_25": 0.24,
-      "recall_at_25": 0.0233
+      "roc_auc": 0.6818,
+      "pr_auc": 0.0583,
+      "precision_at_25": 0.44,
+      "recall_at_25": 0.0021
     },
     "L_tuned": {
-      "label": "standardised converged logistic, L2 0.01 by grouped CV",
-      "roc_auc": 0.715,
-      "pr_auc": 0.0691,
-      "precision_at_25": 0.12,
-      "recall_at_25": 0.0116
+      "label": "standardised converged logistic, L2 0.05 by grouped CV",
+      "roc_auc": 0.6923,
+      "pr_auc": 0.0619,
+      "precision_at_25": 0.44,
+      "recall_at_25": 0.0021
     },
     "GBDT": {
-      "label": "gradient-boosted trees, depth 2 / 100 rounds / lr 0.12 by grouped CV",
-      "roc_auc": 0.7131,
-      "pr_auc": 0.058,
-      "precision_at_25": 0.16,
-      "recall_at_25": 0.0155
+      "label": "gradient-boosted trees, depth 2 / 100 rounds / lr 0.05 by grouped CV",
+      "roc_auc": 0.6962,
+      "pr_auc": 0.0623,
+      "precision_at_25": 0.44,
+      "recall_at_25": 0.0021
     }
   },
   "paired_deltas": {
@@ -376,38 +521,39 @@
         "n_boot_requested": 2000,
         "n_boot_skipped_degenerate": 0,
         "roc_auc": {
-          "delta": -0.0064,
-          "ci_low": -0.0207,
-          "ci_high": 0.0059,
-          "includes_zero": true,
-          "frac_resamples_delta_le_zero": 0.8295,
+          "delta": 0.0105,
+          "ci_low": 0.0082,
+          "ci_high": 0.0124,
+          "includes_zero": false,
+          "frac_resamples_delta_le_zero": 0,
           "n_resamples_used": 2000
         },
         "pr_auc": {
-          "delta": 0.0001,
-          "ci_low": -0.0085,
-          "ci_high": 0.008,
-          "includes_zero": true,
-          "frac_resamples_delta_le_zero": 0.501,
+          "delta": 0.0036,
+          "ci_low": 0.0024,
+          "ci_high": 0.0049,
+          "includes_zero": false,
+          "frac_resamples_delta_le_zero": 0,
           "n_resamples_used": 2000
         }
       },
       "diseases": {
-        "resampling_unit": "disease (cluster)",
-        "n_clusters": 10,
+        "resampling_unit": "independence group (diseases pooled on measured row overlap)",
+        "n_clusters": 148,
+        "n_diseases_before_grouping": 148,
         "n_boot_requested": 2000,
         "roc_auc": {
-          "median_delta": -0.0061,
-          "ci_low": -0.0193,
-          "ci_high": 0.0077,
-          "includes_zero": true,
+          "median_delta": 0.0103,
+          "ci_low": 0.0047,
+          "ci_high": 0.0168,
+          "includes_zero": false,
           "n_resamples_used": 2000
         },
         "pr_auc": {
-          "median_delta": 0.0002,
-          "ci_low": -0.0063,
-          "ci_high": 0.0083,
-          "includes_zero": true,
+          "median_delta": 0.0036,
+          "ci_low": 0.0015,
+          "ci_high": 0.0056,
+          "includes_zero": false,
           "n_resamples_used": 2000
         }
       }
@@ -417,38 +563,39 @@
         "n_boot_requested": 2000,
         "n_boot_skipped_degenerate": 0,
         "roc_auc": {
-          "delta": -0.0082,
-          "ci_low": -0.0286,
-          "ci_high": 0.0099,
-          "includes_zero": true,
-          "frac_resamples_delta_le_zero": 0.81,
+          "delta": 0.0144,
+          "ci_low": 0.0117,
+          "ci_high": 0.0174,
+          "includes_zero": false,
+          "frac_resamples_delta_le_zero": 0,
           "n_resamples_used": 2000
         },
         "pr_auc": {
-          "delta": -0.011,
-          "ci_low": -0.0235,
-          "ci_high": 0.0003,
-          "includes_zero": true,
-          "frac_resamples_delta_le_zero": 0.9725,
+          "delta": 0.004,
+          "ci_low": 0.002,
+          "ci_high": 0.0058,
+          "includes_zero": false,
+          "frac_resamples_delta_le_zero": 0,
           "n_resamples_used": 2000
         }
       },
       "diseases": {
-        "resampling_unit": "disease (cluster)",
-        "n_clusters": 10,
+        "resampling_unit": "independence group (diseases pooled on measured row overlap)",
+        "n_clusters": 148,
+        "n_diseases_before_grouping": 148,
         "n_boot_requested": 2000,
         "roc_auc": {
-          "median_delta": -0.0085,
-          "ci_low": -0.0339,
-          "ci_high": 0.0142,
-          "includes_zero": true,
+          "median_delta": 0.0142,
+          "ci_low": 0.0089,
+          "ci_high": 0.021,
+          "includes_zero": false,
           "n_resamples_used": 2000
         },
         "pr_auc": {
-          "median_delta": -0.0101,
-          "ci_low": -0.0253,
-          "ci_high": 0.0055,
-          "includes_zero": true,
+          "median_delta": 0.0041,
+          "ci_low": 0.0011,
+          "ci_high": 0.0074,
+          "includes_zero": false,
           "n_resamples_used": 2000
         }
       }
@@ -456,12 +603,12 @@
   },
   "recommendation": {
     "L_tuned_vs_L_base": {
-      "ship": false,
-      "reason": "disease-clustered CI includes zero, so the apparent difference is not distinguishable from noise at the level the data supports"
+      "ship": true,
+      "reason": "disease-clustered CI excludes zero and the difference is positive"
     },
     "GBDT_vs_L_base": {
-      "ship": false,
-      "reason": "disease-clustered CI includes zero, so the apparent difference is not distinguishable from noise at the level the data supports"
+      "ship": true,
+      "reason": "disease-clustered CI excludes zero and the difference is positive"
     }
   }
 }

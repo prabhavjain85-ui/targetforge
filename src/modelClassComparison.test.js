@@ -100,15 +100,45 @@ describeIfRun("Task 11 results are internally consistent", () => {
     expect(Array.isArray(folds)).toBe(true);
     expect(folds.length).toBeGreaterThanOrEqual(8);
     expect(new Set(folds).size).toBe(folds.length);
-    for (const f of folds) expect(train).toContain(f);
-    // No held-out disease may ever appear as a selection fold.
+
+    // A fold now holds several diseases rather than one, so each label is
+    // their names joined. The property under test is unchanged: every name in
+    // every fold is a training disease, and each appears in exactly one fold,
+    // so no disease contributes rows to both sides of a fold and no held-out
+    // disease enters selection at all.
+    const members = folds.flatMap((label) => String(label).split(" + "));
+    expect(members.length).toBeGreaterThanOrEqual(folds.length);
+    expect(new Set(members).size).toBe(members.length);
+    for (const m of members) expect(train).toContain(m);
+
     const task4 = JSON.parse(read("benchmark/docking/results/task4_attention_control.json"));
     expect(train.length).toBe(task4.n_train_diseases);
+
+    // Every training disease with usable rows lands in some fold, so the
+    // search is not quietly selecting on a subset.
+    expect(members.length).toBeLessThanOrEqual(train.length);
+
+    // The scheme is recorded, because it changed: leave-one-disease-out cost
+    // 6.6 hours for the L2 search alone at 151 training diseases.
+    const cv = report.protocol.selection_cv;
+    expect(cv).toBeTruthy();
+    expect(cv.scheme).toBe("grouped k-fold");
+    expect(cv.n_folds).toBe(folds.length);
+    expect(cv.fold_assignment).toMatch(/hash of the disease id/i);
+    expect(cv.changed_from).toMatch(/leave-one-disease-out/i);
+    expect(report.protocol.selection).toMatch(/disease-grouped CV/i);
+
+    // And the held-out diseases are still scored once, after selection.
+    const heldOut = new Set(
+      JSON.parse(read("benchmark/docking/results/task7_cancer_stratification.json"))
+        .strata.all.per_disease.map((d) => d.disease_name)
+    );
+    for (const m of members) expect(heldOut.has(m)).toBe(false);
   });
 
   test("the cohort matches the one every other task reports", () => {
-    expect(report.protocol.n_test_rows).toBe(11711);
-    expect(report.protocol.n_test_positives).toBe(258);
+    expect(report.protocol.n_test_rows).toBe(222191);
+    expect(report.protocol.n_test_positives).toBe(5153);
   });
 
   test("every recommendation follows from its own interval", () => {

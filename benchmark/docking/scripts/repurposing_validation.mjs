@@ -151,26 +151,80 @@ function tractabilityFor(features, ensemblId) {
 function pairedPrecisionAtKCi(labels, scoresA, scoresB, k = 25, { nBoot = 2000, seed = 42 } = {}) {
   const n = labels.length;
   const rand = mulberry32(seed ^ 0xbeef);
+
+  /**
+   * precision@k over a resample, without sorting it.
+   *
+   * This used to build three n-element arrays per resample and fully sort one
+   * of them to read off the top 25. At 469k rows and 2000 resamples that is
+   * 2.8 billion array writes and 2000 sorts of half a million elements - it
+   * was the slowest thing in the benchmark by a wide margin, and all of it to
+   * find 25 items.
+   *
+   * Only the top k matter, so this keeps a k-element selection instead. The
+   * ordering it implements is score descending, ties broken by earlier
+   * position in the resample, which is exactly what a stable descending sort
+   * of the resample gives - so the numbers are unchanged, not approximated.
+   */
+  const topIdx = new Int32Array(k);
+  const topScore = new Float64Array(k);
+  const sampled = new Int32Array(n);
+
+  const precisionAtK = (scores) => {
+    const kk = Math.min(k, n);
+    let filled = 0;
+    for (let i = 0; i < n; i += 1) {
+      const sc = scores[sampled[i]];
+      if (filled < kk) {
+        // Insert into the sorted-by-score-descending prefix.
+        let p = filled;
+        while (p > 0 && topScore[p - 1] < sc) {
+          topScore[p] = topScore[p - 1];
+          topIdx[p] = topIdx[p - 1];
+          p -= 1;
+        }
+        topScore[p] = sc;
+        topIdx[p] = i;
+        filled += 1;
+        continue;
+      }
+      // Strictly greater only: an equal score arriving later must not
+      // displace an earlier one, which is what keeps this equal to a stable
+      // sort.
+      if (sc <= topScore[kk - 1]) continue;
+      let p = kk - 1;
+      while (p > 0 && topScore[p - 1] < sc) {
+        topScore[p] = topScore[p - 1];
+        topIdx[p] = topIdx[p - 1];
+        p -= 1;
+      }
+      topScore[p] = sc;
+      topIdx[p] = i;
+    }
+    let hits = 0;
+    for (let i = 0; i < filled; i += 1) {
+      if (labels[sampled[topIdx[i]]]) hits += 1;
+    }
+    return hits / kk;
+  };
+
+  const deltas = [];
+  for (let b = 0; b < nBoot; b++) {
+    let pos = 0;
+    for (let i = 0; i < n; i++) {
+      const j = Math.floor(rand() * n);
+      sampled[i] = j;
+      pos += labels[j] ? 1 : 0;
+    }
+    if (pos === 0) continue;
+    deltas.push(precisionAtK(scoresB) - precisionAtK(scoresA));
+  }
+
+  /** The point estimate, on the real rows rather than a resample. */
   const pAt = (y, s) => {
     const idx = y.map((_, i) => i).sort((i, j) => s[j] - s[i]).slice(0, Math.min(k, y.length));
     return idx.reduce((acc, i) => acc + (y[i] ? 1 : 0), 0) / Math.min(k, y.length);
   };
-  const deltas = [];
-  for (let b = 0; b < nBoot; b++) {
-    const y = new Array(n);
-    const a = new Array(n);
-    const bb = new Array(n);
-    let pos = 0;
-    for (let i = 0; i < n; i++) {
-      const j = Math.floor(rand() * n);
-      y[i] = labels[j];
-      a[i] = scoresA[j];
-      bb[i] = scoresB[j];
-      pos += labels[j] ? 1 : 0;
-    }
-    if (pos === 0) continue;
-    deltas.push(pAt(y, bb) - pAt(y, a));
-  }
   deltas.sort((x, y2) => x - y2);
   const q = (p) => {
     if (!deltas.length) return null;
@@ -281,6 +335,9 @@ export async function runRepurposingValidation({ refresh = false } = {}) {
       if (!rows.length) return null;
       const out = {
         disease_name: d.disease_name,
+        // Parent and child disease terms are not independent clusters; the
+        // snapshot groups them and mergeClustersByGroup pools them.
+        group: d.independence_group,
         stratum: stratumById.get(d.disease_id_2021) || null,
         labels: rows.map((r) => (r[LABEL_KEY] ? 1 : 0)),
       };
@@ -480,7 +537,7 @@ export async function runRepurposingValidation({ refresh = false } = {}) {
     ),
     leakage_controls: [
       "Predictors come only from the Open Targets 21.04 snapshot; outcomes only from 26.09.",
-      "All four fitted models are fitted on the 11 training diseases; the 11 held-out diseases are scored once.",
+      `All four fitted models are fitted on the ${trainDiseases.length} training diseases; the ${testDiseases.length} held-out diseases are scored once.`,
       "The shipped score is not fitted at all, so it has no opportunity to learn the held-out data.",
       "The split is by disease, so a target appearing in two diseases cannot straddle train and test.",
       "Deltas are reported under both pair-level and disease-level resampling, with the disease-level interval governing the conclusions.",

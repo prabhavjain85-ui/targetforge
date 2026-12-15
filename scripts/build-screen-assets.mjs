@@ -27,6 +27,7 @@ import fs from "fs";
 import path from "path";
 import zlib from "zlib";
 import { fileURLToPath } from "url";
+import { execFileSync } from "child_process";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(__dirname, "..");
@@ -74,14 +75,21 @@ const TASK10 = path.join(
 );
 
 const OUT_M1 = path.join(repoRoot, "server", "data", "novelty", "fitted-m1-weights.json");
-const TASK8 = path.join(repoRoot, "benchmark", "docking", "results", "task8_tractability.json");
-const OUT_TRACTABILITY = path.join(
+const TASK3 = path.join(
+  repoRoot,
+  "benchmark",
+  "docking",
+  "results",
+  "task3_novelty_validation.json"
+);
+const OUT_SIMPLEX = path.join(
   repoRoot,
   "server",
   "data",
   "novelty",
-  "fitted-tractability-weights.json"
+  "fitted-simplex-weights.json"
 );
+const TASK8 = path.join(repoRoot, "benchmark", "docking", "results", "task8_tractability.json");
 const OUT_REPURPOSING = path.join(
   repoRoot,
   "server",
@@ -97,88 +105,38 @@ const OUT_EFFORT = path.join(repoRoot, "server", "data", "effort", "pre2021-effo
 const readJson = (p) => JSON.parse(fs.readFileSync(p, "utf8"));
 
 /**
- * Fitted weights for the shipped tractability score (Task 8's M5_known).
+ * The prior-chemistry asset is no longer built.
  *
- * Built from `shippable_runtime_model`, NOT from the headline M3. M3 scores
- * higher but seven of its features (pLI, LOEUF, three DepMap measures, two
- * GTEx measures) exist only in the benchmark feature table, so M3 cannot be
- * computed for a live query at all. M5 is the subset production can actually
- * evaluate.
+ * `buildTractability` emitted the fitted Task 8 M5 weights, and threw rather
+ * than emit them if the model stopped beating the evidence model with an
+ * interval excluding zero. On the 300-disease panel it threw: Open Targets
+ * 21.04 tractability joins 69.0% of the cohort against the 70% join gate, so
+ * the effort features are excluded and M5 is identical to M1 (0.6818 either
+ * way, a gain of 0.0000). The score was withdrawn, so its builder went with
+ * it rather than being left to throw on every build.
  *
- * The figures come from the effort-known rows with nothing imputed, because
- * that is how the score behaves: a target with no Open Targets 21.04
- * tractability record is shown as unknown rather than given a filled-in
- * value. The M1 baseline in `comparators` is refitted on those same rows —
- * comparing against the full-cohort M1 would credit the cohort restriction
- * to the model.
+ * Compound count alone still has a solo held-out ROC-AUC of 0.765, against
+ * 0.772 on the old panel, so the signal is real. What is not supported is a
+ * per-target score built from it at 69% coverage.
  */
-export function buildTractability(task8) {
-  const s = task8.shippable_runtime_model;
-  if (!s) throw new Error("task8 JSON has no shippable_runtime_model block");
-  if (s.error) throw new Error(`task8 shippable model unusable: ${s.error}`);
-  if (!s.fitted?.coefficients) throw new Error("task8 shippable block has no fitted coefficients");
-  const m5 = s.models?.M5_known;
-  const m1 = s.models?.M1_known;
-  if (!m5 || !m1) throw new Error("task8 shippable block is missing M5_known / M1_known metrics");
 
-  const delta = s.paired_delta_M5_vs_M1?.roc_auc;
-  if (!delta) throw new Error("task8 shippable block has no paired delta");
-  if (delta.includes_zero !== false) {
-    // The ship rule, enforced at build time: if the gain stops excluding
-    // zero on a future run, the asset fails to build instead of quietly
-    // shipping a score the data no longer supports.
-    throw new Error(
-      `M5_known no longer beats M1 with an interval excluding zero ` +
-        `(delta ${delta.delta}, CI ${delta.ci_low} to ${delta.ci_high}); refusing to build the asset`
-    );
+
+/** The commit this build ran from, which the asset has to be able to name. */
+function headCommit() {
+  const sha = execFileSync("git", ["rev-parse", "HEAD"], {
+    cwd: repoRoot,
+    encoding: "utf8",
+  }).trim();
+  if (!/^[0-9a-f]{40}$/.test(sha)) {
+    throw new Error(`git rev-parse HEAD returned "${sha}", which is not a commit sha`);
   }
+  return sha;
+}
 
-  return {
-    schemaVersion: 1,
-    id: "tractability-m5",
-    description:
-      "Fitted M5 coefficients: log1p(publication_count) / 8, the eight Open Targets biology datatype scores, and the five Open Targets 21.04 tractability features that record prior medicinal-chemistry effort. Unlike the evidence score, this model DOES contain effort terms — that is where its gain comes from. A target with no tractability record scores null, never zero.",
-    feature_order: s.fitted.featureNames,
-    intercept: s.fitted.intercept,
-    coefficients: s.fitted.coefficients,
-    pub_count_scale: 8.0,
-    // Scales applied to the raw effort values before the dot product, taken
-    // from the CANDIDATES table in tractability_models.mjs.
-    effort_feature_scale: {
-      tract_sm_clinical_precedence: 1,
-      tract_ab_clinical_precedence: 1,
-      tract_sm_predicted_tractable: 1,
-      tract_sm_high_quality_compounds: 0.1,
-      tract_sm_genome_member: 1,
-    },
-    heldOutPerformance: {
-      rocAuc: m5.roc_auc,
-      prAuc: m5.pr_auc,
-      precisionAt25: m5.precision_at_25,
-      recallAt25: m5.recall_at_25,
-      nPairs: s.n_test_rows,
-      nPositives: s.n_test_positives,
-    },
-    coverage: {
-      fractionOfCohort: s.coverage_of_test_cohort,
-      note:
-        "Open Targets 21.04 tractability joined this fraction of the held-out cohort. " +
-        "Targets outside it have unknown prior chemistry and are scored null, not zero: " +
-        "imputing zero would rank an unrecorded target as if no compounds existed for it, " +
-        "which is exactly the group most likely to be mis-ranked.",
-    },
-    comparators: {
-      evidenceModelOnSameRows: m1.roc_auc,
-      fullCohortM3WhichCannotBeShipped: task8.held_out?.models?.M3?.roc_auc ?? null,
-    },
-    gainOverEvidenceModel: {
-      rocAucDelta: delta.delta,
-      ciPairs: [delta.ci_low, delta.ci_high],
-      excludesZero: delta.includes_zero === false,
-    },
-    whatThisIsNot:
-      "Not a measure of biology. Its gain comes from features recording medicinal chemistry already done, so it ranks highest the targets the field has already picked. It is shown alongside the evidence score, never instead of it.",
-  };
+/** Signed three-decimal figure, for asset prose. U+2212 as in the copy. */
+function fmtDelta(x) {
+  const v = Number(x);
+  return `${v < 0 ? "\u2212" : "+"}${Math.abs(v).toFixed(3)}`;
 }
 
 export function buildM1(task4, task7) {
@@ -226,13 +184,21 @@ export function buildM1(task4, task7) {
       prAucSurvivesDiseaseResampling: !task4.clustered_deltas.M1_vs_M0.pr_auc.includes_zero,
     },
     scopeLimit: {
-      verdict: "oncology-scoped",
+      // Read from the run rather than asserted: this was hardcoded
+      // "oncology-scoped" while the verdict the stratification actually
+      // reaches lives in the artifact, and the two can disagree.
+      verdict: task7.verdict_label,
       detail:
         "Task 7 stratified the held-out set: of the diseases contributing data, " +
         `${cancer.n_diseases_with_cohort2_data} were cancers and ` +
-        `${nonCancer.n_diseases_with_cohort2_data} was not. The cancer stratum reproduces the ` +
-        "pooled result and the single non-cancer disease showed no benefit, so this score is " +
-        "an oncology result and generalisation beyond cancer is untested.",
+        `${nonCancer.n_diseases_with_cohort2_data} were not. On the cancers the biology ` +
+        `features add ${fmtDelta(cancer.clustered_deltas.M1_vs_M0.roc_auc.median_delta)} over ` +
+        `publication count; on the non-cancers they add ` +
+        `${fmtDelta(nonCancer.clustered_deltas.M1_vs_M0.roc_auc.median_delta)}, with an interval ` +
+        `that ${nonCancer.clustered_deltas.M1_vs_M0.roc_auc.includes_zero ? "includes" : "excludes"} ` +
+        "zero. So the advantage over counting papers is specific to cancer: outside it the " +
+        "score still ranks, but no better than publication count alone. This is a measured " +
+        "negative, not an absence of evidence.",
       cancerDiseases: cancer.n_diseases_with_cohort2_data,
       nonCancerDiseases: nonCancer.n_diseases_with_cohort2_data,
       nonCancerRocAucM0: nonCancer.models.M0.roc_auc,
@@ -255,6 +221,113 @@ export function buildM1(task4, task7) {
     },
     caveat:
       "Fitted and tested on targets with no approved or clinical drug in 2021, on a panel that is predominantly cancers. Applying it to current Open Targets data is an extrapolation in time; applying it outside oncology is an extrapolation in scope.",
+  };
+}
+
+/**
+ * The progression score's fitted simplex weights, from the Task 3 run.
+ *
+ * This asset was maintained by hand. Its own provenance block named
+ * `validate_novelty_retrospective.mjs` as its generator, which does not write
+ * it, so nothing updated it when the retrospective was rebuilt on 300
+ * diseases: `progressionScore` went on running the 22-disease fit while
+ * /validation and /methodology quoted the new one. A score and the figure
+ * printed next to it have to come from the same run.
+ *
+ * The ship rule is the one this score has always had to meet to be worth
+ * showing: a simplex over biology features with no drug-count term, fitted on
+ * the training diseases, that beats the hand-set weighting it replaced on the
+ * held-out diseases. It throws rather than emitting a model that does not.
+ */
+export function buildSimplex(task3) {
+  const cohort = task3.cohort2_globally_undrugged_first_in_class;
+  const held = cohort?.held_out_test;
+  const weights = task3.weights_comparison?.fitted_simplex_cohort2;
+  if (!held || !weights) {
+    throw new Error("task3 JSON has no cohort-2 held-out test or fitted simplex weights");
+  }
+
+  const fitted = held.predictors?.fitted_biology_simplex;
+  const handSet = held.predictors?.biology_signal_handset;
+  const pub = held.predictors?.baseline_publication_count;
+  const genetic = held.predictors?.baseline_genetic_only;
+  for (const [name, p] of Object.entries({ fitted, handSet, pub, genetic })) {
+    if (!p || typeof p.roc_auc !== "number") {
+      throw new Error(`task3 cohort-2 held-out test is missing the ${name} predictor`);
+    }
+  }
+
+  if (!(fitted.roc_auc > handSet.roc_auc)) {
+    throw new Error(
+      `Fitted simplex scores ${fitted.roc_auc} against ${handSet.roc_auc} for the hand-set ` +
+        "weighting it replaces, so there is nothing to ship. Do not emit a fitted model that " +
+        "does not beat the formula it is meant to replace."
+    );
+  }
+
+  // A drug-count term here would make the progression score a restatement of
+  // prior effort, which is the failure the whole retrospective exists to catch.
+  const BIOLOGY_ONLY = /drug|compound|tract|pub_count/i;
+  for (const k of Object.keys(weights)) {
+    if (BIOLOGY_ONLY.test(k)) {
+      throw new Error(`Simplex weight "${k}" is not a biology feature; refusing to ship it.`);
+    }
+  }
+
+  const litShare = weights.literature ?? 0;
+
+  return {
+    schemaVersion: 1,
+    id: "progression-simplex-cohort2",
+    description:
+      "Fitted simplex weights over the eight Open Targets biology features, used by progressionScore. Contains no drug-count term.",
+    provenance: {
+      releasePair: `${task3.historical_release} -> ${task3.current_release}`,
+      yearsElapsed: task3.years_elapsed,
+      cohort:
+        "cohort 2 — targets with drugCount_2021 == 0 (first-in-class progression)",
+      diseases: {
+        total: task3.n_diseases,
+        training: task3.n_train_diseases,
+        heldOut: task3.n_test_diseases,
+      },
+      heldOut: {
+        pairs: held.n_total,
+        positives: held.n_positives,
+        baseRate: held.prevalence,
+      },
+      generatedAt: task3.generated_at,
+      // scripts/build-validation-provenance.mjs reads these three fields and
+      // throws if any is missing, because /validation prints the commit it
+      // was generated from. A build that cannot name its commit must fail
+      // here rather than emit an asset that breaks that chain downstream.
+      producedByCommit: headCommit(),
+      sourceFiles: [
+        "benchmark/docking/results/task3_novelty_validation.json",
+        "benchmark/docking/TASK3_NOVELTY_VALIDATION.md",
+      ],
+      // The script that produced the figures, not the one that packages
+      // them: /validation prints this as the provenance of its numbers, and
+      // the numbers come from the retrospective run. The packaging step is
+      // recorded separately so both are traceable.
+      generator: "benchmark/docking/scripts/validate_novelty_retrospective.mjs",
+      packagedBy: "scripts/build-screen-assets.mjs",
+    },
+    heldOutPerformance: {
+      rocAuc: fitted.roc_auc,
+      prAuc: fitted.pr_auc,
+      precisionAt25: fitted.precision_at_25,
+      comparators: {
+        publicationCountAlone: pub.roc_auc,
+        handSetBiologySignal: handSet.roc_auc,
+        geneticAssociationAlone: genetic.roc_auc,
+      },
+    },
+    caveat:
+      `Literature carries ${litShare.toFixed(2)} of the simplex, so this model behaves largely ` +
+      `as a publication-count proxy; publication count alone scores ${pub.roc_auc.toFixed(3)} ` +
+      `against this model's ${fitted.roc_auc.toFixed(3)}.`,
+    weights,
   };
 }
 
@@ -754,6 +827,7 @@ function main() {
   const task7 = readJson(TASK7);
   const m1 = buildM1(task4, task7);
   let ok = writeIfChanged(OUT_M1, m1, { check });
+  ok = writeIfChanged(OUT_SIMPLEX, buildSimplex(readJson(TASK3)), { check }) && ok;
 
   // Only built when Task 10 actually recommended a fitted model.
   if (fs.existsSync(TASK10)) {
@@ -763,21 +837,6 @@ function main() {
       "[screen-assets] task10 result absent; skipping fitted-repurposing-weights.json " +
         "(run benchmark/docking/scripts/repurposing_validation.mjs)\n"
     );
-  }
-
-  // Only built when Task 8's shippable block exists AND still clears the
-  // ship rule; buildTractability throws rather than emitting a score the
-  // measurement no longer supports.
-  if (fs.existsSync(TASK8)) {
-    const task8 = readJson(TASK8);
-    if (task8.shippable_runtime_model?.fitted) {
-      ok = writeIfChanged(OUT_TRACTABILITY, buildTractability(task8), { check }) && ok;
-    } else {
-      process.stderr.write(
-        "[screen-assets] task8 has no shippable_runtime_model.fitted block; skipping " +
-          "fitted-tractability-weights.json (re-run benchmark/docking/scripts/tractability_models.mjs)\n"
-      );
-    }
   }
 
   const burdenPresent = fs.existsSync(BURDEN) && fs.existsSync(MAPPING);

@@ -518,7 +518,7 @@ export default function MethodologyPage() {
                   A logistic model fitted on {MEASURED.cohort.trainingDiseases} training diseases and evaluated on{" "}
                   {MEASURED.cohort.heldOutDiseases} held out: ROC-AUC{" "}
                   <strong>{MEASURED.progression.roc}</strong> (PR-AUC {MEASURED.progression.pr}), precision@25{" "}
-                  {MEASURED.progression.precisionAt25} — about 3 true positives in a top-25 list. The fitted
+                  {MEASURED.progression.precisionAt25} — about 9 true positives in a top-25 list. The fitted
                   weights put {MEASURED.literatureSimplexWeight} of the simplex on the literature feature, so this
                   behaves largely as a publication-count proxy; publication count alone scores{" "}
                   {MEASURED.publications.roc}.
@@ -556,12 +556,19 @@ export default function MethodologyPage() {
                 {MEASURED.attention.deltaRocCiPairs} resampling pairs).
               </p>
               <p className="section-text">
-                That is weaker than it looks. The held-out rows cluster into {MEASURED.cancerStratification.heldOutCancers}{" "}
-                cancers plus one non-cancer disease rather than being independent, and resampling whole diseases
-                widens the interval to {MEASURED.attention.deltaRocCiDiseases} — still excluding zero, but barely
-                — while the PR-AUC interval becomes {MEASURED.attention.deltaPrCiDiseases}, which includes zero.
-                The gain in ranking holds; the gain in precision among the rare positives does not. Source:{" "}
-                <code>{VALIDATION_SOURCES.task4Md}</code>.
+                The held-out rows are not independent: they pool into {MEASURED.cohort.independenceGroups}{" "}
+                independence groups by measured candidate-row overlap. Resampling those groups rather than pairs
+                gives {MEASURED.attention.deltaRocCiDiseases} ROC-AUC and {MEASURED.attention.deltaPrCiDiseases}{" "}
+                PR-AUC — both still excluding zero, which the 22-disease panel&apos;s PR-AUC interval did not.
+                That panel also put the ROC-AUC gain at more than three times what 300 diseases measure, so the
+                figure above is the smaller and better-supported one.
+              </p>
+              <p className="section-text">
+                The biology features <strong>alone</strong> are worse than counting papers, not better:{" "}
+                {MEASURED.attention.biologyOnlyDelta} (95% CI {MEASURED.attention.biologyOnlyCiDiseases}{" "}
+                resampling independence groups), an interval clear of zero. On the 22-disease panel they ranked
+                above publication count, and that ordering was read as the biology carrying signal of its own.
+                It does not. Source: <code>{VALIDATION_SOURCES.task4Md}</code>.
               </p>
             </div>
 
@@ -580,71 +587,76 @@ export default function MethodologyPage() {
                 figure, because most held-out pairs are cancer.
               </p>
               <p className="section-text">
-                Whether it holds outside cancer is <strong>underpowered to tell</strong>, which is the answer
-                rather than a hedge. Only {MEASURED.cancerStratification.nonCancerDiseases} held-out disease is
-                non-cancer: {MEASURED.cancerStratification.nonCancerPairs} pairs with{" "}
-                {MEASURED.cancerStratification.nonCancerPositives} positives. On it the biology features do not
-                help — {MEASURED.cancerStratification.nonCancerDelta} (95% CI{" "}
-                {MEASURED.cancerStratification.nonCancerCi}, including zero) — and{" "}
-                <strong>
-                  publication count alone scores higher there (
-                  {MEASURED.cancerStratification.nonCancerPublicationsOnly} against{" "}
-                  {MEASURED.cancerStratification.nonCancerPublicationsPlusBiology})
-                </strong>
-                . No disease-level interval is reported for that stratum, because resampling one disease would
-                produce something that looks like a measurement and is not one. Settling this needs more
-                non-cancer diseases in the panel. Source: <code>{VALIDATION_SOURCES.task7Json}</code>.
+                Outside cancer it <strong>does not hold</strong>, and that is now measured rather than
+                underpowered. The {MEASURED.cancerStratification.nonCancerDiseases} held-out non-cancers carry{" "}
+                {MEASURED.cancerStratification.nonCancerPairs} pairs and{" "}
+                {MEASURED.cancerStratification.nonCancerPositives} positives, and on them the biology features add{" "}
+                {MEASURED.cancerStratification.nonCancerDelta} (95% CI {MEASURED.cancerStratification.nonCancerCi}),
+                which includes zero: {MEASURED.cancerStratification.nonCancerPublicationsOnly} for publication
+                count alone against {MEASURED.cancerStratification.nonCancerPublicationsPlusBiology} with the
+                biology added. That is enough data to have found the cancer stratum&apos;s{" "}
+                {MEASURED.cancerStratification.cancerDelta} had it been there.
+              </p>
+              <p className="section-text">
+                So the earlier <em>untested outside oncology</em> is withdrawn. It is tested, and negative. The
+                22-disease panel had one non-cancer held-out disease with 22 positives, which could settle nothing;
+                this one has {MEASURED.cancerStratification.nonCancerDiseases}. Source:{" "}
+                <code>{VALIDATION_SOURCES.task7Json}</code>.
               </p>
             </div>
 
             <div style={{ marginTop: 24, marginBottom: 20 }}>
               <h3 style={{ fontSize: 16, fontWeight: 600, color: "var(--text)", marginBottom: 8 }}>
-                Gene properties add nothing; prior chemistry is what predicts
+                Gene properties make it worse; the prior-chemistry score was withdrawn
               </h3>
               <p className="section-text">
                 Five more pre-2021 feature groups were tested on the same cohort and split: Open Targets 21.04
                 tractability, ChEMBL protein class, gnomAD v2.1.1 pLI and LOEUF, DepMap 21Q2 CRISPR essentiality,
-                and GTEx v8 expression selectivity. Everything together reaches ROC-AUC{" "}
+                and GTEx v8 expression selectivity. Three groups were dropped for joining under{" "}
+                {MEASURED.tractability.joinRateGate} of targets, Open Targets tractability among them: it joins{" "}
+                {MEASURED.tractability.tractabilityJoinRate} on this panel, where on the 22-disease panel it
+                cleared the gate. Everything that joined reaches ROC-AUC{" "}
                 <strong>{MEASURED.tractability.everything}</strong> (PR-AUC {MEASURED.tractability.everythingPr},
                 precision@25 {MEASURED.tractability.everythingPrecisionAt25}), a gain of{" "}
                 {MEASURED.tractability.gainOverPublications} over publication count (95% CI{" "}
                 {MEASURED.tractability.gainOverPublicationsCi}).
               </p>
               <p className="section-text">
-                None of that gain is biology. Keeping only properties of the gene itself — pLI, LOEUF, three
-                DepMap measures, two GTEx measures — gives {MEASURED.tractability.genePropertiesOnly} against{" "}
-                {MEASURED.attention.publicationsPlusBiology} without them: a paired difference of{" "}
+                With the effort features excluded at the gate, what remains is properties of the gene itself — pLI,
+                LOEUF, three DepMap measures, two GTEx measures — and they make the ranking{" "}
+                <strong>worse</strong>: {MEASURED.tractability.genePropertiesOnly} against{" "}
+                {MEASURED.attention.publicationsPlusBiology} without them, a paired difference of{" "}
                 <strong>{MEASURED.tractability.genePropertyDelta}</strong> (95% CI{" "}
-                {MEASURED.tractability.genePropertyCi}), which includes zero. The best single gene property is pLI
-                at {MEASURED.tractability.bestGeneProperty}; DepMap essentiality and GTEx selectivity sit at
-                chance.
+                {MEASURED.tractability.genePropertyCi}; {MEASURED.tractability.genePropertyCiDiseases} resampling
+                diseases), an interval that excludes zero. On the 22-disease panel this difference spanned zero and
+                the conclusion was that they add nothing; 300 diseases conclude against them. The best single
+                gene property is pLI at {MEASURED.tractability.bestGeneProperty}; DepMap essentiality and GTEx
+                selectivity sit at chance.
               </p>
               <p className="section-text">
-                The whole gain comes from one feature: the number of high-quality compounds that already existed
-                for the target in 2021, which alone scores{" "}
-                <strong>{MEASURED.tractability.compoundCount}</strong> — better than any model in the report. It
-                is not publication count again (R² {MEASURED.tractability.compoundCountAttentionR2} against
-                attention, {MEASURED.tractability.compoundCountResidualised} residualised), but it is not biology
-                either: it records medicinal chemistry already done.{" "}
-                A score <em>is</em> now shipped on this result — the <strong>prior-chemistry column</strong> on the
-                discovery page — but not the {MEASURED.tractability.everything} model above. Seven of that model&apos;s
-                features (pLI, LOEUF, three DepMap measures, two GTEx measures) exist only in the benchmark feature
-                table and cannot be computed for a live query, so what ships is the runtime-available subset:
-                held-out ROC-AUC <strong>{MEASURED.tractability.shipped.roc}</strong> against{" "}
-                {MEASURED.tractability.shipped.evidenceModelSameRows} for the evidence model refitted on the same
-                rows, a gain of {MEASURED.tractability.shipped.gain} (95% CI {MEASURED.tractability.shipped.gainCi}).
-                Measured on the {MEASURED.tractability.shipped.coverage} of targets with a tractability record
-                ({MEASURED.tractability.shipped.heldOutPairsScored} pairs,{" "}
-                {MEASURED.tractability.shipped.heldOutPositives} positives), with nothing imputed.
+                The compound-count signal is still there. The number of high-quality compounds that already
+                existed for the target in 2021 scores <strong>{MEASURED.tractability.compoundCount}</strong> on
+                its own, close to what the 22-disease panel measured — but only on the{" "}
+                {MEASURED.tractability.tractabilityJoinRate} of targets that have a record, which is below the
+                coverage gate this benchmark applies to every feature before it may enter a fitted model.
               </p>
               <p className="section-text">
-                The original objection has not gone away, and it decides how the score is presented. A target with a
-                hundred compounds and no drug is one the field has already picked, so this score ranks highest the
-                targets a user could have found without it. It is therefore a separate column, never folded into the
-                evidence ranking, and a target with no tractability record reads <strong>unknown rather than
-                zero</strong> — imputing zero would score an unrecorded target as though no compounds existed for
-                it, flattering precisely the understudied targets this app is most used to look at. The neglect
-                screen deliberately inverts this signal and is unchanged. Source:{" "}
+                A prior-chemistry score <em>did</em> ship on the 22-disease panel, as a column on the discovery
+                page, where the effort features cleared the gate and beat the evidence model refitted on the same
+                rows with an interval excluding zero. It no longer does. With the effort features excluded, the
+                runtime model contains exactly the evidence model&apos;s features and the measured gain is{" "}
+                <strong>zero to four decimal places</strong>. The score, its
+                column and its copy were <strong>withdrawn</strong> rather than reshipped on a lowered gate: the
+                signal is real, so lowering the gate to recover it would have been choosing the threshold that
+                keeps the result.
+              </p>
+              <p className="section-text">
+                The original objection is the second reason the gate was not lowered. A target with a hundred
+                compounds and no drug is one the field has already picked, so a score led by compound count ranks
+                highest the targets a user could have found without it, and ranks an understudied target last by
+                construction. The neglect screen still uses prior chemistry, but only as a{" "}
+                <strong>filter</strong> and never as a positive term, and a target with no tractability record is
+                excluded there rather than counted as having no chemistry. Source:{" "}
                 <code>{VALIDATION_SOURCES.task8Json}</code>.
               </p>
             </div>
@@ -962,7 +974,7 @@ export default function MethodologyPage() {
             </h3>
             <p className="section-text">
               This is the first limitation of the screen, not a footnote to it. The evidence model is validated on
-              cancers ({MEASURED.cancerStratification.heldOutCancers} of the 10 contributing held-out diseases),
+              cancers ({MEASURED.cancerStratification.heldOutCancers} of the {MEASURED.cohort.heldOutDiseases} held-out diseases),
               while India&apos;s recorded burden is mostly not cancer: malignant neoplasms are{" "}
               {MEASURED.cancerStratification.indiaCancerShareOfDalys} of total DALYs. So the screen&apos;s
               intended use — a high-burden Indian disease — is largely outside the range where its ranking was

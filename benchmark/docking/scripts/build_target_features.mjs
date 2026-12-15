@@ -27,7 +27,9 @@
  *
  *   DepMap Public 21Q2 — figshare article 14541774, published 2021-05-05. This
  *     is inside May 2021, not after it, and the brief permits a release no later
- *     than 21Q2. Provides CRISPR gene effect. 15 of the 22 diseases are cancers,
+ *     than 21Q2. Provides CRISPR gene effect. A large share of the panel's
+ *     diseases are cancers (the split is in
+ *     `benchmark/docking/data/disease_cancer_labels.json`),
  *     so this is on topic.
  *
  *   GTEx v8 — analysis freeze 2017-06-05 (the date is in the filename), median

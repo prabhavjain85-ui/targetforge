@@ -203,7 +203,16 @@ describe("every quoted figure traces to a benchmark artifact", () => {
     // targets passing decoy sanity checks, and quoting it on the methodology
     // page while /validation quoted Task 2 is exactly how the two pages came
     // to state different values for the same quantity.
-    const SUPERSEDED = ["0.583", "0.777", "0.684", "0.407"];
+    // 0.407 was on this list and has been taken off it, which is a weakening
+    // of the guard and so is argued for rather than just done: on the
+    // 300-disease panel Task 4 measures the literature feature's R-squared
+    // against publication count at 0.407, and the attention-control section
+    // quotes it. Two different quantities now round to the same three
+    // decimals, so a blanket ban on the string would ban a figure that does
+    // trace. The check below keeps the ban and adds the one exception, pinned
+    // to the section and the artifact value it comes from, so a Task 1 number
+    // reappearing elsewhere is still caught.
+    const SUPERSEDED = ["0.583", "0.777", "0.684"];
     const validationBodies = VALIDATION_SECTIONS.map((x) => x.body).join(" ");
     const offenders = [];
     for (const v of SUPERSEDED) {
@@ -211,6 +220,15 @@ describe("every quoted figure traces to a benchmark artifact", () => {
       if (validationBodies.includes(v)) offenders.push(`validation: ${v}`);
     }
     expect(offenders).toEqual([]);
+
+    const litR2 = task4.residualised.find((r) => r.feature === "literature")
+      .regression_on_log1p_pub_count.r2;
+    expect(Number(litR2.toFixed(3))).toBe(0.407);
+    const attention = VALIDATION_SECTIONS.find((x) => x.id === "attention-control");
+    for (const other of VALIDATION_SECTIONS.filter((x) => x.id !== "attention-control")) {
+      expect(other.body).not.toContain("0.407");
+    }
+    expect(attention.body).toContain("(R² 0.407)");
   });
 
   test("provenance names the commit and the generation dates", () => {
@@ -226,26 +244,30 @@ describe("/validation page figures trace to committed artifacts", () => {
   const round3 = (x) => Number(Number(x).toFixed(3));
 
   test("target score figures match the Task 3 run", () => {
-    expect(round3(c2.predictors.novelty_v2_current.roc_auc)).toBe(0.637);
-    expect(round3(c2.predictors.novelty_v2_current.pr_auc)).toBe(0.038);
-    expect(round3(c2.predictors.fitted_biology_simplex.roc_auc)).toBe(0.708);
-    expect(round3(c2.predictors.fitted_biology_simplex.pr_auc)).toBe(0.052);
-    expect(round3(c2.predictors.baseline_publication_count.roc_auc)).toBe(0.667);
-    expect(round3(c2.predictors.baseline_publication_count.pr_auc)).toBe(0.057);
-    expect(round3(c2.predictors.baseline_genetic_only.roc_auc)).toBe(0.5);
-    expect(c2.n_total).toBe(11711);
-    expect(c2.n_positives).toBe(258);
+    expect(round3(c2.predictors.novelty_v2_current.roc_auc)).toBe(0.61);
+    expect(round3(c2.predictors.novelty_v2_current.pr_auc)).toBe(0.033);
+    expect(round3(c2.predictors.fitted_biology_simplex.roc_auc)).toBe(0.675);
+    expect(round3(c2.predictors.fitted_biology_simplex.pr_auc)).toBe(0.051);
+    expect(round3(c2.predictors.baseline_publication_count.roc_auc)).toBe(0.666);
+    expect(round3(c2.predictors.baseline_publication_count.pr_auc)).toBe(0.053);
+    // Genetic association alone reads 0.485 on this cohort. It was 0.500 and
+    // is still chance; the point the copy makes does not depend on which side
+    // of 0.5 it lands, and it is quoted as measured rather than rounded to the
+    // tidier value.
+    expect(round3(c2.predictors.baseline_genetic_only.roc_auc)).toBe(0.485);
+    expect(c2.n_total).toBe(222191);
+    expect(c2.n_positives).toBe(5153);
     // and the same figures appear in the copy shown to users
-    for (const n of ["0.637", "0.038", "0.708", "0.052", "0.667", "0.057", "0.500", "11,711", "258", "2.2%"]) {
+    for (const n of ["0.610", "0.033", "0.675", "0.051", "0.666", "0.053", "0.485", "222,191", "5,153", "2.3%"]) {
       expect(validationCopy).toContain(n);
     }
   });
 
   test("the removed formula is reported with its below-chance figures", () => {
-    expect(round3(c1.predictors.novelty_v1_hyperbolic.roc_auc)).toBe(0.361);
-    expect(round3(c1.predictors.baseline_inv_drug_count.roc_auc)).toBe(0.129);
-    expect(validationCopy).toContain("0.361");
-    expect(validationCopy).toContain("0.129");
+    expect(round3(c1.predictors.novelty_v1_hyperbolic.roc_auc)).toBe(0.337);
+    expect(round3(c1.predictors.baseline_inv_drug_count.roc_auc)).toBe(0.106);
+    expect(validationCopy).toContain("0.337");
+    expect(validationCopy).toContain("0.106");
     expect(validationCopy).toMatch(/below chance/i);
     expect(validationCopy).toMatch(/has been removed/i);
   });
@@ -295,16 +317,23 @@ describe("Target Discovery chips quote the validated figures", () => {
   test("each chip carries its held-out metric", () => {
     // Scoped to both cohorts, and named for the direction it actually runs in.
     expect(SCORE_CHIPS.understudy).toMatch(
-      /Evidence strength score — held-out ROC-AUC 0[.]637 on targets with no existing drug, 0[.]555 across all targets [(]PR-AUC 0[.]038 [/] 0[.]030[)]/
+      /Evidence strength score — held-out ROC-AUC 0[.]610 on targets with no existing drug, 0[.]533 across all targets [(]PR-AUC 0[.]033 [/] 0[.]024[)]/
     );
     expect(SCORE_CHIPS.understudy).toMatch(/not a novelty score/);
-    expect(SCORE_CHIPS.progression).toMatch(/Progression score — held-out ROC-AUC 0\.708 \(PR-AUC 0\.052\), precision@25 0\.12/);
-    expect(SCORE_CHIPS.publications).toMatch(/Publication count — held-out ROC-AUC 0\.667 \(PR-AUC 0\.057\)/);
+    expect(SCORE_CHIPS.progression).toMatch(/Progression score — held-out ROC-AUC 0\.675 \(PR-AUC 0\.051\), precision@25 0\.36/);
+    expect(SCORE_CHIPS.publications).toMatch(/Publication count — held-out ROC-AUC 0\.666 \(PR-AUC 0\.053\)/);
+    // The chips interpolate from MEASURED now instead of carrying literals,
+    // which is what these regexes really guard: that the rendered string still
+    // reads as a sentence with the right figures in it.
+    expect(SCORE_CHIPS.understudy).toContain("148 held-out diseases");
+    expect(SCORE_CHIPS.progression).toContain("151 training diseases");
   });
 
   test("precision@25 on the chip matches the artifact", () => {
     const fitted = task3.cohort2_globally_undrugged_first_in_class.held_out_test.predictors.fitted_biology_simplex;
-    expect(Number(fitted.precision_at_25.toFixed(2))).toBe(0.12);
+    expect(Number(fitted.precision_at_25.toFixed(2))).toBe(0.36);
+    // 0.36 of 25 is 9, so the chip says 9 where it used to say 3 at 0.12.
+    expect(SCORE_CHIPS.progression).toMatch(/about 9 true positives/);
   });
 
   test("the table renders the chips and links them to /validation", () => {
@@ -362,15 +391,29 @@ describe("Task 4 attention control figures trace to the committed run", () => {
   const round = (x, d = 3) => Number(Number(x).toFixed(d));
 
   test("the three nested models match the artifact", () => {
-    expect(round(h.models.M0.roc_auc)).toBe(0.667);
-    expect(round(h.models.M1.roc_auc)).toBe(0.721);
-    expect(round(h.models.M2.roc_auc)).toBe(0.683);
-    expect(round(h.models.M0.pr_auc)).toBe(0.057);
-    expect(round(h.models.M1.pr_auc)).toBe(0.069);
-    expect(round(h.models.M2.pr_auc)).toBe(0.049);
-    for (const n of ["0.667", "0.721", "0.683", "0.057", "0.069", "0.049"]) {
+    expect(round(h.models.M0.roc_auc)).toBe(0.666);
+    expect(round(h.models.M1.roc_auc)).toBe(0.682);
+    expect(round(h.models.M2.roc_auc)).toBe(0.621);
+    expect(round(h.models.M0.pr_auc)).toBe(0.053);
+    expect(round(h.models.M1.pr_auc)).toBe(0.058);
+    expect(round(h.models.M2.pr_auc)).toBe(0.037);
+    for (const n of ["0.666", "0.682", "0.621", "0.053", "0.058", "0.037"]) {
       expect(section.body).toContain(n);
     }
+  });
+
+  test("biology alone now ranks below publication count, and the page says so", () => {
+    // On the 22-disease panel M2 beat M0 and that ordering was quoted as the
+    // biology carrying signal of its own. On 300 diseases it is reversed with
+    // an interval clear of zero, so the page has to state the reversal rather
+    // than quietly drop the earlier claim.
+    const m2 = task4.clustered_deltas.M2_vs_M0.roc_auc;
+    expect(h.models.M2.roc_auc).toBeLessThan(h.models.M0.roc_auc);
+    expect(m2.includes_zero).toBe(false);
+    expect(m2.median_delta).toBeLessThan(0);
+    expect(round(m2.median_delta)).toBe(-0.045);
+    expect(section.body).toContain("−0.045");
+    expect(section.body).toMatch(/WORSE than counting papers/);
   });
 
   test("M0 reproduces the Task 3 publication-count baseline", () => {
@@ -380,60 +423,74 @@ describe("Task 4 attention control figures trace to the committed run", () => {
       task3.cohort2_globally_undrugged_first_in_class.held_out_test.predictors
         .baseline_publication_count.roc_auc;
     expect(round(h.models.M0.roc_auc)).toBe(round(task3Pub));
-    expect(h.n_total).toBe(11711);
-    expect(h.n_positives).toBe(258);
+    expect(h.n_total).toBe(222191);
+    expect(h.n_positives).toBe(5153);
   });
 
   test("the paired delta and its CI are committed, as the acceptance requires", () => {
-    expect(round(paired.roc_auc.delta)).toBe(0.054);
-    expect(round(paired.roc_auc.ci_low)).toBe(0.021);
-    expect(round(paired.roc_auc.ci_high)).toBe(0.089);
-    expect(round(paired.pr_auc.delta)).toBe(0.012);
-    expect(round(paired.pr_auc.ci_low)).toBe(0.001);
-    expect(round(paired.pr_auc.ci_high)).toBe(0.025);
+    expect(round(paired.roc_auc.delta)).toBe(0.016);
+    expect(round(paired.roc_auc.ci_low)).toBe(0.01);
+    expect(round(paired.roc_auc.ci_high)).toBe(0.022);
+    expect(round(paired.pr_auc.delta)).toBe(0.005);
+    expect(round(paired.pr_auc.ci_low)).toBe(0.002);
+    expect(round(paired.pr_auc.ci_high)).toBe(0.008);
     expect(paired.roc_auc.includes_zero).toBe(false);
   });
 
   test("the page reports the weaker clustered interval, not only the pair-level one", () => {
-    // Anti-hype: the stricter test must be on the page, including the part of it
-    // that fails. PR-AUC does not survive disease-level resampling.
-    expect(clustered.pr_auc.includes_zero).toBe(true);
-    expect(section.body).toContain("0.003");
-    expect(section.body).toContain("0.112");
-    expect(section.body).toMatch(/includes zero/i);
-    expect(section.body).toMatch(/does\s+not/i);
+    // The stricter test must be on the page. On the 22-disease panel the
+    // PR-AUC interval included zero and the page said so; on 300 it does not,
+    // so what this guard enforces is that the clustered interval is quoted at
+    // all, and that the resampling unit is independence groups rather than
+    // diseases - overlapping held-out diseases are not independent clusters.
+    expect(clustered.roc_auc.includes_zero).toBe(false);
+    expect(clustered.pr_auc.includes_zero).toBe(false);
+    expect(clustered.n_clusters).toBe(147);
+    expect(clustered.resampling_unit).toMatch(/independence group/i);
+    expect(section.body).toContain("0.005");
+    expect(section.body).toContain("0.027");
+    expect(section.body).toContain("147 independence groups");
   });
 
   test("the headline finding is governed by the conservative bootstrap", () => {
     const md = read("benchmark/docking/TASK4_ATTENTION_CONTROL.md");
     expect(task4.finding).toMatch(/ranking signal beyond attention/i);
-    expect(task4.finding).toMatch(/PR-AUC does not survive/i);
+    // On the 22-disease panel the finding had to say PR-AUC did not survive
+    // disease resampling. On 300 it does, so what the finding must still do is
+    // report the clustered interval alongside the pair-level one and state the
+    // M2 result against itself rather than only the favourable comparison.
+    expect(task4.finding).toMatch(/resampling whole diseases/i);
+    expect(task4.finding).toMatch(/PR-AUC holds under disease resampling/i);
+    expect(task4.finding).toMatch(/biology features ALONE/);
+    expect(task4.finding).toMatch(/do not beat publication count/i);
     expect(md).toContain(task4.finding);
   });
 
   test("residualisation shows only literature is attention-driven", () => {
     const byKey = Object.fromEntries(task4.residualised.map((r) => [r.feature, r]));
-    expect(round(byKey.literature.regression_on_log1p_pub_count.r2)).toBe(0.34);
-    // The next largest is rna_expression at 0.0701; the copy names that value
-    // rather than claiming a bound the data does not support.
+    expect(round(byKey.literature.regression_on_log1p_pub_count.r2)).toBe(0.407);
+    // The next largest is rna_expression; the copy names that value rather
+    // than claiming a bound the data does not support.
     const others = Object.keys(byKey)
       .filter((k) => k !== "literature")
       .map((k) => byKey[k].regression_on_log1p_pub_count.r2);
     expect(Math.max(...others)).toBe(byKey.rna_expression.regression_on_log1p_pub_count.r2);
-    expect(round(byKey.rna_expression.regression_on_log1p_pub_count.r2)).toBe(0.07);
+    expect(round(byKey.rna_expression.regression_on_log1p_pub_count.r2)).toBe(0.044);
     expect(Math.max(...others)).toBeLessThan(0.1);
-    expect(section.body).toContain("RNA expression at 0.070");
-    expect(round(byKey.somatic_mutation.held_out_roc_auc_residual)).toBe(0.709);
-    expect(round(byKey.somatic_mutation.held_out_roc_auc_raw)).toBe(0.564);
-    expect(section.body).toContain("0.340");
-    expect(section.body).toContain("0.709");
+    expect(section.body).toContain("RNA expression at 0.044");
+    expect(round(byKey.somatic_mutation.held_out_roc_auc_residual)).toBe(0.683);
+    expect(round(byKey.somatic_mutation.held_out_roc_auc_raw)).toBe(0.529);
+    expect(section.body).toContain("0.407");
+    expect(section.body).toContain("0.683");
   });
 
   test("nothing in the run is fitted on the held-out diseases", () => {
-    expect(task4.n_train_diseases).toBe(11);
-    expect(task4.n_test_diseases).toBe(11);
+    expect(task4.n_train_diseases).toBe(151);
+    expect(task4.n_test_diseases).toBe(148);
     expect(task4.historical_release).toMatch(/21\.04/);
-    expect(task4.leakage_controls.join(" ")).toMatch(/fitted on the 11 training diseases/i);
+    expect(task4.leakage_controls.join(" ")).toMatch(
+      /fitted on the 151 training diseases/i
+    );
   });
 });
 
@@ -513,54 +570,97 @@ describe("Task 8 tractability figures trace to the committed run", () => {
   const round = (x, d = 3) => Number(Number(x).toFixed(d));
 
   test("the four models match the artifact", () => {
-    expect(round(h.models.M0.roc_auc)).toBe(0.667);
-    expect(round(h.models.M1.roc_auc)).toBe(0.721);
-    expect(round(h.models.M3.roc_auc)).toBe(0.807);
-    expect(round(h.models.M4.roc_auc)).toBe(0.719);
-    expect(round(h.models.M3.pr_auc)).toBe(0.146);
-    expect(round(h.models.M3.precision_at_25)).toBe(0.44);
-    for (const n of ["0.667", "0.721", "0.807", "0.719", "0.146", "0.440"]) {
+    expect(round(h.models.M0.roc_auc)).toBe(0.666);
+    expect(round(h.models.M1.roc_auc)).toBe(0.682);
+    expect(round(h.models.M3.roc_auc)).toBe(0.666);
+    expect(round(h.models.M4.roc_auc)).toBe(0.666);
+    expect(round(h.models.M3.pr_auc)).toBe(0.06);
+    expect(round(h.models.M3.precision_at_25)).toBe(0.36);
+    for (const n of ["0.666", "0.682", "0.060", "0.360"]) {
       expect(section.body).toContain(n);
     }
   });
 
-  test("M3 beats M0 and the page says so", () => {
+  test("M3 and M4 are the same model, because the effort features are excluded", () => {
+    // Not a coincidence worth glossing over: the five Open Targets tractability
+    // features fall below the join gate on this panel, so "everything" and
+    // "gene properties only" contain the same features. If they ever differ
+    // again it means the effort features are back in, and the section's whole
+    // argument changes with them.
+    expect(h.models.M3.roc_auc).toBe(h.models.M4.roc_auc);
+    expect(h.models.M3.pr_auc).toBe(h.models.M4.pr_auc);
+    const effort = task8.join_rates.filter((j) => j.feature.startsWith("tract_"));
+    expect(effort.length).toBeGreaterThan(0);
+    for (const j of effort) {
+      expect(j.included_in_model).toBe(false);
+      expect(j.join_rate).toBeLessThan(task8.min_join_rate);
+    }
+    expect(section.body).toMatch(/now the same model/i);
+  });
+
+  test("M3 no longer beats M0, and the page says so rather than dropping it", () => {
+    // This was +0.140 with an interval well clear of zero, on the 22-disease
+    // panel where the effort features were in the model. With them excluded
+    // the difference is zero to three decimals and the interval spans it.
     const d = task8.paired_deltas.M3_vs_M0.roc_auc;
-    expect(round(d.delta)).toBe(0.14);
-    expect(d.includes_zero).toBe(false);
-    expect(section.body).toContain("+0.140");
-    expect(section.body).toContain("+0.100");
-    expect(section.body).toContain("+0.181");
-  });
-
-  test("the gene-property features add nothing, and that is the headline", () => {
-    // The result that governs how this run should be read: M4 keeps only gene
-    // properties and does not improve on M1.
-    const d = task8.paired_deltas.M4_vs_M1.roc_auc;
+    expect(round(d.delta)).toBe(0);
     expect(d.includes_zero).toBe(true);
-    expect(round(d.delta)).toBe(-0.002);
-    expect(task8.promotion.gene_property_features_add_nothing).toBe(true);
-    expect(task8.finding).toMatch(/No gene-property feature tested here predicts/i);
-    expect(section.body).toContain("−0.002");
+    expect(task8.clustered_deltas.M3_vs_M0.roc_auc.includes_zero).toBe(true);
+    expect(section.body).toContain("+0.000");
+    expect(section.body).toContain("−0.008 to +0.009");
     expect(section.body).toMatch(/includes zero/i);
-    expect(section.body).toMatch(/add nothing/i);
   });
 
-  test("the gain is attributed to the compound-count feature", () => {
-    expect(round(task8.solo_held_out_roc_auc.tract_sm_high_quality_compounds)).toBe(0.772);
-    expect(round(task8.solo_held_out_roc_auc.pli)).toBe(0.621);
-    expect(task8.feature_kinds.effort).toContain("tract_sm_high_quality_compounds");
+  test("the gene-property features make it worse, and that is the headline", () => {
+    // Stronger than the earlier null, and in the same direction: M4 keeps only
+    // gene properties and is significantly WORSE than M1. "Add nothing" would
+    // now be the generous reading rather than the measured one.
+    const d = task8.paired_deltas.M4_vs_M1.roc_auc;
+    expect(d.includes_zero).toBe(false);
+    expect(d.delta).toBeLessThan(0);
+    expect(round(d.delta)).toBe(-0.016);
+    expect(task8.clustered_deltas.M3_vs_M1.roc_auc.includes_zero).toBe(false);
+    expect(task8.finding).toMatch(
+      /No public pre-2021 feature set tested here predicts clinical progression beyond attention/i
+    );
+    expect(section.body).toContain("−0.016");
+    expect(section.body).toMatch(/make the ranking worse/i);
+    expect(section.body).toMatch(/excludes zero/i);
+  });
+
+  test("compound count still carries the signal, below the gate", () => {
+    // The feature did not stop working - it stopped being usable. Both facts
+    // have to be on the page, because stating only the first would read as a
+    // reason to lower the gate.
+    expect(round(task8.solo_held_out_roc_auc.tract_sm_high_quality_compounds)).toBe(0.765);
+    expect(round(task8.solo_held_out_roc_auc.pli)).toBe(0.601);
+    // feature_kinds lists what entered the model, so the effort list is empty
+    // here. The effort/biology distinction still has to be visible somewhere,
+    // or "the gain is not biology" becomes unfalsifiable: it is in the solo
+    // table and the join rates, which is what is checked.
+    expect(task8.feature_kinds.effort).toEqual([]);
     expect(task8.feature_kinds.biology).toContain("pli");
     expect(task8.feature_kinds.biology).not.toContain("tract_sm_high_quality_compounds");
-    expect(section.body).toContain("0.772");
-    expect(section.body).toContain("0.621");
+    const hq = task8.join_rates.find((j) => j.feature === "tract_sm_high_quality_compounds");
+    expect(hq.join_rate).toBeLessThan(task8.min_join_rate);
+    expect(hq.included_in_model).toBe(false);
+    expect(section.body).toContain("0.765");
+    expect(section.body).toContain("0.601");
+    expect(section.body).toContain("69.0%");
   });
 
-  test("the criterion is met yet nothing was promoted, with the reason recorded", () => {
-    expect(task8.promotion.criterion_met).toBe(true);
+  test("the criterion is not met, nothing is promoted, and the score was withdrawn", () => {
+    expect(task8.promotion.criterion_met).toBe(false);
     expect(task8.promotion.promoted_to_production).toBe(false);
-    expect(task8.promotion.note).toMatch(/Goodhart/i);
-    expect(section.body).toMatch(/no score was\s+promoted/i);
+    expect(section.body).toMatch(/were withdrawn/i);
+    expect(section.body).toMatch(/rather than reshipped on a lowered gate/i);
+    // And the withdrawal is recorded where the score used to be built, not
+    // left as a silent deletion.
+    const novelty = read("server/noveltyScore.js");
+    expect(novelty).toMatch(/withdrawn, not refactored/i);
+    expect(novelty).not.toMatch(/function tractabilitySignal/);
+    expect(read("scripts/build-screen-assets.mjs")).not.toMatch(/function buildTractability/);
+    expect(fs.existsSync("server/data/novelty/fitted-tractability-weights.json")).toBe(false);
   });
 
   test("every feature carries a vintage predating the cutoff", () => {
@@ -598,9 +698,9 @@ describe("Task 8 tractability figures trace to the committed run", () => {
   });
 
   test("fitting never touches the held-out diseases", () => {
-    expect(task8.n_train_diseases).toBe(11);
-    expect(task8.n_test_diseases).toBe(11);
-    expect(task8.leakage_controls.join(" ")).toMatch(/fitted on the 11 training diseases/i);
+    expect(task8.n_train_diseases).toBe(151);
+    expect(task8.n_test_diseases).toBe(148);
+    expect(task8.leakage_controls.join(" ")).toMatch(/fitted on the 151 training diseases/i);
     expect(task8.leakage_controls.join(" ")).toMatch(/training-set medians/i);
   });
 });
@@ -643,94 +743,137 @@ describe("Task 7 cancer stratification figures trace to the committed run", () =
   const round = (x, d = 3) => Number(Number(x).toFixed(d));
 
   test("the labelling is committed, complete and self-consistent", () => {
-    expect(labels.diseases.length).toBe(22);
-    expect(labels.counts.cancer).toBe(15);
-    expect(labels.counts.non_cancer).toBe(7);
+    expect(labels.diseases.length).toBe(300);
+    expect(labels.counts.cancer).toBe(111);
+    expect(labels.counts.non_cancer).toBe(189);
+    expect(labels.counts.total).toBe(labels.counts.cancer + labels.counts.non_cancer);
     const tally = labels.diseases.reduce(
       (a, d) => ((a[d.stratum] = (a[d.stratum] || 0) + 1), a),
       {}
     );
     expect(tally.cancer).toBe(labels.counts.cancer);
     expect(tally.non_cancer).toBe(labels.counts.non_cancer);
-    // Every disease carries a reason, so the labelling can be argued with.
+    // The labelling is no longer 22 hand judgements with a written rationale
+    // each; it is derived from the Open Targets therapeutic area, so what has
+    // to be checkable is the derivation input, present on every row.
     for (const d of labels.diseases) {
-      expect(d.rationale.length).toBeGreaterThan(5);
+      expect(Array.isArray(d.therapeutic_areas_2021)).toBe(true);
       expect(["cancer", "non_cancer"]).toContain(d.stratum);
+      expect(d.disease_id_2021).toMatch(/^[A-Z]+_\d+$/);
     }
   });
 
+  test("the derivation still reproduces the 22 hand labels it replaced", () => {
+    // The hand labelling is kept as a check on the rule rather than deleted:
+    // if deriving from MONDO_0045024 ever stops reproducing those 22, the
+    // build fails rather than silently relabelling the panel.
+    const check = labels.derivation_check;
+    expect(check).toBeTruthy();
+    expect(check.n_hand_labels).toBe(22);
+    expect(check.n_reproduced).toBe(22);
+    expect(check.disagreements).toEqual([]);
+  });
+
   test("stratum counts match the artifact", () => {
-    expect(task7.strata.cancer.n_diseases_with_cohort2_data).toBe(9);
-    expect(task7.strata.cancer.n_total).toBe(10308);
-    expect(task7.strata.cancer.n_positives).toBe(236);
-    expect(task7.strata.non_cancer.n_diseases_in_split).toBe(2);
-    expect(task7.strata.non_cancer.n_diseases_with_cohort2_data).toBe(1);
-    expect(task7.strata.non_cancer.n_total).toBe(1403);
-    expect(task7.strata.non_cancer.n_positives).toBe(22);
-    for (const n of ["10,308", "236", "1,403", "22"]) {
+    expect(task7.strata.cancer.n_diseases_with_cohort2_data).toBe(59);
+    expect(task7.strata.cancer.n_total).toBe(111248);
+    expect(task7.strata.cancer.n_positives).toBe(2258);
+    expect(task7.strata.non_cancer.n_diseases_in_split).toBe(89);
+    expect(task7.strata.non_cancer.n_diseases_with_cohort2_data).toBe(89);
+    expect(task7.strata.non_cancer.n_total).toBe(110943);
+    expect(task7.strata.non_cancer.n_positives).toBe(2895);
+    for (const n of ["111,248", "2,258", "110,943", "2,895"]) {
       expect(section.body).toContain(n);
     }
   });
 
-  test("the cancer stratum reproduces the pooled Task 4 result", () => {
+  test("the cancer stratum carries the pooled Task 4 result", () => {
     const c = task7.strata.cancer.paired_deltas.M1_vs_M0.roc_auc;
-    expect(round(c.delta)).toBe(0.057);
+    expect(round(c.delta)).toBe(0.045);
     expect(c.includes_zero).toBe(false);
     expect(task7.strata.cancer.clustered_deltas.M1_vs_M0.roc_auc.includes_zero).toBe(false);
-    // Within a whisker of the pooled +0.054 from Task 4.
+    // On the 22-disease panel the cancer delta and the pooled delta were within
+    // a whisker of each other, because nearly every held-out pair was cancer.
+    // On this panel the strata are the same size, so the pooled figure is a
+    // blend and the cancer stratum is several times larger than it. Asserting
+    // the old near-equality would now be asserting the wrong relationship.
     const pooled = task4.paired_deltas.M1_vs_M0.roc_auc.delta;
-    expect(Math.abs(c.delta - pooled)).toBeLessThan(0.01);
-    expect(section.body).toContain("+0.057");
-    expect(section.body).toContain("+0.054");
+    expect(c.delta).toBeGreaterThan(pooled * 2);
+    expect(section.body).toContain("+0.044");
+    expect(section.body).toContain("+0.016");
   });
 
-  test("no disease-level interval is manufactured for the one-disease stratum", () => {
-    // The acceptance explicitly allows "underpowered to tell" and forbids
-    // inventing a CI to avoid it.
-    expect(task7.strata.non_cancer.clustered_deltas).toBeNull();
-    expect(task7.strata.non_cancer.clustered_withheld_reason).toMatch(/would produce an interval/i);
+  test("the withholding rule is still enforced, now that both strata clear it", () => {
+    // The 22-disease panel had one non-cancer disease, so its clustered
+    // interval was withheld and the page said so. Both strata now clear the
+    // threshold, so what is checked is that the rule still exists and that
+    // each stratum reporting an interval genuinely has the clusters for it.
     expect(task7.min_clusters_for_ci).toBeGreaterThanOrEqual(4);
-    expect(section.body).toMatch(/no disease-level interval is reported/i);
+    for (const key of ["cancer", "non_cancer"]) {
+      const st = task7.strata[key];
+      if (st.clustered_deltas === null) {
+        expect(st.n_diseases_with_cohort2_data).toBeLessThan(task7.min_clusters_for_ci);
+        expect(st.clustered_withheld_reason).toMatch(/would produce an interval/i);
+      } else {
+        expect(st.clustered_deltas.M1_vs_M0.n_clusters).toBeGreaterThanOrEqual(
+          task7.min_clusters_for_ci
+        );
+      }
+    }
   });
 
-  test("the verdict is 'underpowered to tell' and says so plainly", () => {
-    expect(task7.verdict_label).toBe("underpowered to tell");
-    expect(task7.verdict).toMatch(/^\*\*Underpowered to tell\.\*\*/);
-    expect(section.body).toMatch(/underpowered to tell/i);
+  test("the verdict is 'oncology-specific', tested rather than untested", () => {
+    // This was "underpowered to tell" on one non-cancer disease. With 89 of
+    // them the comparison is powered and comes out including zero, so the
+    // verdict is a measured negative. The page must not keep describing it as
+    // an absence of evidence, which reads as a weaker claim than it is.
+    expect(task7.verdict_label).toBe("oncology-specific");
+    expect(task7.verdict).toMatch(/^\*\*Oncology-specific\.\*\*/);
+    expect(task7.verdict).toMatch(/tested, and negative/i);
+    expect(task7.strata.non_cancer.clustered_deltas.M1_vs_M0.roc_auc.includes_zero).toBe(true);
+    expect(section.body).toMatch(/does not hold/i);
+    expect(section.body).toMatch(/tested, and\s+negative/i);
+    expect(section.body).not.toMatch(/underpowered to tell/i);
   });
 
   test("the non-cancer point estimates are reported without being spun", () => {
     const sm = task7.somatic_mutation_residualised;
-    expect(round(sm.cancer)).toBe(0.708);
-    expect(round(sm.non_cancer)).toBe(0.73);
-    expect(round(sm.all)).toBe(0.709);
-    // The non-cancer number happens to favour generalisation; the copy must
-    // say it cannot establish that, not lean on it.
-    expect(section.body).toContain("0.708");
-    expect(section.body).toContain("0.730");
-    expect(section.body).toMatch(/cannot establish/i);
-    expect(section.body).toMatch(/not as a comparison/i);
+    expect(round(sm.cancer)).toBe(0.715);
+    expect(round(sm.non_cancer)).toBe(0.666);
+    expect(round(sm.all)).toBe(0.683);
+    // Read from Task 4's artifact rather than copied into this one, which is
+    // what it was: a literal 0.709 that outlived the run it came from.
+    const t4som = task4.residualised.find((r) => r.feature === "somatic_mutation");
+    expect(sm.task4_pooled_reference).toBe(t4som.held_out_roc_auc_residual);
+    // The residual still ranks outside cancer; the copy must say that is not
+    // evidence the biology features add anything there.
+    expect(section.body).toContain("0.715");
+    expect(section.body).toContain("0.666");
+    expect(section.body).toMatch(/is not evidence/i);
   });
 
-  test("the one non-cancer disease shows no benefit, and the page says so", () => {
+  test("the non-cancer stratum shows no benefit, and the page says so", () => {
     const d = task7.strata.non_cancer.paired_deltas.M1_vs_M0.roc_auc;
     expect(d.includes_zero).toBe(true);
-    expect(round(d.delta)).toBe(-0.008);
-    expect(round(task7.strata.non_cancer.models.M0.roc_auc)).toBe(0.73);
-    expect(round(task7.strata.non_cancer.models.M1.roc_auc)).toBe(0.722);
-    expect(section.body).toContain("−0.008");
-    expect(section.body).toContain("0.722");
+    expect(round(d.delta)).toBe(0.003);
+    expect(round(task7.strata.non_cancer.models.M0.roc_auc)).toBe(0.666);
+    expect(round(task7.strata.non_cancer.models.M1.roc_auc)).toBe(0.669);
+    expect(section.body).toContain("+0.003");
+    expect(section.body).toContain("0.669");
+    expect(section.body).toMatch(/includes zero/i);
   });
 
   test("the Task 4 section now carries the oncology scope limit", () => {
     const t4 = VALIDATION_SECTIONS.find((s) => s.id === "attention-control");
     expect(t4.body).toMatch(/oncology result/i);
-    expect(t4.body).toContain("15 cancers");
-    expect(t4.body).toContain("9 of the 11 held-out diseases");
+    expect(t4.body).toContain("111 cancers");
+    expect(t4.body).toContain("59 of the 148 held-out diseases");
   });
 
   test("models are fitted on the full training set, not per stratum", () => {
-    expect(task7.models_fitted_on).toMatch(/full 11-disease training set/i);
+    // Interpolated from the snapshot, not written out: this field said
+    // "11-disease" on a 151-disease run.
+    expect(task7.models_fitted_on).toMatch(/full 151-disease training set/i);
     expect(task7.leakage_controls.join(" ")).toMatch(/No stratum is fitted on its own held-out data/i);
     expect(task7.leakage_controls.join(" ")).toMatch(/only the disease name/i);
   });
@@ -751,74 +894,100 @@ describe("Task 8 residualised features and per-stratum contribution", () => {
     }
   });
 
-  test("compound count is not a publication-count proxy, and the report says so", () => {
-    // This is the correction Table 7 forced: R2 against attention is ~0, and the
-    // feature survives residualisation, so it is independent signal rather than
-    // attention measured twice. It is still effort, not biology.
-    const hq = byFeature("tract_sm_high_quality_compounds");
-    expect(round(hq.regression_on_log1p_pub_count.r2)).toBe(0.002);
-    expect(round(hq.held_out_roc_auc_residual)).toBe(0.699);
-    expect(hq.kind).toBe("effort");
-    expect(task8.finding).toMatch(/NOT a restatement of publication count/i);
-    expect(task8.finding).toMatch(/is still no/i);
-    expect(task8.finding).toMatch(/prior human effort/i);
+  test("no residual is reported for a feature the gate excluded", () => {
+    // The residualisation table used to carry compound count, with an R2 near
+    // zero against attention and a residual AUC of its own. Those figures are
+    // not in this run: the feature is below the join gate, so it is not fitted
+    // and not residualised. Asserting the old numbers would be asserting
+    // against a file that no longer contains them, and quoting them on the
+    // page would be quoting a measurement this panel did not make.
+    expect(byFeature("tract_sm_high_quality_compounds")).toBeUndefined();
+    for (const r of task8.residualised) {
+      expect(r.kind).toBe("biology");
+      const j = task8.join_rates.find((x) => x.feature === r.feature);
+      expect(j.included_in_model).toBe(true);
+    }
+    const section = VALIDATION_SECTIONS.find((s) => s.id === "tractability-features");
+    expect(section.body).not.toMatch(/residualised against attention it still/i);
   });
 
   test("DepMap contribution is reported per stratum, as Task 7 requires", () => {
     expect(task8.cancer_labels_source).toBe("benchmark/docking/data/disease_cancer_labels.json");
     const c = task8.per_stratum.cancer;
     const n = task8.per_stratum.non_cancer;
-    expect(c.n_total).toBe(10308);
-    expect(n.n_total).toBe(1403);
+    expect(c.n_total).toBe(111248);
+    expect(n.n_total).toBe(110943);
     for (const key of ["depmap_mean_gene_effect", "depmap_frac_dependent_lines", "depmap_common_essential"]) {
       expect(Number.isFinite(c.solo_held_out_roc_auc[key])).toBe(true);
       expect(Number.isFinite(n.solo_held_out_roc_auc[key])).toBe(true);
     }
   });
 
-  test("the tractability gain holds on the cancers and is withheld on one disease", () => {
+  test("the gene properties help a little on cancers and hurt outside them", () => {
+    // Same shape as Task 7's finding, on a different feature set: a small
+    // positive inside oncology and a clear negative outside it. The non-cancer
+    // stratum no longer has its interval withheld - it has 89 diseases.
     const c = task8.per_stratum.cancer.paired_deltas.M3_vs_M1.roc_auc;
-    expect(round(c.delta)).toBe(0.083);
+    expect(round(c.delta)).toBe(0.012);
     expect(c.includes_zero).toBe(false);
-    // One non-cancer disease: pair-level interval includes zero, and no
-    // disease-level interval is offered at all.
     const n = task8.per_stratum.non_cancer.paired_deltas.M3_vs_M1.roc_auc;
-    expect(n.includes_zero).toBe(true);
-    expect(task8.per_stratum.non_cancer.clustered_withheld).toBeTruthy();
+    expect(round(n.delta)).toBe(-0.041);
+    expect(n.includes_zero).toBe(false);
+    expect(task8.per_stratum.non_cancer.n_diseases).toBe(89);
   });
 
-  test("M3 beats M1 under disease-level resampling, which permits but does not compel shipping", () => {
-    // The brief's gate for a production change.
-    expect(task8.clustered_deltas.M3_vs_M1.roc_auc.includes_zero).toBe(false);
-    expect(task8.promotion.criterion_met).toBe(true);
-    // And nothing shipped anyway, for the reason recorded.
+  test("M3 is beaten by M1 under disease-level resampling, and nothing shipped", () => {
+    // The brief's gate for a production change, now failed in the other
+    // direction: the clustered interval excludes zero and the sign is negative.
+    const d = task8.clustered_deltas.M3_vs_M1.roc_auc;
+    expect(d.includes_zero).toBe(false);
+    expect(d.median_delta).toBeLessThan(0);
+    expect(task8.promotion.criterion_met).toBe(false);
     expect(task8.promotion.promoted_to_production).toBe(false);
-    expect(task8.promotion.note).toMatch(/Goodhart/i);
   });
 });
 
-describe("the tractability section no longer calls compound count an attention proxy", () => {
-  // The page said "attention is just measured better in compounds than in
-  // papers" until Table 7 showed R2 0.002 against publication count. The claim
-  // was wrong in the direction that made the story tidier, so it was corrected.
+describe("the tractability section reports the withdrawal, not a shipped score", () => {
+  // This block used to guard against the page calling compound count an
+  // attention proxy - the claim it made before Table 7 measured R2 0.002
+  // against publication count. There is no longer a residualisation of that
+  // feature to quote, because the gate excludes it, so what the page has to
+  // get right is different: that the score is gone, why, and that the signal
+  // being real is stated as a reason not to lower the gate rather than as a
+  // reason to.
   const section = VALIDATION_SECTIONS.find((s) => s.id === "tractability-features");
 
-  test("it states the independence rather than the proxy claim", () => {
-    expect(section.body).not.toMatch(/measured better in compounds than in papers/i);
-    expect(section.body).toMatch(/not simply publication count again/i);
-    expect(section.body).toContain("0.002");
-    expect(section.body).toContain("0.699");
-    expect(section.body).toMatch(/independent predictor/i);
+  test("it states the join gate before any model figure", () => {
+    const gateAt = section.body.search(/joining under 70%/i);
+    const firstModelAt = section.body.search(/Publication count alone: ROC-AUC/);
+    expect(gateAt).toBeGreaterThan(-1);
+    expect(firstModelAt).toBeGreaterThan(-1);
+    expect(gateAt).toBeLessThan(firstModelAt);
   });
 
-  test("it still says the feature is not biology and nothing was promoted", () => {
-    expect(section.body).toMatch(/what it is not is biology/i);
-    expect(section.body).toMatch(/no score was promoted/i);
+  test("it says the score was withdrawn and the gate was not lowered", () => {
+    expect(section.body).toMatch(/were withdrawn/i);
+    expect(section.body).toMatch(/rather than reshipped on a lowered gate/i);
+    expect(section.body).not.toMatch(/a prior-chemistry score IS now shipped/i);
+    expect(section.body).not.toMatch(/the prior-chemistry column/i);
+  });
+
+  test("it still says the feature is effort rather than biology", () => {
+    expect(section.body).toMatch(/ranks highest\s+the targets you could have found without it/i);
+    expect(section.body).toMatch(/last by construction/i);
+  });
+
+  test("no surface still renders a prior-chemistry score", () => {
+    expect(SCORE_CHIPS.tractability).toBeUndefined();
+    expect(MEASURED.tractability.shipped).toBeUndefined();
+    const discovery = read("src/TargetDiscoveryPage.jsx");
+    expect(discovery).not.toMatch(/tractabilityScore/);
+    expect(discovery).not.toMatch(/Prior chemistry/);
   });
 
   test("it carries the per-stratum result", () => {
-    expect(section.body).toContain("+0.083");
-    expect(section.body).toContain("9 held-out cancers");
+    expect(section.body).toContain("+0.012");
+    expect(section.body).toContain("59 held-out cancers");
   });
 });
 
@@ -894,7 +1063,13 @@ describe("neglect screen strings trace to committed artifacts", () => {
     expect(limitations.validationPanel.cancerDiseases).toBe(
       task7.strata.cancer.n_diseases_with_cohort2_data
     );
-    expect(limitations.validationPanel.contributingDiseases).toBe(10);
+    expect(limitations.validationPanel.contributingDiseases).toBe(
+      task7.strata.cancer.n_diseases_with_cohort2_data +
+        task7.strata.non_cancer.n_diseases_with_cohort2_data
+    );
+    expect(limitations.validationPanel.nonCancerDiseases).toBe(
+      task7.strata.non_cancer.n_diseases_with_cohort2_data
+    );
     expect(limitations.validationPanel.nonCancerRocAucPubCountOnly).toBe(
       round(task7.strata.non_cancer.models.M0.roc_auc).toFixed(3)
     );
@@ -1506,12 +1681,12 @@ describe("/methodology and /validation never state the same quantity differently
    * simplex weight to 0.018 while the artifact and the sweep spec say 0.0175.
    */
   const SHARED_QUANTITIES = [
-    { label: "understudy ROC (undrugged)", value: MEASURED.understudy.rocUndrugged, variants: ["0.64", "0.6370"] },
-    { label: "progression ROC", value: MEASURED.progression.roc, variants: ["0.71", "0.7080"] },
-    { label: "publication-count ROC", value: MEASURED.publications.roc, variants: ["0.67", "0.6670"] },
-    { label: "biology + publications ROC", value: MEASURED.attention.publicationsPlusBiology, variants: ["0.72"] },
-    { label: "compound count ROC", value: MEASURED.tractability.compoundCount, variants: ["0.77"] },
-    { label: "removed novelty formula ROC", value: MEASURED.removedNoveltyFormula.roc, variants: ["0.36"] },
+    { label: "understudy ROC (undrugged)", value: MEASURED.understudy.rocUndrugged, variants: ["0.61", "0.6098"] },
+    { label: "progression ROC", value: MEASURED.progression.roc, variants: ["0.6751"] },
+    { label: "publication-count ROC", value: MEASURED.publications.roc, variants: ["0.6657"] },
+    { label: "biology + publications ROC", value: MEASURED.attention.publicationsPlusBiology, variants: ["0.6818"] },
+    { label: "compound count ROC", value: MEASURED.tractability.compoundCount, variants: ["0.7648"] },
+    { label: "removed novelty formula ROC", value: MEASURED.removedNoveltyFormula.roc, variants: ["0.3371"] },
     { label: "heuristic-v2 ROC", value: MEASURED.compoundTriage.heuristicV2, variants: ["0.52"] },
     { label: "Tanimoto ROC", value: MEASURED.compoundTriage.tanimoto, variants: ["0.66"] },
     { label: "repurposing ROC", value: MEASURED.repurposing.shipped, variants: ["0.91"] },
@@ -1537,10 +1712,16 @@ describe("/methodology and /validation never state the same quantity differently
 
   test("the genetic simplex weight is stated identically, not re-rounded", () => {
     // The specific drift this rule exists to catch.
-    expect(MEASURED.geneticAlone.simplexWeight).toBe("0.0175");
+    expect(MEASURED.geneticAlone.simplexWeight).toBe("0.0121");
     const bothSurfaces = `${PAGE_TEXT}\n${validationText}`;
-    expect(bothSurfaces).toContain("0.0175");
-    expect(bothSurfaces).not.toContain("0.018 on genetic");
+    expect(bothSurfaces).toContain("0.0121");
+    expect(bothSurfaces).not.toContain("0.012 on genetic");
+    // Both weights are quoted at the artifact's own precision on both
+    // surfaces, which is the drift this test exists for: 0.0175 became 0.018
+    // on one page once, and four-decimal weights are where that happens.
+    const t3w = task3.weights_comparison.fitted_simplex_cohort2;
+    expect(MEASURED.geneticAlone.simplexWeight).toBe(String(t3w.genetic_association));
+    expect(MEASURED.literatureSimplexWeight).toBe(String(t3w.literature));
   });
 
   test("the site descriptor and target-discovery copy are shared, not duplicated", () => {
@@ -1587,20 +1768,24 @@ describe("the methodology page no longer contradicts itself", () => {
     expect(PAGE_TEXT).toContain(MEASURED.attention.deltaRoc);
     expect(PAGE_TEXT).toContain(MEASURED.attention.deltaRocCiDiseases);
     expect(PAGE_TEXT).toContain(MEASURED.cancerStratification.nonCancerPublicationsOnly);
-    expect(PAGE_TEXT).toMatch(/underpowered to tell/i);
+    // "Underpowered to tell" was the honest answer on one non-cancer disease.
+    // With 89 it is a measured negative, and the page must not keep the
+    // weaker-sounding phrasing that reads as an absence of evidence.
+    expect(PAGE_TEXT).not.toMatch(/underpowered to tell/i);
+    expect(PAGE_TEXT).toMatch(/does not hold/i);
+    expect(PAGE_TEXT).toContain(MEASURED.cancerStratification.nonCancerDelta);
     expect(PAGE_TEXT).toContain(MEASURED.tractability.genePropertyDelta);
     expect(PAGE_TEXT).toContain(MEASURED.tractability.compoundCount);
-    // A prior-chemistry score IS now shipped on the Task 8 result. What the
-    // page must still do is name the objection that kept it unshipped for so
-    // long, and say how the presentation answers it — a separate column
-    // rather than folded into the evidence ranking, and unknown rather than
-    // zero for a target with no tractability record.
-    expect(PAGE_TEXT).toMatch(/prior-chemistry column/i);
+    // The prior-chemistry score was withdrawn when its features fell below
+    // the join gate. The page must say so, must not still advertise a column
+    // that no longer renders, and must keep the objection that is now the
+    // second reason the gate was not lowered to bring the score back.
+    expect(PAGE_TEXT).toMatch(/was withdrawn|were withdrawn|withdrawn/i);
     expect(PAGE_TEXT).toMatch(/already picked/i);
-    expect(PAGE_TEXT).toMatch(/unknown rather than\s*zero/i);
-    expect(PAGE_TEXT).toContain(MEASURED.tractability.shipped.roc);
-    // And it must not present M3's figure as the shipped one.
-    expect(PAGE_TEXT).toMatch(/cannot be computed for a live query/i);
+    expect(PAGE_TEXT).toMatch(/last by construction/i);
+    expect(PAGE_TEXT).toMatch(/choosing the threshold that\s*keeps the result/i);
+    expect(PAGE_TEXT).toContain(MEASURED.tractability.joinRateGate);
+    expect(PAGE_TEXT).toContain(MEASURED.tractability.tractabilityJoinRate);
   });
 
   test("the two repurposing engines are not conflated", () => {

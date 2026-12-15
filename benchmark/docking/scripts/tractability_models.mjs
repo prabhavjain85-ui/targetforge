@@ -404,6 +404,9 @@ export async function runTractabilityModels({ refresh = false } = {}) {
       const rows = d.targets.filter((r) => r.drugCount_2021 === 0);
       return {
         disease_name: d.disease_name,
+        // Parent and child disease terms are not independent clusters; the
+        // snapshot groups them and mergeClustersByGroup pools them.
+        group: d.independence_group,
         labels: rows.map((r) => (r[LABEL_KEY] ? 1 : 0)),
         M0: rows.map((r) => fitted.M0.predict(r)),
         M1: rows.map((r) => fitted.M1.predict(r)),
@@ -702,7 +705,7 @@ export async function runTractabilityModels({ refresh = false } = {}) {
       "Every feature comes from a source dated before the May 2021 cutoff; each source's release date and the evidence for it are in `feature_source_vintage`.",
       "Features whose vintage could not be established were not built; see `features_skipped_at_build`.",
       "Outcomes come only from 26.09.",
-      "All three models are fitted on the 11 training diseases; the 11 held-out diseases are used once, for evaluation.",
+      `All three models are fitted on the ${trainDiseases.length} training diseases; the ${testDiseases.length} held-out diseases are used once, for evaluation.`,
       "Fill values for failed joins are training-set medians, so no held-out value informs any fill.",
       "Features that are constant on the cohort are excluded and reported, so a model's feature count is not inflated by features that cannot contribute.",
     ],

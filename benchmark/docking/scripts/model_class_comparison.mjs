@@ -313,13 +313,62 @@ function fitGbdt(rows, scaler, { rounds = 120, depth = 3, lr = 0.08, lambda = 1.
 // ---------------------------------------------------------------------------
 // Disease-grouped CV, on the training diseases only.
 // ---------------------------------------------------------------------------
-function groupedCvAuc(trainDiseases, fitFn) {
+
+/**
+ * Number of folds the hyperparameter search uses.
+ *
+ * This was leave-one-disease-out, which was the natural choice at 11 training
+ * diseases. At 151 it is not affordable: one logistic fit over the 246,906
+ * training rows takes 26 seconds, so the six-value L2 search alone would be
+ * 906 fits and 6.6 hours, before the GBDT grid. Measured, not estimated.
+ *
+ * Ten grouped folds keep the property that matters - no disease contributes
+ * rows to both the fit and the evaluation of a fold, and no held-out test
+ * disease enters selection at all - while costing 60 fits. Larger folds also
+ * estimate each fold's AUC better than a single disease can.
+ *
+ * This changes only which hyperparameters get picked. The held-out comparison
+ * that the task reports is fitted on all training rows and scored on all
+ * held-out rows, exactly as before. Set CV_FOLDS to null to recover
+ * leave-one-disease-out.
+ */
+const CV_FOLDS = 10;
+
+/**
+ * Assign each training disease to a fold by a hash of its id.
+ *
+ * By id, so the partition owes nothing to a disease's size, its number of
+ * positives, or the order it happens to sit in the snapshot - any of which
+ * would let the fold structure correlate with what is being measured.
+ */
+function foldOf(disease, nFolds) {
+  const key = String(disease.disease_id || disease.disease_name || "");
+  let h = 2166136261;
+  for (let i = 0; i < key.length; i += 1) {
+    h ^= key.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return Math.abs(h) % nFolds;
+}
+
+function groupedCvAuc(trainDiseases, fitFn, { nFolds = CV_FOLDS } = {}) {
+  // Leave-one-disease-out when nFolds is null, otherwise hash-assigned folds.
+  const groups = [];
+  if (nFolds === null) {
+    for (const d of trainDiseases) groups.push([d]);
+  } else {
+    const buckets = Array.from({ length: nFolds }, () => []);
+    for (const d of trainDiseases) buckets[foldOf(d, nFolds)].push(d);
+    for (const b of buckets) if (b.length) groups.push(b);
+  }
+
   const perFold = [];
-  for (const held of trainDiseases) {
+  for (const held of groups) {
+    const heldSet = new Set(held);
     const fitRows = trainDiseases
-      .filter((d) => d !== held)
+      .filter((d) => !heldSet.has(d))
       .flatMap((d) => d.rows);
-    const evalRows = held.rows;
+    const evalRows = held.flatMap((d) => d.rows);
     const labels = evalRows.map((r) => (r[LABEL_KEY] ? 1 : 0));
     // A fold with no positive has no defined ROC-AUC; it is skipped and the
     // count of usable folds is reported rather than quietly averaged over.
@@ -327,13 +376,22 @@ function groupedCvAuc(trainDiseases, fitFn) {
     const scaler = fitScaler(fitRows);
     const model = fitFn(fitRows, scaler);
     perFold.push({
-      disease: held.disease_name,
+      disease: held.map((d) => d.disease_name).join(" + "),
+      n_diseases: held.length,
       n: evalRows.length,
       auc: rocAuc(labels, evalRows.map(model.predict)),
     });
   }
   const mean = perFold.length ? perFold.reduce((a, f) => a + f.auc, 0) / perFold.length : null;
   return { mean, folds: perFold.length, perFold };
+}
+
+/** The training diseases grouped into the folds the search uses. */
+function cvGroups(trainDiseases, nFolds = CV_FOLDS) {
+  if (nFolds === null) return trainDiseases.map((d) => [d]);
+  const buckets = Array.from({ length: nFolds }, () => []);
+  for (const d of trainDiseases) buckets[foldOf(d, nFolds)].push(d);
+  return buckets.filter((b) => b.length);
 }
 
 // ---------------------------------------------------------------------------
@@ -344,6 +402,9 @@ export async function runModelClassComparison({ refresh = false } = {}) {
   const asCohort = (d) => ({
     disease_id: d.disease_id_2021 || d.disease_id || null,
     disease_name: d.disease_name,
+    // Parent and child disease terms are not independent clusters; the
+    // snapshot groups them and mergeClustersByGroup pools them.
+    group: d.independence_group,
     rows: d.targets.filter((r) => r.drugCount_2021 === 0),
   });
 
@@ -370,11 +431,15 @@ export async function runModelClassComparison({ refresh = false } = {}) {
   for (const depth of [2, 3, 4]) for (const lr of [0.05, 0.12]) gbdtShapes.push({ depth, lr });
 
   const gbdtSearch = [];
+  const searchFolds = cvGroups(trainDiseases);
   for (const shape of gbdtShapes) {
     const sums = new Map(ROUND_CHECKPOINTS.map((c) => [c, []]));
-    for (const held of trainDiseases) {
-      const fitRows = trainDiseases.filter((d) => d !== held).flatMap((d) => d.rows);
-      const evalRows = held.rows;
+    for (const held of searchFolds) {
+      const heldSet = new Set(held);
+      const fitRows = trainDiseases
+        .filter((d) => !heldSet.has(d))
+        .flatMap((d) => d.rows);
+      const evalRows = held.flatMap((d) => d.rows);
       const labels = evalRows.map((r) => (r[LABEL_KEY] ? 1 : 0));
       if (!evalRows.length || labels.every((v) => v === 0) || labels.every((v) => v === 1)) continue;
       const sc = fitScaler(fitRows);
@@ -432,6 +497,9 @@ export async function runModelClassComparison({ refresh = false } = {}) {
     .map((d) => ({
       disease_id: d.disease_id,
       disease_name: d.disease_name,
+      // Parent and child disease terms are not independent clusters; the
+      // snapshot groups them and mergeClustersByGroup pools them.
+      group: d.independence_group,
       labels: d.rows.map((r) => (r[LABEL_KEY] ? 1 : 0)),
       L_base: d.rows.map(models.L_base.model.predict),
       L_tuned: d.rows.map(models.L_tuned.model.predict),
@@ -488,7 +556,23 @@ export async function runModelClassComparison({ refresh = false } = {}) {
       n_test_rows: testRows.length,
       n_test_positives: testLabels.reduce((a, b) => a + b, 0),
       selection:
-        "leave-one-disease-out CV within the 11 training diseases; the held-out diseases are scored once per model after selection",
+        `${CV_FOLDS === null ? "leave-one-disease-out" : `${CV_FOLDS}-fold disease-grouped`} ` +
+        `CV within the ${trainDiseases.length} training diseases; the held-out ` +
+        `diseases are scored once per model after selection`,
+      selection_cv: {
+        scheme: CV_FOLDS === null ? "leave-one-disease-out" : "grouped k-fold",
+        n_folds: CV_FOLDS === null ? trainDiseases.length : CV_FOLDS,
+        fold_assignment:
+          CV_FOLDS === null
+            ? "one disease per fold"
+            : "FNV-1a hash of the disease id, so the partition does not " +
+              "correlate with disease size or positive count",
+        changed_from:
+          "leave-one-disease-out, which cost 6.6 hours for the L2 search " +
+          "alone at 151 training diseases (26 s per fit over 246,906 rows). " +
+          "Selection only; the held-out comparison is unchanged and no " +
+          "held-out disease enters selection.",
+      },
       ship_rule:
         "disease-clustered paired CI must exclude zero, the same bar Task 8 used when it declined to ship a compound-count score",
       n_boot: N_BOOT,
@@ -610,7 +694,9 @@ function headline(r) {
     return (
       "No alternative model class beats the shipped logistic by a margin the data can support. " +
       "Every disease-clustered interval on the paired difference includes zero, so the shipped " +
-      "model stays. The limit here is the data — 258 held-out positives clustered in 11 diseases — " +
+      `model stays. The limit here is the data — ${r.protocol.n_test_positives} held-out ` +
+      `positives clustered in ${r.deltas.GBDT_vs_L_base.diseases.n_clusters} independence ` +
+      `groups — ` +
       "not the choice of linear model."
     );
   }

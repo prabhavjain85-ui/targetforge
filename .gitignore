@@ -40,3 +40,16 @@ benchmark/burden/sources/
 
 # Resume file for scripts/build-disease-index.mjs; regenerated, never shipped.
 benchmark/docking/data/.disease_index_partial.json
+
+# Row cache for scripts/fetch-panel-rows.mjs: ~800MB of upstream rows,
+# refetchable. The derived panel snapshot .json.gz is committed instead.
+benchmark/docking/data/.panel_rows_cache/
+
+# Refetch cache for benchmark/docking/scripts/end_to_end_pipeline.mjs: RCSB
+# entries and ligand SMILES, rebuilt by rerunning the task. Never tracked.
+benchmark/docking/data/task12_end_to_end_cache.json.gz
+
+# Upstream CellGemma file for scripts/build-cellgemma-gene-context.mjs: 31 MB
+# of kg_sentences.json, refetchable and pinned by sha256. The derived
+# per-gene counts are committed instead.
+benchmark/docking/data/.cellgemma_cache/

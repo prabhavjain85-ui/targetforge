@@ -13,7 +13,8 @@
  * The question worth answering is whether the eight biology features add
  * anything once attention is controlled for. This script answers it with a
  * nested model comparison on cohort 2 (targets with drugCount_2021 == 0),
- * fitted on the 11 training diseases and evaluated on the 11 held out:
+ * fitted on the training diseases and evaluated on the held-out ones
+ * (`benchmark/docking/data/disease_panel.json` is the split):
  *
  *   M0: publication_count alone                   — the baseline to beat
  *   M1: publication_count + the 8 biology features
@@ -33,7 +34,7 @@
  * LEAKAGE RULES, enforced by construction:
  *   - Every predictor is computed from the 21.04 snapshot (May 2021). Outcomes
  *     come only from 26.09.
- *   - All fitting happens on the 11 training diseases. The 11 held-out test
+ *   - All fitting happens on the training diseases. The held-out test
  *     diseases are touched once, for evaluation.
  *
  * Outputs:
@@ -45,7 +46,16 @@ import path from "path";
 import { fileURLToPath } from "url";
 
 import { buildOrLoadRetrospectiveSnapshot } from "./validate_novelty_retrospective.mjs";
-import { mulberry32, prAuc, rocAuc } from "../../../server/benchmark/metrics.js";
+import {
+  accumulateRank,
+  buildRankIndex,
+  createAucAccumulator,
+  finishRocPrAuc,
+  mergeClustersByGroup,
+  mulberry32,
+  prAuc,
+  rocAuc,
+} from "../../../server/benchmark/metrics.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DOCKING_DIR = path.resolve(__dirname, "..");
@@ -209,26 +219,36 @@ export function pairedDeltaCi(labels, scoresA, scoresB, { nBoot = N_BOOT, seed =
   const rocDeltas = [];
   const prDeltas = [];
 
-  const idx = new Array(n);
+  /**
+   * Both score vectors are ranked once here, and each resample then counts
+   * into those rank spaces instead of sorting its own copy. The tie groups,
+   * and so the AUCs, are identical to sorting - see the note on the fast path
+   * in server/benchmark/metrics.js. Without this, 2000 resamples of 469k rows
+   * is hours of sorting.
+   */
+  const rankA = buildRankIndex(scoresA);
+  const rankB = buildRankIndex(scoresB);
+  const accA = createAucAccumulator(rankA.nRanks);
+  const accB = createAucAccumulator(rankB.nRanks);
+
   for (let b = 0; b < nBoot; b++) {
-    for (let i = 0; i < n; i++) idx[i] = Math.floor(rand() * n);
-    const yb = new Array(n);
-    const ab = new Array(n);
-    const bb = new Array(n);
     let pos = 0;
     for (let i = 0; i < n; i++) {
-      const j = idx[i];
-      yb[i] = labels[j];
-      ab[i] = scoresA[j];
-      bb[i] = scoresB[j];
-      pos += labels[j] ? 1 : 0;
+      const j = Math.floor(rand() * n);
+      const isPos = labels[j] ? 1 : 0;
+      pos += isPos;
+      accumulateRank(accA, rankA.ranks[j], isPos === 1);
+      accumulateRank(accB, rankB.ranks[j], isPos === 1);
     }
     // A resample with no positives (or no negatives) has an undefined AUC.
     // Skipping it is the standard treatment; the count is reported so the
-    // reader can see how often it happened.
+    // reader can see how often it happened. The accumulators are still
+    // finished, because that is what clears them for the next resample.
+    const fa = finishRocPrAuc(accA);
+    const fb = finishRocPrAuc(accB);
     if (pos === 0 || pos === n) continue;
-    rocDeltas.push(rocAuc(yb, bb) - rocAuc(yb, ab));
-    prDeltas.push(prAuc(yb, bb) - prAuc(yb, ab));
+    rocDeltas.push(fb.roc - fa.roc);
+    prDeltas.push(fb.pr - fa.pr);
   }
 
   const summarise = (deltas, pointEstimate) => {
@@ -271,32 +291,71 @@ export function pairedDeltaCi(labels, scoresA, scoresB, { nBoot = N_BOOT, seed =
  * variance, so the pair-level CI is optimistically narrow.
  *
  * This resamples whole DISEASES with replacement and recomputes both AUCs on
- * the pooled rows. With only 11 clusters the interval is wide and coarse, which
- * is the honest resolution of this benchmark. Where the two bootstraps
- * disagree, this one is the conservative answer.
+ * the pooled rows.
+ *
+ * The resampling unit is an independence group, not a disease: diseases whose
+ * target sets overlap more than they differ are pooled, so near-duplicates do
+ * not count as two clusters. The group count is in the snapshot's
+ * `independence_groups` block, along with the measured overlap distribution
+ * it is derived from. Where the two bootstraps disagree, this one is the
+ * conservative answer.
  */
-export function clusteredDeltaCi(clusters, scoreKeyA, scoreKeyB, { nBoot = N_BOOT, seed = BOOT_SEED } = {}) {
+export function clusteredDeltaCi(rawClusters, scoreKeyA, scoreKeyB, { nBoot = N_BOOT, seed = BOOT_SEED } = {}) {
+  /**
+   * Merging happens here rather than at each call site, so that no task can
+   * forget it and quietly report an interval over more clusters than it has.
+   * Merging an already-merged set is a no-op, so passing through twice is
+   * harmless.
+   */
+  const clusters = mergeClustersByGroup(rawClusters);
   const rand = mulberry32(seed ^ 0x5eed);
   const nClusters = clusters.length;
   const rocDeltas = [];
   const prDeltas = [];
 
+  /**
+   * Flatten the clusters once into contiguous arrays with a [start, end) range
+   * per cluster, then rank both score vectors once. A resample is then a walk
+   * over the picked clusters' ranges, counting into the rank spaces - no
+   * per-resample array building and no sorting. Identical numbers to the
+   * sorting version; see the fast-path note in server/benchmark/metrics.js.
+   */
+  const flatLabels = [];
+  const flatA = [];
+  const flatB = [];
+  const ranges = [];
+  for (const c of clusters) {
+    const start = flatLabels.length;
+    for (let i = 0; i < c.labels.length; i++) {
+      flatLabels.push(c.labels[i] ? 1 : 0);
+      flatA.push(c[scoreKeyA][i]);
+      flatB.push(c[scoreKeyB][i]);
+    }
+    ranges.push([start, flatLabels.length]);
+  }
+  const rankA = buildRankIndex(flatA);
+  const rankB = buildRankIndex(flatB);
+  const accA = createAucAccumulator(rankA.nRanks);
+  const accB = createAucAccumulator(rankB.nRanks);
+
   for (let b = 0; b < nBoot; b++) {
-    const y = [];
-    const a = [];
-    const bs = [];
+    let pos = 0;
+    let total = 0;
     for (let c = 0; c < nClusters; c++) {
-      const pick = clusters[Math.floor(rand() * nClusters)];
-      for (let i = 0; i < pick.labels.length; i++) {
-        y.push(pick.labels[i]);
-        a.push(pick[scoreKeyA][i]);
-        bs.push(pick[scoreKeyB][i]);
+      const [start, end] = ranges[Math.floor(rand() * nClusters)];
+      for (let i = start; i < end; i++) {
+        const isPos = flatLabels[i] === 1;
+        if (isPos) pos += 1;
+        total += 1;
+        accumulateRank(accA, rankA.ranks[i], isPos);
+        accumulateRank(accB, rankB.ranks[i], isPos);
       }
     }
-    const pos = y.reduce((acc, v) => acc + (v ? 1 : 0), 0);
-    if (pos === 0 || pos === y.length) continue;
-    rocDeltas.push(rocAuc(y, bs) - rocAuc(y, a));
-    prDeltas.push(prAuc(y, bs) - prAuc(y, a));
+    const fa = finishRocPrAuc(accA);
+    const fb = finishRocPrAuc(accB);
+    if (pos === 0 || pos === total) continue;
+    rocDeltas.push(fb.roc - fa.roc);
+    prDeltas.push(fb.pr - fa.pr);
   }
 
   const summarise = (deltas) => {
@@ -320,8 +379,14 @@ export function clusteredDeltaCi(clusters, scoreKeyA, scoreKeyB, { nBoot = N_BOO
   };
 
   return {
-    resampling_unit: "disease (cluster)",
+    // Groups, not diseases: two diseases are pooled when the measured
+    // Jaccard overlap of their target sets says they share more rows than
+    // they do not. On this panel that pools almost nothing - 297 groups from
+    // 299 diseases - so in practice this is the disease-clustered bootstrap.
+    // The snapshot records the full overlap distribution.
+    resampling_unit: "independence group (diseases pooled on measured row overlap)",
     n_clusters: nClusters,
+    n_diseases_before_grouping: rawClusters.length,
     n_boot_requested: nBoot,
     roc_auc: summarise(rocDeltas),
     pr_auc: summarise(prDeltas),
@@ -583,6 +648,9 @@ export async function runAttentionControl({ refresh = false } = {}) {
       return {
         disease_id: d.disease_id_2021 || d.disease_id || null,
         disease_name: d.disease_name,
+        // Parent and child disease terms are not independent clusters; the
+        // snapshot groups them and mergeClustersByGroup pools them.
+        group: d.independence_group,
         labels: rows.map((r) => (r[LABEL_KEY] ? 1 : 0)),
         M0: rows.map((r) => fitted.M0.predict(r)),
         M1: rows.map((r) => fitted.M1.predict(r)),
@@ -622,7 +690,8 @@ export async function runAttentionControl({ refresh = false } = {}) {
       `${pairLevel} Both pair-level intervals exclude zero. But the held-out rows are not ` +
       `independent — they cluster into ${clusteredDeltas.M1_vs_M0.n_clusters} diseases — and ` +
       `resampling whole diseases instead widens the ROC-AUC interval to ` +
-      `${signed(dc.ci_low)} to ${signed(dc.ci_high)}, which includes zero. With 11 clusters ` +
+      `${signed(dc.ci_low)} to ${signed(dc.ci_high)}, which includes zero. With ` +
+      `${clusteredDeltas.M1_vs_M0.n_clusters} clusters ` +
       `this benchmark cannot resolve whether the biology features beat publication count. ` +
       `No production score should be promoted on the pair-level interval alone.`;
   } else {
@@ -680,7 +749,7 @@ export async function runAttentionControl({ refresh = false } = {}) {
     leakage_controls: [
       "Every predictor is read from the Open Targets 21.04 snapshot (2021-05-05). No quantity from any later release enters any model.",
       "Outcomes come only from 26.09.",
-      "All three models and every residualisation regression are fitted on the 11 training diseases. The 11 held-out test diseases are used once, for evaluation.",
+      `All three models and every residualisation regression are fitted on the ${trainDiseases.length} training diseases. The ${testDiseases.length} held-out test diseases are used once, for evaluation.`,
       "The split is by disease, not by target, so a target appearing in two diseases cannot straddle train and test.",
       "Bootstrap resamples pairs, and both models are rescored on the same resampled rows, so the delta CI is paired.",
     ],

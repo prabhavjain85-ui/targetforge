@@ -382,7 +382,7 @@ export function buildTargetDiscoveryReportMarkdown({ result, query, view = "nove
       // and /methodology render, so an exported report cannot quote a different
       // number for the same quantity.
       `- Evidence strength is a hand-set weighting of the Open Targets biology scores: held-out ROC-AUC ${MEASURED.understudy.rocUndrugged} on targets with no existing drug, ${MEASURED.understudy.rocAllTargets} across all targets (${MEASURED.cohort.window}, ${MEASURED.cohort.heldOutDiseases} held-out diseases).`,
-      `- Progression is a logistic model fitted on ${MEASURED.cohort.trainingDiseases} training diseases: held-out ROC-AUC ${MEASURED.progression.roc}, precision@25 ${MEASURED.progression.precisionAt25} — about 3 true positives in a top-25 list.`,
+      `- Progression is a logistic model fitted on ${MEASURED.cohort.trainingDiseases} training diseases: held-out ROC-AUC ${MEASURED.progression.roc}, precision@25 ${MEASURED.progression.precisionAt25} — about 9 true positives in a top-25 list.`,
       `- Genetic association on its own scored ROC-AUC ${MEASURED.geneticAlone.rocCohort2} on this benchmark, which is chance. Evidence recorded in Open Targets is not evidence that a target is validated.`,
       `- A high evidence score means the literature already supports the target. It is not a novelty score, and the previous formula that ranked by absence of drugs scored ROC-AUC ${MEASURED.removedNoveltyFormula.roc} — below chance — and was removed.`,
       "- Open Targets is not a complete record of prior effort: it holds approved and clinical-stage drugs, not failed, abandoned or unpublished programmes.",

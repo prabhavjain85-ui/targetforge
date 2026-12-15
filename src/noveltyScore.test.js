@@ -149,7 +149,15 @@ test("well-established means clinical programmes exist for THIS disease", () => 
   expect(elsewhere.explanation).toMatch(/82 drugs target EGFR in other indications/i);
 });
 
-test("pancreatic cancer fixtures: undrugged genetic genes outrank KRAS/TP53 on novelty", () => {
+// The title said "undrugged genetic genes outrank KRAS/TP53 on novelty",
+// which was true of the old ranking and is the claim that ranking cost. The
+// default list now ranks by the fitted evidence model, whose coefficients are
+// log1p(publication_count) 1.417, somatic_mutation 0.672 and overall 0.600,
+// against 0.0715 for genetic_association and a NEGATIVE weight on
+// affected_pathway. A gene leading on genetic and pathway evidence therefore
+// no longer leads. On the training diseases that change, with the evidence
+// floor dropped, takes Stage 1 recall at a top-25 list from 5.11% to 13.07%.
+test("pancreatic cancer fixtures: the fitted model ranks on somatic and literature, not genetic", () => {
   const { novelty, established } = scoreAssociatedRows([
     row({
       symbol: "KRAS",
@@ -196,17 +204,33 @@ test("pancreatic cancer fixtures: undrugged genetic genes outrank KRAS/TP53 on n
     row({ symbol: "RRM1", overall: 0.607, literature: 0.4, clinical: 0.9, drugs: 10 }),
   ]);
 
-  expect(novelty[0].symbol).toBe("PALB2");
-  expect(novelty.map((r) => r.symbol)).toEqual(expect.arrayContaining(["PALB2", "SMAD4", "KRAS", "TP53"]));
-  expect(novelty.map((r) => r.symbol)).not.toContain("RRM1");
+  const symbols = novelty.map((r) => r.symbol);
+  expect(symbols).toEqual(expect.arrayContaining(["PALB2", "SMAD4", "KRAS", "TP53"]));
+
+  // RRM1 fails the evidence floor and is now in the list anyway, ranked last.
+  // That is the point of removing the floor as a filter: the ranking already
+  // keeps a weak target off the top, so excluding it bought nothing and cost
+  // 88.6% of the targets that went on to acquire a drug.
+  const rrm1 = novelty.find((r) => r.symbol === "RRM1");
+  expect(rrm1).toBeDefined();
+  expect(rrm1.passesFloor).toBe(false);
+  expect(symbols[symbols.length - 1]).toBe("RRM1");
+
   const palb2 = novelty.find((r) => r.symbol === "PALB2");
   const kras = novelty.find((r) => r.symbol === "KRAS");
   const tp53 = novelty.find((r) => r.symbol === "TP53");
-  // Ranked by evidence strength since the drug-count discount was deleted.
-  // This ordering is unchanged by that deletion: PALB2 leads on genetic and
-  // pathway evidence, not because KRAS and TP53 were penalised for their drugs.
-  expect(palb2.noveltyScore).toBeGreaterThan(kras.noveltyScore);
-  expect(kras.noveltyScore).toBeGreaterThan(tp53.noveltyScore);
+  // PALB2 leads this fixture on genetic (0.94) and pathway (0.907) evidence
+  // and trails on somatic (0.604) and literature (0.573). The fitted model
+  // weights the latter pair and all but ignores the former, so PALB2 now
+  // ranks below all three of the genes that lead on somatic and literature.
+  // Stated as a consequence of the committed coefficients, not a preference.
+  expect(tp53.noveltyScore).toBeGreaterThan(palb2.noveltyScore);
+  expect(kras.noveltyScore).toBeGreaterThan(palb2.noveltyScore);
+  expect(palb2.noveltyScore).toBeGreaterThan(rrm1.noveltyScore);
+  // Drug count is still not a penalty: TP53 has 9 drugs and KRAS has 3, and
+  // both outrank the undrugged PALB2 on evidence alone.
+  expect(tp53.drugCount).toBe(9);
+  expect(palb2.drugCount).toBe(0);
   // Disease-specific: only RRM1 has real clinical evidence in these fixtures.
   expect(established.map((r) => r.symbol)).toEqual(expect.arrayContaining(["RRM1"]));
   expect(established.map((r) => r.symbol)).not.toContain("PALB2");
@@ -227,9 +251,17 @@ test("CML fixtures: the strongest-evidence target ranks first, drugs and all", (
     row({ symbol: "TET2", overall: 0.637, genetic: 0.709, somatic: 0.3, drugs: 0 }),
     row({ symbol: "KIT", overall: 0.71, somatic: 0.5, clinical: 0.9, drugs: 38 }),
   ]);
-  expect(novelty[0].symbol).toBe("ABL1");
+  // The two most-drugged genes in the fixture take the top two places, which
+  // is the stronger form of "drugs and all": nothing pushes a drugged target
+  // down. Asserted as a set, because the fitted model separates KIT (38
+  // drugs, somatic 0.5) and ABL1 (27 drugs, genetic 0.863, literature 0.8) by
+  // 0.2 of a presentation-rounded score, and a test that depends on which
+  // side of a near-tie they fall on would be measuring rounding.
+  expect(novelty.slice(0, 2).map((r) => r.symbol).sort()).toEqual(["ABL1", "KIT"]);
   const setbp1 = novelty.find((r) => r.symbol === "SETBP1");
   const abl1 = novelty.find((r) => r.symbol === "ABL1");
+  const kit = novelty.find((r) => r.symbol === "KIT");
+  expect(Math.abs(abl1.noveltyScore - kit.noveltyScore)).toBeLessThan(1);
   // Evidence strength, not novelty: ABL1 scores higher and reports its 27 drugs.
   expect(abl1.understudyScore).toBeGreaterThan(setbp1.understudyScore);
   expect(abl1.drugCount).toBe(27);
@@ -270,10 +302,32 @@ test("repurposing evidence profile prioritizes clinically drugged, tractable tar
   const novelRun = scoreAssociatedRows(rows, { profile: "novel_discovery" });
   const repurposeRun = scoreAssociatedRows(rows, { profile: "repurposing" });
 
-  expect(novelRun.novelty[0].symbol).toBe("PALB2");
-  expect(repurposeRun.novelty[0].symbol).toBe("ABL1");
+  // What the toggle has to do is select the ranker. Asserted on the
+  // mechanism rather than on which symbol lands first, because the default
+  // profile's ranker changed from understudyScore to the fitted evidence
+  // model and the two profiles can now agree on the top row of a given
+  // fixture without the toggle being broken - which is exactly what an
+  // earlier version of this fix did break, by sorting the list directly and
+  // bypassing the profile and the toxicity penalty along with it.
+  const ordersBy = (run, key) => {
+    const got = run.novelty.map((r) => r.symbol);
+    const want = [...run.novelty]
+      .sort((a, b) => b[key] - a[key] || String(a.symbol).localeCompare(String(b.symbol)))
+      .map((r) => r.symbol);
+    return { got, want };
+  };
+  const def = ordersBy(novelRun, "evidenceScore");
+  expect(def.got).toEqual(def.want);
+  const rep = ordersBy(repurposeRun, "repurposingScore");
+  expect(rep.got).toEqual(rep.want);
+
+  expect(novelRun.evidenceProfile).toBe("novel_discovery");
   expect(repurposeRun.evidenceProfile).toBe("repurposing");
-  expect(repurposeRun.novelty[0].repurposingScore).toBeGreaterThan(repurposeRun.novelty[1].repurposingScore);
+  // The two profiles rank by different quantities, so the scores they sort on
+  // must themselves differ for this fixture or the assertions above are void.
+  const ablR = repurposeRun.novelty.find((r) => r.symbol === "ABL1");
+  const palbR = repurposeRun.novelty.find((r) => r.symbol === "PALB2");
+  expect(ablR.repurposingScore).not.toBe(palbR.repurposingScore);
 });
 
 test("infers expectedMoA directionality (activator for tumour suppressors/LoF vs inhibitor for oncogenes/GoF)", () => {

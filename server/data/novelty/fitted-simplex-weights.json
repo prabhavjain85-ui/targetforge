@@ -7,42 +7,43 @@
     "yearsElapsed": 5.4,
     "cohort": "cohort 2 — targets with drugCount_2021 == 0 (first-in-class progression)",
     "diseases": {
-      "total": 22,
-      "training": 11,
-      "heldOut": 11
+      "total": 299,
+      "training": 151,
+      "heldOut": 148
     },
     "heldOut": {
-      "pairs": 11711,
-      "positives": 258,
-      "baseRate": 0.022
+      "pairs": 222191,
+      "positives": 5153,
+      "baseRate": 0.0232
     },
-    "generatedAt": "2026-11-16T14:00:57.009Z",
-    "producedByCommit": "7883506c6817f0401aeb6c1a4055ee1d2521a2be",
+    "generatedAt": "2026-11-30T19:26:12.473Z",
+    "producedByCommit": "aa7a01d6482ff69c463e63fb5f54e060f27d7210",
     "sourceFiles": [
       "benchmark/docking/results/task3_novelty_validation.json",
       "benchmark/docking/TASK3_NOVELTY_VALIDATION.md"
     ],
-    "generator": "benchmark/docking/scripts/validate_novelty_retrospective.mjs"
+    "generator": "benchmark/docking/scripts/validate_novelty_retrospective.mjs",
+    "packagedBy": "scripts/build-screen-assets.mjs"
   },
   "heldOutPerformance": {
-    "rocAuc": 0.7079,
-    "prAuc": 0.0516,
-    "precisionAt25": 0.12,
+    "rocAuc": 0.6751,
+    "prAuc": 0.051,
+    "precisionAt25": 0.36,
     "comparators": {
-      "publicationCountAlone": 0.6672,
-      "handSetBiologySignal": 0.6371,
-      "geneticAssociationAlone": 0.4998
+      "publicationCountAlone": 0.6657,
+      "handSetBiologySignal": 0.6122,
+      "geneticAssociationAlone": 0.485
     }
   },
-  "caveat": "Literature carries 0.81 of the simplex, so this model behaves largely as a publication-count proxy; publication count alone scores 0.667 against this model's 0.708.",
+  "caveat": "Literature carries 0.72 of the simplex, so this model behaves largely as a publication-count proxy; publication count alone scores 0.666 against this model's 0.675.",
   "weights": {
-    "genetic_association": 0.0175,
-    "genetic_literature": 0.0192,
-    "somatic_mutation": 0.0336,
+    "genetic_association": 0.0121,
+    "genetic_literature": 0,
+    "somatic_mutation": 0.209,
     "overall": 0,
-    "literature": 0.8135,
+    "literature": 0.7243,
     "affected_pathway": 0,
-    "animal_model": 0.1053,
-    "rna_expression": 0.011
+    "animal_model": 0.0546,
+    "rna_expression": 0
   }
 }
