@@ -87,7 +87,11 @@ describe("the shipped repurposing score is the fitted model", () => {
   test("the evidence profile describes what the score now does", () => {
     const p = EVIDENCE_PROFILES.repurposing;
     expect(p.weights).toEqual(asset.coefficients);
-    expect(p.description).toMatch(/0\.910/);
+    // 0.910 on the 22-disease panel; 0.923 on 300. This description is not
+    // rendered by any surface today, which is the only reason it was a stale
+    // figure rather than a user-visible wrong one — but it is a description
+    // field, so it is kept correct for whoever renders it first.
+    expect(p.description).toMatch(/0\.923/);
     expect(p.description).toMatch(/NEW disease/);
     // It must not still advertise tractability and pathway weighting.
     expect(p.description).not.toMatch(/affected pathways/i);

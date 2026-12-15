@@ -116,7 +116,7 @@ const readJson = (p) => JSON.parse(fs.readFileSync(p, "utf8"));
  * it rather than being left to throw on every build.
  *
  * Compound count alone still has a solo held-out ROC-AUC of 0.765, against
- * 0.772 on the old panel, so the signal is real. What is not supported is a
+ * 0.765 on this panel, so the signal is real. What is not supported is a
  * per-target score built from it at 69% coverage.
  */
 
@@ -335,12 +335,12 @@ export function buildSimplex(task3) {
  * The repurposing score's fitted coefficients, from the Task 10 run.
  *
  * The score that shipped before this was hand-weighted and gave drug count a
- * bonus capped at 0.15, which Task 10 measured at held-out ROC-AUC 0.787
- * against 0.910 for the fitted model on the cohort that actually asks the
+ * bonus capped at 0.15, which Task 10 measured at held-out ROC-AUC 0.867
+ * against 0.923 for the fitted model on the cohort that actually asks the
  * repurposing question. The weights are lifted from the committed run rather
  * than typed, for the same reason as the M1 asset: one place for the facts.
  */
-export function buildRepurposing(task10) {
+export function buildRepurposing(task10, task7) {
   const chosen = task10.conclusions?.recommended_model;
   if (!chosen || chosen === "RS") {
     throw new Error(
@@ -407,10 +407,21 @@ export function buildRepurposing(task10) {
         task10.conclusions.shipped_score_precision_at_25_edge_is_noise === true,
     },
     scopeLimit: {
-      verdict: "oncology-scoped",
+      // Derived, not written out. buildM1's equivalent block was hardcoded
+      // prose around interpolated counts and shipped "59 were cancers and 89
+      // was not"; the rebuild fixed that one and missed this one, which went
+      // on describing a 15-cancer / 7-non-cancer panel and calling the result
+      // untested outside oncology after Task 7 had tested it and found it
+      // negative.
+      verdict: task7.verdict_label,
       detail:
-        "Cohort 1 is the same 15-cancer / 7-non-cancer panel Task 7 stratified, and 9 of the 10 " +
-        "contributing held-out diseases were cancers. Outside oncology this ranking is untested.",
+        `Of the held-out diseases contributing data, ${task7.strata.cancer.n_diseases_with_cohort2_data} ` +
+        `were cancers and ${task7.strata.non_cancer.n_diseases_with_cohort2_data} were not, out of a ` +
+        `panel of ${task7.panel_counts.cancer} cancers and ${task7.panel_counts.non_cancer} non-cancers. ` +
+        "Task 7 measured the evidence model's advantage over publication count as specific to the " +
+        "cancer stratum: outside oncology the comparison includes zero. That is a measured negative, " +
+        "not an absence of evidence, and it applies to the evidence axis rather than to drug count, " +
+        "which is what this model ranks by.",
       source: "benchmark/docking/results/task7_cancer_stratification.json",
     },
     provenance: {
@@ -485,7 +496,7 @@ export function buildBurden(burden, mapping) {
  * Current Open Targets does not expose the 21.04 ETL's
  * `tractability.smallmolecule.high_quality_compounds`, which Task 8 measured as
  * the single strongest predictor of clinical progression (solo held-out ROC-AUC
- * 0.772). The screen needs it to tell "no chemistry has been done here" from
+ * 0.765). The screen needs it to tell "no chemistry has been done here" from
  * "chemistry has been done", so the pre-2021 values are shipped.
  *
  * Only targets that HAVE a tractability record are carried. A target absent
@@ -539,7 +550,22 @@ export function buildEffort(featureTable) {
  * cancer, because that is the limitation most likely to bite the screen's
  * intended use.
  */
-export function buildLimitations({ m1, task7, task4, burden, mapping, cancerLabels, burdenAsset }) {
+export function buildLimitations({ m1, task7, task4, task8, burden, mapping, cancerLabels, burdenAsset }) {
+  // Read, not written out. Both of these are rendered to users by
+  // screenLimitations(), and both were literals: the compound-count figure as
+  // r3(0.772), which looks derived, and the join rate as the string "72.8%".
+  // They survived the 300-disease rebuild because this builder was never given
+  // the Task 8 artifact to check them against.
+  const compoundCountSoloRoc = task8?.solo_held_out_roc_auc?.tract_sm_high_quality_compounds;
+  const tractabilityJoin = task8?.join_rates?.find(
+    (j) => j.feature === "tract_sm_high_quality_compounds"
+  )?.join_rate;
+  if (typeof compoundCountSoloRoc !== "number" || typeof tractabilityJoin !== "number") {
+    throw new Error(
+      "buildLimitations needs the Task 8 artifact: the compound-count solo ROC-AUC and the " +
+        "tractability join rate are shown to users and must not be written as literals."
+    );
+  }
   // Three decimals everywhere, matching how every other figure in the app is
   // shown; the raw asset values carry four.
   const r3 = (x) => Number(x).toFixed(3);
@@ -618,7 +644,7 @@ export function buildLimitations({ m1, task7, task4, burden, mapping, cancerLabe
       title: "Prior effort only filters these rows; it never raises one",
       detail:
         "Task 8 measured existing compound count as the strongest single predictor of a target " +
-        `entering the clinic (solo held-out ROC-AUC ${r3(0.772)}), and declined to ship a score using ` +
+        `entering the clinic (solo held-out ROC-AUC ${r3(compoundCountSoloRoc)}), and declined to ship a score using ` +
         "it: such a score ranks highest the targets a user could have found without it. Here effort " +
         "decides only whether a row appears at all, and the evidence model contains no term for " +
         "drugs, compounds or clinical precedence. The low-effort end of this list is the end that " +
@@ -638,7 +664,7 @@ export function buildLimitations({ m1, task7, task4, burden, mapping, cancerLabe
       id: "absence-is-not-zero",
       title: "Missing effort data is not zero effort",
       detail:
-        "Open Targets 21.04 tractability joined 72.8% of targets in the Task 8 benchmark. A target with no " +
+        `Open Targets 21.04 tractability joined ${(tractabilityJoin * 100).toFixed(1)}% of targets in the Task 8 benchmark. A target with no ` +
         "record has unknown prior chemistry, not none, and is excluded from these results rather than being " +
         "shown as neglected.",
       source: "benchmark/docking/results/task8_tractability.json",
@@ -825,13 +851,16 @@ function main() {
 
   const task4 = readJson(TASK4);
   const task7 = readJson(TASK7);
+  // buildLimitations renders two Task 8 figures to users and must read them
+  // rather than carry literals.
+  const task8 = readJson(TASK8);
   const m1 = buildM1(task4, task7);
   let ok = writeIfChanged(OUT_M1, m1, { check });
   ok = writeIfChanged(OUT_SIMPLEX, buildSimplex(readJson(TASK3)), { check }) && ok;
 
   // Only built when Task 10 actually recommended a fitted model.
   if (fs.existsSync(TASK10)) {
-    ok = writeIfChanged(OUT_REPURPOSING, buildRepurposing(readJson(TASK10)), { check }) && ok;
+    ok = writeIfChanged(OUT_REPURPOSING, buildRepurposing(readJson(TASK10), task7), { check }) && ok;
   } else {
     process.stderr.write(
       "[screen-assets] task10 result absent; skipping fitted-repurposing-weights.json " +
@@ -850,6 +879,7 @@ function main() {
         m1,
         task7,
         task4,
+        task8,
         burden: burdenPresent ? readJson(BURDEN) : null,
         mapping: burdenPresent ? readJson(MAPPING) : null,
         cancerLabels: fs.existsSync(CANCER_LABELS) ? readJson(CANCER_LABELS) : null,
@@ -864,6 +894,7 @@ function main() {
         m1,
         task7,
         task4,
+        task8,
         burden: burdenPresent ? readJson(BURDEN) : null,
         mapping: burdenPresent ? readJson(MAPPING) : null,
         cancerLabels: fs.existsSync(CANCER_LABELS) ? readJson(CANCER_LABELS) : null,

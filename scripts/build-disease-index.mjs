@@ -6,7 +6,7 @@
  * their partition numbers written into the source. That panel is the binding
  * constraint on every model result in this repository — rows cluster into
  * diseases, so the effective sample size for generalisation is 11 held-out
- * clusters, not 11,711 rows, and the disease-level intervals are +/-0.03 as a
+ * clusters, not 222,191 rows, and the disease-level intervals are +/-0.03 as a
  * result. No model improvement smaller than that can be detected at all.
  *
  * This walks all 200 partitions of `associationByOverallDirect` once and

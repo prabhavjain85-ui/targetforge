@@ -663,7 +663,7 @@
     {
       "id": "effort-is-a-filter",
       "title": "Prior effort only filters these rows; it never raises one",
-      "detail": "Task 8 measured existing compound count as the strongest single predictor of a target entering the clinic (solo held-out ROC-AUC 0.772), and declined to ship a score using it: such a score ranks highest the targets a user could have found without it. Here effort decides only whether a row appears at all, and the evidence model contains no term for drugs, compounds or clinical precedence. The low-effort end of this list is the end that historically progressed least often.",
+      "detail": "Task 8 measured existing compound count as the strongest single predictor of a target entering the clinic (solo held-out ROC-AUC 0.765), and declined to ship a score using it: such a score ranks highest the targets a user could have found without it. Here effort decides only whether a row appears at all, and the evidence model contains no term for drugs, compounds or clinical precedence. The low-effort end of this list is the end that historically progressed least often.",
       "source": "benchmark/docking/results/task8_tractability.json"
     },
     {
@@ -675,7 +675,7 @@
     {
       "id": "absence-is-not-zero",
       "title": "Missing effort data is not zero effort",
-      "detail": "Open Targets 21.04 tractability joined 72.8% of targets in the Task 8 benchmark. A target with no record has unknown prior chemistry, not none, and is excluded from these results rather than being shown as neglected.",
+      "detail": "Open Targets 21.04 tractability joined 69.0% of targets in the Task 8 benchmark. A target with no record has unknown prior chemistry, not none, and is excluded from these results rather than being shown as neglected.",
       "source": "benchmark/docking/results/task8_tractability.json"
     },
     {

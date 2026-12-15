@@ -16,10 +16,10 @@
  *
  * Both drug-count terms have since been deleted. The retrospective validation
  * (Open Targets 21.04 -> 26.09, benchmark/docking/TASK3_NOVELTY_VALIDATION.md)
- * measured the combined formula at held-out ROC-AUC 0.361 on disease-specific
+ * measured the combined formula at held-out ROC-AUC 0.337 on disease-specific
  * clinical acquisition — below chance — and the inverse drug-count term alone
- * at 0.129, because drugCount_2021 is in fact the strongest POSITIVE predictor
- * of a target entering the clinic for a new disease (0.872). Discounting by it
+ * at 0.106, because drugCount_2021 is in fact the strongest POSITIVE predictor
+ * of a target entering the clinic for a new disease (0.894). Discounting by it
  * inverted the signal. What survives is `understudyScore`, the hand-set
  * biology signal, which measures how little is known about a target and makes
  * no claim about progression.
@@ -125,14 +125,14 @@ export const EVIDENCE_PROFILES = {
     // because it is part of the API contract and is not shown to anyone.
     label: "Genetic & Somatic Evidence",
     description:
-      "Weights human genetic associations, somatic drivers, and rare/GWAS variants heavily while discounting targets already drugged for this disease. Genetic association alone scored ROC-AUC 0.500 on the held-out benchmark, so this ordering is not evidence that a target is validated; see /validation.",
+      "Weights human genetic associations, somatic drivers, and rare/GWAS variants heavily while discounting targets already drugged for this disease. Genetic association alone scored ROC-AUC 0.499 on the held-out benchmark, so this ordering is not evidence that a target is validated; see /validation.",
     weights: BIOLOGY_WEIGHTS,
   },
   repurposing: {
     id: "repurposing",
     label: "Repurposing & Clinical Precedence",
     description:
-      "Ranks by how often targets with this much prior drug and literature activity have historically entered the clinic for a NEW disease. Held-out ROC-AUC 0.910 on Open Targets 21.04 -> 26.09; see /validation.",
+      "Ranks by how often targets with this much prior drug and literature activity have historically entered the clinic for a NEW disease. Held-out ROC-AUC 0.923 on Open Targets 21.04 -> 26.09; see /validation.",
     weights: REPURPOSING_FITTED.coefficients,
   },
 };
@@ -242,29 +242,32 @@ export function biologySignal(datatypeScores, overallScore) {
  *
  * Task 10 asked the repurposing question on the cohort that actually poses it:
  * targets associated with a disease but with no clinical drug FOR that disease
- * in 2021, scored on whether they acquired one by 2026. On 13,601 held-out
- * pairs with 300 positives:
+ * in 2021, scored on whether they acquired one by 2026. On 260,446 held-out
+ * pairs with 5,363 positives:
  *
- *   drug count + publication count (this model)   ROC-AUC 0.910, PR-AUC 0.195
- *   drug count alone                              0.872
- *   the previous hand-weighted formula            0.787
- *   publication count alone                       0.707
+ *   drug count + publication count (this model)   ROC-AUC 0.923, PR-AUC 0.208
+ *   drug count alone                              0.894
+ *   the previous hand-weighted formula            0.867
+ *   publication count alone                       0.695
  *
  * The formula this replaces put 0.35 of its weight on the `clinical` datatype
  * score and gave drug count a bonus capped at 0.15 — it nearly ignored the one
- * feature that works. Replacing it is worth +0.123 held-out ROC-AUC (95% CI
- * +0.107 to +0.138 resampling pairs, +0.048 to +0.200 resampling diseases).
+ * feature that works. Replacing it is worth +0.056 held-out ROC-AUC (95% CI
+ * +0.053 to +0.059 resampling pairs, +0.041 to +0.072 resampling diseases).
  *
  * Drug count is not merely a popularity measure: it beats publication count by
- * +0.164 (95% CI +0.118 to +0.228 resampling diseases), which was the
+ * +0.199 (95% CI +0.171 to +0.223 resampling diseases), which was the
  * load-bearing check, since Task 4 found publication count was largely what the
  * novelty model had been measuring.
  *
  * What it does NOT claim: this ranks by where drug-development effort has
- * already gone, not by biology. The eight Open Targets biology features add
- * nothing on top of it (Task 10, interval includes zero), and the panel is
- * 9-of-10 cancers in the held-out set, so it is oncology-scoped like every
- * other score here.
+ * already gone, not by biology. On the 22-disease panel the eight Open Targets
+ * biology features added nothing on top of it; on 300 they add +0.029 over drug
+ * count alone (95% CI +0.024 to +0.034 resampling diseases), so that null is
+ * withdrawn. They still add nothing on top of drug count PLUS publication
+ * count - R3 and R2 score 0.9228 either way - which is why the shipped model is
+ * the two-count one. 59 of the 148 held-out diseases are cancers, and Task 7
+ * measures the evidence advantage as specific to them.
  */
 /**
  * @param {number} drugCount         drugs and clinical candidates on this target, any indication
@@ -899,9 +902,9 @@ export const PROGRESSION_PERFORMANCE = FITTED.heldOutPerformance;
  *
  * This is what the previously shipped novelty score actually measured. The
  * drug-count divisor it carried is gone: on cohort 2 that divisor is inert
- * (every target has drugCount 0, and biology_signal_handset scored 0.6371
- * against novelty_v2's 0.6366), while on cohort 1 the same divisor drove the
- * score to 0.361, below chance. It measures understudy, not progression.
+ * (every target has drugCount 0, and biology_signal_handset scored 0.6122
+ * against novelty_v2's 0.6098), while on cohort 1 the same divisor drove the
+ * score to 0.337, below chance. It measures understudy, not progression.
  */
 export function understudyScore(biology) {
   const raw = 100 * Math.max(0, Number(biology) || 0);
