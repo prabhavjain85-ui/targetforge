@@ -53,3 +53,6 @@ benchmark/docking/data/task12_end_to_end_cache.json.gz
 # of kg_sentences.json, refetchable and pinned by sha256. The derived
 # per-gene counts are committed instead.
 benchmark/docking/data/.cellgemma_cache/
+
+# Resume file for scripts/fetch-genetic-datasources.mjs; regenerated, never shipped.
+benchmark/docking/data/.genetic_ds_partial.json
