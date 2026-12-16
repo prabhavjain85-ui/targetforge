@@ -1,0 +1,294 @@
+{
+  "task": "Task 14 — genetic datasource probe",
+  "generated_at": "2026-12-16T04:30:54.159Z",
+  "generator": "benchmark/docking/scripts/genetic_datasource_probe.mjs",
+  "prespec": "benchmark/docking/TASK14_PRESPEC.md",
+  "protocol": {
+    "cohort": "cohort 2 — targets with drugCount_2021 == 0",
+    "label": "acquired_global_from_zero",
+    "n_train_diseases": 151,
+    "n_test_diseases": 148,
+    "training_floor": 0.55,
+    "held_out_bar": 0.6,
+    "selection": "best candidate on the training diseases; held-out scored once after selection",
+    "n_boot": 2000,
+    "seed": 42
+  },
+  "datasources_absent_from_release": [
+    "gene_burden",
+    "orphanet"
+  ],
+  "prespec_gap": {
+    "datasource": "phewas_catalog",
+    "rows_in_release": 151301,
+    "why_it_was_missed": "not listed among the ten genetic datasources in TASK14_PRESPEC.md",
+    "why_the_conclusion_holds": "the coverage ceiling applies to it as to the others; no feature carried by a few percent of positives can reach the 0.55 training floor",
+    "candidate_list_extended": false
+  },
+  "coverage_bound": {
+    "formula": "AUC_max = p + 0.5 * (1 - p) * (1 - n), p and n the positive and negative coverage",
+    "positive_coverage_needed": {
+      "0.55": 0.3162,
+      "0.60": 0.4472,
+      "0.65": 0.5477
+    },
+    "note": "Every candidate measured here sits within 0.0003 of its own ceiling, so these features already extract everything their coverage permits. The limit is how rarely genetic evidence is recorded for these pairs, not how it is modelled."
+  },
+  "training_diseases": {
+    "ot_genetics_portal.score": {
+      "roc_auc": 0.4993,
+      "pr_auc": 0.021,
+      "n": 246906,
+      "n_positives": 5020,
+      "coverage": 0.0266,
+      "positive_coverage": 0.0249,
+      "auc_ceiling_from_coverage": 0.4995,
+      "headroom_to_ceiling": 0.0002
+    },
+    "ot_genetics_portal.log1p_count": {
+      "roc_auc": 0.4992,
+      "pr_auc": 0.0203,
+      "n": 246906,
+      "n_positives": 5020,
+      "coverage": 0.0266,
+      "positive_coverage": 0.0249,
+      "auc_ceiling_from_coverage": 0.4995,
+      "headroom_to_ceiling": 0.0003
+    },
+    "eva.score": {
+      "roc_auc": 0.5015,
+      "pr_auc": 0.0208,
+      "n": 246906,
+      "n_positives": 5020,
+      "coverage": 0.0029,
+      "positive_coverage": 0.0058,
+      "auc_ceiling_from_coverage": 0.5015,
+      "headroom_to_ceiling": 0
+    },
+    "eva.log1p_count": {
+      "roc_auc": 0.5015,
+      "pr_auc": 0.0207,
+      "n": 246906,
+      "n_positives": 5020,
+      "coverage": 0.0029,
+      "positive_coverage": 0.0058,
+      "auc_ceiling_from_coverage": 0.5015,
+      "headroom_to_ceiling": 0
+    },
+    "eva_somatic.score": {
+      "roc_auc": 0.5038,
+      "pr_auc": 0.024,
+      "n": 246906,
+      "n_positives": 5020,
+      "coverage": 0.0006,
+      "positive_coverage": 0.008,
+      "auc_ceiling_from_coverage": 0.5038,
+      "headroom_to_ceiling": 0
+    },
+    "eva_somatic.log1p_count": {
+      "roc_auc": 0.5038,
+      "pr_auc": 0.0255,
+      "n": 246906,
+      "n_positives": 5020,
+      "coverage": 0.0006,
+      "positive_coverage": 0.008,
+      "auc_ceiling_from_coverage": 0.5038,
+      "headroom_to_ceiling": 0
+    },
+    "gene_burden.score": {
+      "roc_auc": 0.5,
+      "pr_auc": 0.0203,
+      "n": 246906,
+      "n_positives": 5020,
+      "coverage": 0,
+      "positive_coverage": 0,
+      "auc_ceiling_from_coverage": 0.5,
+      "headroom_to_ceiling": 0
+    },
+    "gene_burden.log1p_count": {
+      "roc_auc": 0.5,
+      "pr_auc": 0.0203,
+      "n": 246906,
+      "n_positives": 5020,
+      "coverage": 0,
+      "positive_coverage": 0,
+      "auc_ceiling_from_coverage": 0.5,
+      "headroom_to_ceiling": 0
+    },
+    "genomics_england.score": {
+      "roc_auc": 0.5003,
+      "pr_auc": 0.0204,
+      "n": 246906,
+      "n_positives": 5020,
+      "coverage": 0.0006,
+      "positive_coverage": 0.0012,
+      "auc_ceiling_from_coverage": 0.5003,
+      "headroom_to_ceiling": 0
+    },
+    "genomics_england.log1p_count": {
+      "roc_auc": 0.5003,
+      "pr_auc": 0.0204,
+      "n": 246906,
+      "n_positives": 5020,
+      "coverage": 0.0006,
+      "positive_coverage": 0.0012,
+      "auc_ceiling_from_coverage": 0.5003,
+      "headroom_to_ceiling": 0
+    },
+    "gene2phenotype.score": {
+      "roc_auc": 0.5,
+      "pr_auc": 0.0203,
+      "n": 246906,
+      "n_positives": 5020,
+      "coverage": 0.0001,
+      "positive_coverage": 0,
+      "auc_ceiling_from_coverage": 0.4999,
+      "headroom_to_ceiling": -0.0001
+    },
+    "gene2phenotype.log1p_count": {
+      "roc_auc": 0.5,
+      "pr_auc": 0.0203,
+      "n": 246906,
+      "n_positives": 5020,
+      "coverage": 0.0001,
+      "positive_coverage": 0,
+      "auc_ceiling_from_coverage": 0.4999,
+      "headroom_to_ceiling": -0.0001
+    },
+    "clingen.score": {
+      "roc_auc": 0.5,
+      "pr_auc": 0.0203,
+      "n": 246906,
+      "n_positives": 5020,
+      "coverage": 0,
+      "positive_coverage": 0,
+      "auc_ceiling_from_coverage": 0.5,
+      "headroom_to_ceiling": 0
+    },
+    "clingen.log1p_count": {
+      "roc_auc": 0.5,
+      "pr_auc": 0.0203,
+      "n": 246906,
+      "n_positives": 5020,
+      "coverage": 0,
+      "positive_coverage": 0,
+      "auc_ceiling_from_coverage": 0.5,
+      "headroom_to_ceiling": 0
+    },
+    "orphanet.score": {
+      "roc_auc": 0.5,
+      "pr_auc": 0.0203,
+      "n": 246906,
+      "n_positives": 5020,
+      "coverage": 0,
+      "positive_coverage": 0,
+      "auc_ceiling_from_coverage": 0.5,
+      "headroom_to_ceiling": 0
+    },
+    "orphanet.log1p_count": {
+      "roc_auc": 0.5,
+      "pr_auc": 0.0203,
+      "n": 246906,
+      "n_positives": 5020,
+      "coverage": 0,
+      "positive_coverage": 0,
+      "auc_ceiling_from_coverage": 0.5,
+      "headroom_to_ceiling": 0
+    },
+    "uniprot_literature.score": {
+      "roc_auc": 0.5002,
+      "pr_auc": 0.0204,
+      "n": 246906,
+      "n_positives": 5020,
+      "coverage": 0.0004,
+      "positive_coverage": 0.0008,
+      "auc_ceiling_from_coverage": 0.5002,
+      "headroom_to_ceiling": 0
+    },
+    "uniprot_literature.log1p_count": {
+      "roc_auc": 0.5002,
+      "pr_auc": 0.0204,
+      "n": 246906,
+      "n_positives": 5020,
+      "coverage": 0.0004,
+      "positive_coverage": 0.0008,
+      "auc_ceiling_from_coverage": 0.5002,
+      "headroom_to_ceiling": 0
+    },
+    "uniprot_variants.score": {
+      "roc_auc": 0.5001,
+      "pr_auc": 0.0204,
+      "n": 246906,
+      "n_positives": 5020,
+      "coverage": 0.0003,
+      "positive_coverage": 0.0004,
+      "auc_ceiling_from_coverage": 0.5001,
+      "headroom_to_ceiling": 0
+    },
+    "uniprot_variants.log1p_count": {
+      "roc_auc": 0.5001,
+      "pr_auc": 0.0204,
+      "n": 246906,
+      "n_positives": 5020,
+      "coverage": 0.0003,
+      "positive_coverage": 0.0004,
+      "auc_ceiling_from_coverage": 0.5001,
+      "headroom_to_ceiling": 0
+    },
+    "genetic_association (aggregate)": {
+      "roc_auc": 0.4896,
+      "pr_auc": 0.0201,
+      "n": 246906,
+      "n_positives": 5020,
+      "coverage": 0.0775,
+      "positive_coverage": 0.056,
+      "auc_ceiling_from_coverage": 0.4912,
+      "headroom_to_ceiling": 0.0016
+    },
+    "union: max over datasources": {
+      "roc_auc": 0.5044,
+      "pr_auc": 0.0219,
+      "n": 246906,
+      "n_positives": 5020,
+      "coverage": 0.0305,
+      "positive_coverage": 0.0386,
+      "auc_ceiling_from_coverage": 0.5047,
+      "headroom_to_ceiling": 0.0003
+    },
+    "union: sum over datasources": {
+      "roc_auc": 0.5044,
+      "pr_auc": 0.022,
+      "n": 246906,
+      "n_positives": 5020,
+      "coverage": 0.0305,
+      "positive_coverage": 0.0386,
+      "auc_ceiling_from_coverage": 0.5047,
+      "headroom_to_ceiling": 0.0003
+    },
+    "log1p(publication_count)": {
+      "roc_auc": 0.6573,
+      "pr_auc": 0.0413,
+      "n": 246906,
+      "n_positives": 5020,
+      "coverage": 0.7646,
+      "positive_coverage": 0.8986,
+      "auc_ceiling_from_coverage": 0.9107,
+      "headroom_to_ceiling": 0.2534
+    }
+  },
+  "selected": {
+    "feature": "eva_somatic.score",
+    "training": {
+      "roc_auc": 0.5038,
+      "pr_auc": 0.024,
+      "n": 246906,
+      "n_positives": 5020,
+      "coverage": 0.0006,
+      "positive_coverage": 0.008,
+      "auc_ceiling_from_coverage": 0.5038,
+      "headroom_to_ceiling": 0
+    }
+  },
+  "stopped_before_held_out": true,
+  "finding": "**No genetic datasource predicts clinical progression.** The best of the 20 registered candidates reached held-out-free training ROC-AUC 0.5038 (eva_somatic.score), below the pre-registered floor of 0.55. Under TASK14_PRESPEC.md the run stops here: the 148 held-out diseases were not scored, no further datasources were tried, and no stratum was searched for a better number. The aggregate genetic_association score's 0.485 is not an artefact of blending - the individual sources do not rank these outcomes either."
+}

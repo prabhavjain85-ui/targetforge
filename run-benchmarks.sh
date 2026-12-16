@@ -47,6 +47,11 @@ NODE_HARNESSES=(
   # gate, so it must run after both. Needs the derived CellGemma gene-context
   # asset, which scripts/build-cellgemma-gene-context.mjs produces.
   "cellgemma_attention_audit.mjs"
+  # Reads the Task 3 snapshot for its cohort and the derived genetic-datasource
+  # asset that scripts/fetch-genetic-datasources.mjs produces. Pre-registered in
+  # TASK14_PRESPEC.md; its stopping rule can end the run before the held-out
+  # diseases are scored, which is a pass, not a failure.
+  "genetic_datasource_probe.mjs"
 )
 
 PYTHON_HARNESSES=(
