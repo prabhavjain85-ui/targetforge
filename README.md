@@ -10,7 +10,7 @@ Every score has been validated on held-out data, and the results are published i
 
 | Score | Held-out ROC-AUC | Status |
 | --- | --- | --- |
-| Repurposing model (drug + publication count) | **0.923** | Shipped — strongest result here |
+| Combined Model (Drugs & Publications) | **0.923** | Shipped — strongest result here |
 | Tanimoto to the co-crystallised ligand | **0.662** | Shipped — the compound ranker |
 | Progression score (fitted) | **0.675** | Shipped |
 | Publication count (baseline) | 0.666 | Shown as its own column |
@@ -95,7 +95,7 @@ The Target Discovery module ranks the targets Open Targets records evidence for,
 - **Progression score** — a logistic model fitted on the 151 training diseases: held-out ROC-AUC **0.675**, precision@25 **0.36**, about 9 true positives in a top-25 list. The fitted weights put **0.7243** of the simplex on the literature feature and **0.0121** on genetic association, so it behaves largely as a publication-count proxy — and publication count alone scores 0.666. Treat the two as near-duplicate signals.
 - **Publication count** — shown as its own column so you can see when a target is "novel" only in the sense of being unstudied.
 - **Drug count** — its own sortable column, never folded into a score.
-- **Evidence weighting profiles:** *Genetic & Somatic Evidence* (the weighting above) and *Repurposing*, the fitted Task 10 model that reaches **0.923** by combining drug count and publication count.
+- **Evidence weighting profiles:** *Genetic & Somatic Evidence* (the weighting above) and *Combined Model (Drugs & Publications)*, the fitted Task 10 model that reaches **0.923** by combining drug count and publication count. It ranks by prior drugging — `log1p(drug count)` carries a coefficient of 4.498 against 1.289 for publication count — so it is an opt-in chip and never the default ranking.
 - **Target Segmentation:** rows are grouped by whether a target has an approved or clinical drug *for the searched disease*. That grouping is a filter, not a recommendation: Task 8 measured existing compound count as the strongest single predictor of a target reaching the clinic (0.765), so an absence of chemistry points away from progression, not towards it.
 - **Bench Handoff:** 1-click transition transfers the gene to the Staging Bench or Repurposing Screen to locate viable PDB structures.
 

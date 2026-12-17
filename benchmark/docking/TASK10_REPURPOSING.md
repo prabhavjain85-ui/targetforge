@@ -1,6 +1,6 @@
 # Task 10 — Does the Repurposing Score Work?
 
-Generated: 2026-11-30T19:15:24.817Z
+Generated: 2026-12-17T17:14:37.241Z
 
 cohort 1 — targets associated with disease D in 21.04 with no clinical drug for D; outcome is acquiring one by 26.09. Open Targets 21.04 (2021-05-05) → 26.09 (2026-09), fitted on 151 training diseases (286914 pairs, 4795 positives), evaluated on 148 held out (260446 pairs, 5363 positives, base rate 0.021).
 
@@ -12,7 +12,9 @@ Drug count against the shipped score: +0.027 ROC-AUC (95% CI +0.024 to +0.030 re
 
 **It is not merely an attention effect.** Publication count alone reaches 0.695; drug count beats it by +0.199 (95% CI +0.190 to +0.208 pairs, +0.171 to +0.223 diseases), excluding zero under both. This was the load-bearing check: a well-drugged target attracts more trials, so drug count could have been popularity in disguise, as publication count largely was in Task 4. It is not.
 
-Adding the eight Open Targets biology features to drug count and publication count helps: +0.029 (95% CI +0.026 to +0.032 pairs, +0.024 to +0.034 diseases). R3 is the model to ship.
+Adding the eight Open Targets biology features to drug count alone helps: +0.029 (95% CI +0.026 to +0.032 pairs, +0.024 to +0.034 diseases). Publication count buys the same ground, and the two are substitutes rather than additive.
+
+On top of drug count AND publication count they add nothing: R2 and R3 both reach 0.923 held-out ROC-AUC, a paired difference of −0.000 (95% CI −0.001 to +0.001 pairs, −0.003 to +0.003 diseases). R3's precision@25 reads 0.760 against 0.600, a difference of +0.160 with a 95% CI of −0.040 to +0.320, which includes zero. R2 is the model to ship: eight features that do not improve the ranking are eight features to maintain, and each one is a claim the interface would have to support.
 
 **The one metric the shipped score wins, and why it does not change the answer.** The shipped score shows precision@25 0.400 against 0.600 for the recommended model, which looks like it finds more at the very top of the list. It is computed from 25 rows, so that gap is two target-disease pairs. A paired bootstrap on precision@25 puts the difference at +0.200 with a 95% CI of −0.080 to +0.560 — an interval several times wider than the gap and comfortably including zero. There is no evidence the shipped score is better at the top of the list, and strong evidence it is worse across the whole list.
 
