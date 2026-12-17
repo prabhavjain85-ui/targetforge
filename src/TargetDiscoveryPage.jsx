@@ -800,7 +800,7 @@ export default function TargetDiscoveryPage() {
                   className={"chip" + (profile === "repurposing" && !useCustomWeights ? " active" : "")}
                   onClick={() => onProfileChange("repurposing")}
                 >
-                  Repurposing (Clinical Precedence &amp; Tractability)
+                  Combined Model (Drugs &amp; Publications)
                 </button>
               </div>
               <button
