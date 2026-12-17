@@ -327,6 +327,10 @@ export async function runRepurposingValidation({ refresh = false } = {}) {
     R3_vs_R1: pairedDeltaCi(testLabels, testScores.R1, testScores.R3),
     R1_vs_RS: pairedDeltaCi(testLabels, testScores.RS, testScores.R1),
     R3_vs_RS: pairedDeltaCi(testLabels, testScores.RS, testScores.R3),
+    // The comparison that decides whether biology earns its place in the
+    // shipped model. Everything else compares against drug count alone, which
+    // publication count already improves on.
+    R3_vs_R2: pairedDeltaCi(testLabels, testScores.R2, testScores.R3),
   };
 
   const clusters = testDiseases
@@ -355,6 +359,7 @@ export async function runRepurposingValidation({ refresh = false } = {}) {
     R3_vs_RS: clusteredDeltaCi(clusters, "RS", "R3"),
     R2_vs_R1: clusteredDeltaCi(clusters, "R1", "R2"),
     R2_vs_RS: clusteredDeltaCi(clusters, "RS", "R2"),
+    R3_vs_R2: clusteredDeltaCi(clusters, "R2", "R3"),
   };
 
   // --- Per-stratum, because cohort 1 is the same panel Task 7 stratified ----
@@ -393,6 +398,11 @@ export async function runRepurposingValidation({ refresh = false } = {}) {
     R2_vs_RS: pairedPrecisionAtKCi(testLabels, testScores.RS, testScores.R2),
     R1_vs_RS: pairedPrecisionAtKCi(testLabels, testScores.RS, testScores.R1),
     R2_vs_R1: pairedPrecisionAtKCi(testLabels, testScores.R1, testScores.R2),
+    // R3's only visible advantage is here, 0.76 against 0.60. Task 10 has
+    // already been bitten once by reading a precision@25 gap as real: the
+    // shipped score's apparent edge came with an interval from -0.080 to
+    // +0.560. So it gets an interval too.
+    R3_vs_R2: pairedPrecisionAtKCi(testLabels, testScores.R2, testScores.R3),
   };
 
   // --- The finding, written from the numbers -------------------------------
@@ -415,7 +425,21 @@ export async function runRepurposingValidation({ refresh = false } = {}) {
   const d2s = pairs.R2_vs_RS.roc_auc;
   const r2BeatsShipped = !d2s.includes_zero && d2s.delta > 0;
 
-  const recommended = r2BeatsR1 && r2BeatsShipped ? "R2" : beatsShipped ? "R1" : "RS";
+  // R3 adds the eight biology features to R2. It ships only if it beats R2
+  // under the same rule every other promotion here has had to meet: a paired
+  // difference above zero whose disease-clustered interval also excludes zero.
+  // Identical point estimates are not a reason to add eight features.
+  const d32 = pairs.R3_vs_R2.roc_auc;
+  const c32 = clustered.R3_vs_R2.roc_auc;
+  const r3BeatsR2 = !d32.includes_zero && d32.delta > 0 && !c32.includes_zero;
+
+  const recommended = r3BeatsR2
+    ? "R3"
+    : r2BeatsR1 && r2BeatsShipped
+      ? "R2"
+      : beatsShipped
+        ? "R1"
+        : "RS";
 
   const parts = [];
   parts.push(
@@ -450,15 +474,38 @@ export async function runRepurposingValidation({ refresh = false } = {}) {
         `${signed(c10.ci_high)} diseases). On this evidence drug count cannot be separated from ` +
         `how much attention a target has had.`
   );
+  // This said "adding the eight biology features to drug count AND publication
+  // count helps", and quoted d31/c31 - which is R3 against R1, drug count
+  // ALONE. The prose named one comparison and the interval was another, and the
+  // sentence then concluded "R3 is the model to ship" while the Recommendation
+  // block said R2. Both comparisons are now stated separately, and the shipping
+  // claim rests on the one that bears on it.
   parts.push(
     biologyAdds
-      ? `Adding the eight Open Targets biology features to drug count and publication count helps: ` +
+      ? `Adding the eight Open Targets biology features to drug count alone helps: ` +
         `${signed(d31.delta)} (95% CI ${signed(d31.ci_low)} to ${signed(d31.ci_high)} pairs, ` +
-        `${signed(c31.ci_low)} to ${signed(c31.ci_high)} diseases). R3 is the model to ship.`
-      : `Adding the eight biology features to drug count does not help: ${signed(d31.delta)} ` +
+        `${signed(c31.ci_low)} to ${signed(c31.ci_high)} diseases). Publication count buys the ` +
+        `same ground, and the two are substitutes rather than additive.`
+      : `Adding the eight biology features to drug count alone does not help: ${signed(d31.delta)} ` +
         `(95% CI ${signed(d31.ci_low)} to ${signed(d31.ci_high)} pairs, ${signed(c31.ci_low)} to ` +
         `${signed(c31.ci_high)} diseases), an interval that includes zero under at least one ` +
         `scheme. The same null result Task 8 found for the gene-property features holds here.`
+  );
+  parts.push(
+    r3BeatsR2
+      ? `On top of drug count AND publication count they still help: ${signed(d32.delta)} ` +
+        `(95% CI ${signed(d32.ci_low)} to ${signed(d32.ci_high)} pairs, ${signed(c32.ci_low)} to ` +
+        `${signed(c32.ci_high)} diseases). R3 is the model to ship.`
+      : `On top of drug count AND publication count they add nothing: R2 and R3 both reach ` +
+        `${fmt(heldOut.R2.roc_auc)} held-out ROC-AUC, a paired difference of ${signed(d32.delta)} ` +
+        `(95% CI ${signed(d32.ci_low)} to ${signed(d32.ci_high)} pairs, ${signed(c32.ci_low)} to ` +
+        `${signed(c32.ci_high)} diseases). R3's precision@25 reads ` +
+        `${fmt(heldOut.R3.precision_at_25)} against ${fmt(heldOut.R2.precision_at_25)}, a ` +
+        `difference of ${signed(precisionAt25.R3_vs_R2.delta)} with a 95% CI of ` +
+        `${signed(precisionAt25.R3_vs_R2.ci_low)} to ${signed(precisionAt25.R3_vs_R2.ci_high)}` +
+        `${precisionAt25.R3_vs_R2.includes_zero ? ", which includes zero" : ""}. R2 is the model ` +
+        `to ship: eight features that do not improve the ranking are eight features to maintain, ` +
+        `and each one is a claim the interface would have to support.`
   );
   const pe = precisionAt25.R2_vs_RS;
   parts.push(

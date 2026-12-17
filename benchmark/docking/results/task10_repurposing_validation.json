@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-30T19:15:24.817Z",
+  "generated_at": "2026-12-17T17:14:37.241Z",
   "task": "Task 10 — repurposing score validation on cohort 1",
   "historical_release": "21.04 (2021-05-05)",
   "current_release": "26.09 (2026-09)",
@@ -261,6 +261,26 @@
         "frac_resamples_delta_le_zero": 0,
         "n_resamples_used": 2000
       }
+    },
+    "R3_vs_R2": {
+      "n_boot_requested": 2000,
+      "n_boot_skipped_degenerate": 0,
+      "roc_auc": {
+        "delta": -0.0001,
+        "ci_low": -0.0012,
+        "ci_high": 0.0012,
+        "includes_zero": true,
+        "frac_resamples_delta_le_zero": 0.5415,
+        "n_resamples_used": 2000
+      },
+      "pr_auc": {
+        "delta": 0.0057,
+        "ci_low": 0.0044,
+        "ci_high": 0.0073,
+        "includes_zero": false,
+        "frac_resamples_delta_le_zero": 0,
+        "n_resamples_used": 2000
+      }
     }
   },
   "precision_at_25_deltas": {
@@ -285,6 +305,14 @@
       "ci_low": 0.12,
       "ci_high": 0.6,
       "includes_zero": false,
+      "k": 25,
+      "n_resamples_used": 2000
+    },
+    "R3_vs_R2": {
+      "delta": 0.16,
+      "ci_low": -0.04,
+      "ci_high": 0.32,
+      "includes_zero": true,
       "k": 25,
       "n_resamples_used": 2000
     }
@@ -406,6 +434,26 @@
         "median_delta": 0.0906,
         "ci_low": 0.0611,
         "ci_high": 0.1161,
+        "includes_zero": false,
+        "n_resamples_used": 2000
+      }
+    },
+    "R3_vs_R2": {
+      "resampling_unit": "independence group (diseases pooled on measured row overlap)",
+      "n_clusters": 147,
+      "n_diseases_before_grouping": 148,
+      "n_boot_requested": 2000,
+      "roc_auc": {
+        "median_delta": -0.0002,
+        "ci_low": -0.0026,
+        "ci_high": 0.0027,
+        "includes_zero": true,
+        "n_resamples_used": 2000
+      },
+      "pr_auc": {
+        "median_delta": 0.0054,
+        "ci_low": 0.0014,
+        "ci_high": 0.0106,
         "includes_zero": false,
         "n_resamples_used": 2000
       }
@@ -583,7 +631,7 @@
     "recommended_model": "R2",
     "recommended_label": "drug count + publication count"
   },
-  "finding": "**Drug count is the signal, and the shipped score does not use it.** On the held-out diseases of cohort 1 (260446 target-disease pairs, 5363 positives), drug count alone reaches held-out ROC-AUC 0.894 (PR-AUC 0.188, precision@25 0.240), while the shipped `repurposingSignal` reaches 0.867 (PR-AUC 0.116, precision@25 0.400).\n\nDrug count against the shipped score: +0.027 ROC-AUC (95% CI +0.024 to +0.030 resampling pairs, +0.014 to +0.042 resampling diseases), excluding zero under both. A single feature the shipped score caps at a 0.15 bonus beats the whole hand-weighted formula.\n\n**It is not merely an attention effect.** Publication count alone reaches 0.695; drug count beats it by +0.199 (95% CI +0.190 to +0.208 pairs, +0.171 to +0.223 diseases), excluding zero under both. This was the load-bearing check: a well-drugged target attracts more trials, so drug count could have been popularity in disguise, as publication count largely was in Task 4. It is not.\n\nAdding the eight Open Targets biology features to drug count and publication count helps: +0.029 (95% CI +0.026 to +0.032 pairs, +0.024 to +0.034 diseases). R3 is the model to ship.\n\n**The one metric the shipped score wins, and why it does not change the answer.** The shipped score shows precision@25 0.400 against 0.600 for the recommended model, which looks like it finds more at the very top of the list. It is computed from 25 rows, so that gap is two target-disease pairs. A paired bootstrap on precision@25 puts the difference at +0.200 with a 95% CI of −0.080 to +0.560 — an interval several times wider than the gap and comfortably including zero. There is no evidence the shipped score is better at the top of the list, and strong evidence it is worse across the whole list.\n\n**What this does not license.** Drug count ranks targets by how often the field has already drugged them elsewhere, which is a statement about where effort has gone, not about biology. It cannot say a repurposing hypothesis is correct, only that targets like it have historically entered the clinic for new indications more often. Cohort 1 is also the same panel Task 7 stratified — 59 held-out cancers against 89 non-cancer — so the oncology scope limit applies here exactly as it does to the neglect screen.",
+  "finding": "**Drug count is the signal, and the shipped score does not use it.** On the held-out diseases of cohort 1 (260446 target-disease pairs, 5363 positives), drug count alone reaches held-out ROC-AUC 0.894 (PR-AUC 0.188, precision@25 0.240), while the shipped `repurposingSignal` reaches 0.867 (PR-AUC 0.116, precision@25 0.400).\n\nDrug count against the shipped score: +0.027 ROC-AUC (95% CI +0.024 to +0.030 resampling pairs, +0.014 to +0.042 resampling diseases), excluding zero under both. A single feature the shipped score caps at a 0.15 bonus beats the whole hand-weighted formula.\n\n**It is not merely an attention effect.** Publication count alone reaches 0.695; drug count beats it by +0.199 (95% CI +0.190 to +0.208 pairs, +0.171 to +0.223 diseases), excluding zero under both. This was the load-bearing check: a well-drugged target attracts more trials, so drug count could have been popularity in disguise, as publication count largely was in Task 4. It is not.\n\nAdding the eight Open Targets biology features to drug count alone helps: +0.029 (95% CI +0.026 to +0.032 pairs, +0.024 to +0.034 diseases). Publication count buys the same ground, and the two are substitutes rather than additive.\n\nOn top of drug count AND publication count they add nothing: R2 and R3 both reach 0.923 held-out ROC-AUC, a paired difference of −0.000 (95% CI −0.001 to +0.001 pairs, −0.003 to +0.003 diseases). R3's precision@25 reads 0.760 against 0.600, a difference of +0.160 with a 95% CI of −0.040 to +0.320, which includes zero. R2 is the model to ship: eight features that do not improve the ranking are eight features to maintain, and each one is a claim the interface would have to support.\n\n**The one metric the shipped score wins, and why it does not change the answer.** The shipped score shows precision@25 0.400 against 0.600 for the recommended model, which looks like it finds more at the very top of the list. It is computed from 25 rows, so that gap is two target-disease pairs. A paired bootstrap on precision@25 puts the difference at +0.200 with a 95% CI of −0.080 to +0.560 — an interval several times wider than the gap and comfortably including zero. There is no evidence the shipped score is better at the top of the list, and strong evidence it is worse across the whole list.\n\n**What this does not license.** Drug count ranks targets by how often the field has already drugged them elsewhere, which is a statement about where effort has gone, not about biology. It cannot say a repurposing hypothesis is correct, only that targets like it have historically entered the clinic for new indications more often. Cohort 1 is also the same panel Task 7 stratified — 59 held-out cancers against 89 non-cancer — so the oncology scope limit applies here exactly as it does to the neglect screen.",
   "coefficients": {
     "R0": {
       "intercept": -0.2773,
