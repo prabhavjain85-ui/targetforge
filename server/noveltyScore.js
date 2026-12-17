@@ -130,7 +130,17 @@ export const EVIDENCE_PROFILES = {
   },
   repurposing: {
     id: "repurposing",
-    label: "Repurposing & Clinical Precedence",
+    // Label renamed to match the chip and to describe the model that is
+    // actually running: the fitted two-count model, log1p(drug count) and
+    // log1p(publication count), with no biology term. The id is left alone
+    // for the same reason as novel_discovery above - it is part of the API
+    // contract, and it keys the profile cache, the saved-search state and the
+    // report payloads.
+    //
+    // The parenthetical says "Drugs & Publications" and not "Biology"
+    // deliberately. If R3 is ever wired in - it adds the eight Open Targets
+    // biology features - widen it in that same commit, not before.
+    label: "Combined Model (Drugs & Publications)",
     description:
       "Ranks by how often targets with this much prior drug and literature activity have historically entered the clinic for a NEW disease. Held-out ROC-AUC 0.923 on Open Targets 21.04 -> 26.09; see /validation.",
     weights: REPURPOSING_FITTED.coefficients,
