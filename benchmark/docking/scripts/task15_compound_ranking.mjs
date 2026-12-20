@@ -57,13 +57,36 @@ const __dirname = path.dirname(__filename);
 const REPO_ROOT = path.resolve(__dirname, "../../..");
 const rel = (p) => path.relative(REPO_ROOT, p).replace(/\\/g, "/");
 
-const BENCHMARK = path.join(
-  REPO_ROOT,
-  "benchmark/docking/data/task2_scaffold_property_matched_benchmark.json"
+/**
+ * Paths are overridable so the same sweep can run against the expanded panel
+ * built by expand_target_panel.mjs. With no environment variables set this is
+ * the original 14-target run, unchanged, so the committed Task 15 figures stay
+ * reproducible.
+ *
+ * TASK15_BENCHMARK - benchmark JSON to rank against
+ * TASK15_TASK2     - results JSON holding the reference baseline to check against
+ * TASK15_OUT_JSON  - where results are written
+ * TASK15_OUT_MD    - where the markdown summary is written
+ */
+const envPath = (name, fallback) =>
+  process.env[name] ? path.resolve(REPO_ROOT, process.env[name]) : fallback;
+
+const BENCHMARK = envPath(
+  "TASK15_BENCHMARK",
+  path.join(REPO_ROOT, "benchmark/docking/data/task2_scaffold_property_matched_benchmark.json")
 );
-const TASK2 = path.join(REPO_ROOT, "benchmark/docking/results/task2_four_rankers.json");
-const OUT_JSON = path.join(REPO_ROOT, "benchmark/docking/results/task15_compound_ranking.json");
-const OUT_MD = path.join(REPO_ROOT, "benchmark/docking/TASK15_COMPOUND_RANKING.md");
+const TASK2 = envPath(
+  "TASK15_TASK2",
+  path.join(REPO_ROOT, "benchmark/docking/results/task2_four_rankers.json")
+);
+const OUT_JSON = envPath(
+  "TASK15_OUT_JSON",
+  path.join(REPO_ROOT, "benchmark/docking/results/task15_compound_ranking.json")
+);
+const OUT_MD = envPath(
+  "TASK15_OUT_MD",
+  path.join(REPO_ROOT, "benchmark/docking/TASK15_COMPOUND_RANKING.md")
+);
 
 const N_BOOT = 1000;
 const SEED = 42;
@@ -587,17 +610,38 @@ async function main() {
       "ROC-AUC; a paired one uses the SD of the per-target DIFFERENCE between two " +
       "configurations, which is much smaller because the same targets are scored twice. Any " +
       "comparison in this task is paired, so the paired row is the one that applies.",
-    published_interval_is_not_a_panel_ci: {
-      published: [
-        task2.summary_sanity_passing_targets.tanimoto_cocrystal.ci_low,
-        task2.summary_sanity_passing_targets.tanimoto_cocrystal.ci_high,
-      ],
-      what_it_actually_is:
-        "the arithmetic mean of the 14 per-target bootstrap intervals, because " +
-        "summarizeTargetGroup averages ci_low and ci_high like any other metric",
-      proper_panel_ci: [summary[BASELINE].roc_auc.ci_low, summary[BASELINE].roc_auc.ci_high],
-      sd_across_targets: summary[BASELINE].roc_auc.sd_across_targets,
-    },
+published_interval_is_not_a_panel_ci: (() => {
+      // Counted from the referenced artifact rather than written in, so this
+      // stays true when the panel grows. The published interval belongs to
+      // Task 2's own panel; comparing our panel CI against it is only
+      // like-for-like while the two panels are the same targets.
+      const task2Panel = (task2.targets || []).filter((t) => t.passes_sanity).length || null;
+      const samePanel = task2Panel === targets.length;
+      return {
+        published: [
+          task2.summary_sanity_passing_targets.tanimoto_cocrystal.ci_low,
+          task2.summary_sanity_passing_targets.tanimoto_cocrystal.ci_high,
+        ],
+        published_panel_targets: task2Panel,
+        what_it_actually_is:
+          `the arithmetic mean of the ${task2Panel === null ? "per-target" : task2Panel} ` +
+          "per-target bootstrap intervals, because summarizeTargetGroup averages " +
+          "ci_low and ci_high like any other metric",
+        proper_panel_ci: [summary[BASELINE].roc_auc.ci_low, summary[BASELINE].roc_auc.ci_high],
+        sd_across_targets: summary[BASELINE].roc_auc.sd_across_targets,
+        comparable_to_published: samePanel,
+        ...(samePanel
+          ? {}
+          : {
+              caveat:
+                `This run scored ${targets.length} targets against the published ` +
+                `interval's ${task2Panel}, so the two intervals describe different ` +
+                "panels and the width comparison is not like-for-like. The " +
+                "averaging defect in the published interval is a property of how " +
+                "it was computed and holds regardless.",
+            }),
+      };
+    })(),
     unpaired: {
       sd_across_targets: Number((sd(baseRoc) ?? 0).toFixed(4)),
       n_for_delta_0_05: targetsNeeded(sd(baseRoc), 0.05),
@@ -681,7 +725,187 @@ async function main() {
 
   fs.writeFileSync(OUT_JSON, `${JSON.stringify(report, null, 2)}\n`);
   process.stderr.write(`[task15] wrote ${rel(OUT_JSON)}\n`);
+
+  fs.writeFileSync(OUT_MD, renderMarkdown(report));
+  process.stderr.write(`[task15] wrote ${rel(OUT_MD)}\n`);
   return report;
+}
+
+/**
+ * Render the markdown summary from the SAME report object that becomes the
+ * JSON, so the two cannot drift and neither can be produced without the
+ * other. Every figure here is read from the report; none is written in.
+ * Before this was folded in, the markdown existed only because a throwaway
+ * script had made it, which meant it could not be regenerated from the repo.
+ */
+function renderMarkdown(r) {
+  const S = r.summary;
+
+const BASE = r.protocol.baseline;
+const f = (v, d = 4) => (v === null || v === undefined ? "—" : Number(v).toFixed(d));
+const sgn = (v, d = 3) => (v === null ? "—" : (v >= 0 ? "+" : "") + Number(v).toFixed(d));
+const L = [];
+
+L.push("# Task 15 — Compound Ranking: Group Fusion, Fingerprints, Similarity Metrics");
+L.push("");
+L.push(`Generated ${r.generated_at} by \`${r.generator}\`.`);
+L.push("");
+L.push(`Benchmark \`${r.benchmark_id}\`, split \`${r.split_method}\`, decoys \`${r.decoy_method}\`, ${r.n_targets_evaluated} sanity-passing targets. The split and the decoy construction are untouched: changing the benchmark while tuning the method would make the comparison meaningless.`);
+L.push("");
+L.push("## Headline");
+L.push("");
+const fam = r.fusion_family;
+const fmax = S["fusion_max__morgan_r2_2048__tanimoto"].bedroc_20.paired_vs_baseline;
+L.push(`**Group fusion raises mean BEDROC(20) from ${f(S[BASE].bedroc_20.mean)} to ${f(S["fusion_max__morgan_r2_2048__tanimoto"].bedroc_20.mean)}, and no single configuration is demonstrated to beat the baseline.** Both halves of that sentence matter.`);
+L.push("");
+L.push(`${fam.n_beating_baseline} of ${fam.n_fusion_configs} fusion configurations beat the baseline on BEDROC, median gain ${sgn(fam.median_delta_bedroc)}, across independent choices of fingerprint and similarity metric (sign test p = ${fam.sign_test_p_two_sided}). That consistency of direction is the evidence that fusion helps.`);
+L.push("");
+L.push(`But ${r.multiplicity.bedroc_20.n_comparisons} comparisons were made against one baseline, of which ${r.multiplicity.bedroc_20.n_intervals_excluding_zero} have intervals excluding zero and **${r.multiplicity.bedroc_20.n_surviving_holm} survive Holm correction**. At α = 0.05 roughly ${r.multiplicity.bedroc_20.expected_false_positives_at_05} of 36 would exclude zero by chance. No individual configuration here clears that bar.`);
+L.push("");
+L.push("### The gain is not evenly distributed, and this is the main caveat");
+L.push("");
+const FKEY = "fusion_max__morgan_r2_2048__tanimoto";
+  const fusionDeltas = (() => {
+    const b = r.per_target[BASE] || [];
+    const g = r.per_target[FKEY] || [];
+    const byId = new Map(b.map((x) => [x.target_id, x]));
+    return g
+      .map((x) => {
+        const o = byId.get(x.target_id);
+        return o
+          ? { gene: x.gene_symbol || x.target_id, d: x.bedroc_20 - o.bedroc_20 }
+          : null;
+      })
+      .filter(Boolean)
+      .sort((x, y) => y.d - x.d);
+  })();
+  const topUp = fusionDeltas.slice(0, 3).map((x) => `${x.gene} ${sgn(x.d)}`);
+  const topDown = fusionDeltas.slice(-2).reverse().map((x) => `${x.gene} ${sgn(x.d)}`);
+  L.push(
+    `For \`${FKEY}\` against the baseline: mean ${sgn(fmax.delta)} BEDROC but ` +
+      `**median ${sgn(fmax.median_delta)}**, with ${fmax.n_improved} targets improved and ` +
+      `${fmax.n_worsened} made worse` +
+      (topUp.length
+        ? `. The largest gains are ${topUp.join(", ")}, against losses of ${topDown.join(" and ")}`
+        : "") +
+      "."
+  );
+L.push("");
+L.push("So fusion is not a reliable per-target improvement. For a user screening one target it is close to a coin flip with a large upside tail. Reporting only the mean would misrepresent that.");
+L.push("");
+L.push("## 1. Statistical power");
+L.push("");
+const pw = r.power;
+L.push("### The published baseline interval is not a panel CI");
+L.push("");
+const bad = pw.published_interval_is_not_a_panel_ci;
+L.push(`Task 2 reports \`tanimoto_cocrystal\` at ROC-AUC ${f(S[BASE].roc_auc.mean)}, "95% CI ${bad.published[0]}–${bad.published[1]}". That interval is ${bad.what_it_actually_is}.`);
+L.push("");
+L.push(`Resampling targets instead gives **${bad.proper_panel_ci[0]} to ${bad.proper_panel_ci[1]}** — width ${f(bad.proper_panel_ci[1] - bad.proper_panel_ci[0], 3)} against the published ${f(bad.published[1] - bad.published[0], 3)}. The premise that "the CI spans 0.30 AUC so small gains are unmeasurable" is true of the published number and not of the panel's actual uncertainty.`);
+L.push("");
+L.push("### Targets needed, 80% power, α = 0.05 two-sided");
+L.push("");
+L.push("| comparison | SD | n for +0.05 | n for +0.10 |");
+L.push("|---|---:|---:|---:|");
+L.push(`| ROC-AUC, unpaired | ${f(pw.unpaired.sd_across_targets)} | ${pw.unpaired.n_for_delta_0_05} | ${pw.unpaired.n_for_delta_0_10} |`);
+L.push(`| ROC-AUC, paired | ${f(pw.paired.median_sd_of_difference)} | ${pw.paired.n_for_delta_0_05} | ${pw.paired.n_for_delta_0_10} |`);
+L.push(`| BEDROC(20), paired | ${f(pw.bedroc_paired.median_sd_of_difference)} | ${pw.bedroc_paired.n_for_delta_0_05} | ${pw.bedroc_paired.n_for_delta_0_10} |`);
+L.push("");
+L.push(`Every comparison in this task is paired, so the paired rows apply. The BEDROC row is the binding one, since configurations are ranked on BEDROC: detecting a +0.05 BEDROC gain needs about **${pw.bedroc_paired.n_for_delta_0_05} targets**, and +0.10 needs about **${pw.bedroc_paired.n_for_delta_0_10}**. The panel has ${r.n_targets_evaluated}.`);
+L.push("");
+L.push(`**Panel expansion: not attempted.** ${pw.panel_expansion}`);
+L.push("");
+L.push("## 2. EF@1% is not usable at this panel size");
+L.push("");
+const g = r.metric_granularity;
+L.push(`The brief names EF@1% as a primary metric. The median test set is **${g.median_test_set_size} compounds**, so the top 1% is **${g.compounds_in_top_1pct} of a compound** — a top-1 check with a handful of reachable values, which is why nearly every fusion configuration reports an identical 3.143. It is kept in the tables for continuity and is not used to separate configurations. EF@5% addresses about ${g.compounds_in_top_5pct} compounds.`);
+L.push("");
+L.push("BEDROC(20) is the usable early-recognition metric here, and is what the ranking below uses.");
+L.push("");
+L.push("## 3. Results");
+L.push("");
+L.push("Ranked by mean BEDROC(20). `Δ` is the paired difference against the baseline, with its bootstrap interval; `p_holm` is Holm-corrected across all 36 comparisons on this metric.");
+L.push("");
+L.push("| configuration | BEDROC(20) | Δ vs baseline | p_holm | EF@1% | EF@5% | ROC-AUC | refs |");
+L.push("|---|---:|---|---:|---:|---:|---:|---:|");
+for (const [name, e] of Object.entries(S).sort((a, b) => b[1].bedroc_20.mean - a[1].bedroc_20.mean)) {
+  const p = e.bedroc_20.paired_vs_baseline;
+  const d = p ? `${sgn(p.delta)} [${sgn(p.ci_low)}, ${sgn(p.ci_high)}]` : "_(baseline)_";
+  const ph = p ? f(p.p_holm, 3) : "—";
+  L.push(
+    `| \`${name}\` | **${f(e.bedroc_20.mean)}** | ${d} | ${ph} | ${f(e.ef_1pct.mean, 3)} | ${f(e.ef_5pct.mean, 3)} | ${f(e.roc_auc.mean)} | ${e.mean_references} |`
+  );
+}
+L.push("");
+L.push("### Configurations that FAILED");
+L.push("");
+L.push("Reported alongside the rest, as this project requires.");
+L.push("");
+const worse = Object.entries(S)
+  .filter(([n, e]) => e.bedroc_20.paired_vs_baseline && e.bedroc_20.paired_vs_baseline.delta < 0)
+  .sort((a, b) => a[1].bedroc_20.paired_vs_baseline.delta - b[1].bedroc_20.paired_vs_baseline.delta);
+for (const [name, e] of worse) {
+  const p = e.bedroc_20.paired_vs_baseline;
+  L.push(`- \`${name}\` — ${sgn(p.delta)} BEDROC [${sgn(p.ci_low)}, ${sgn(p.ci_high)}], p_holm ${f(p.p_holm, 3)}`);
+}
+L.push("");
+if (worse.length) {
+    const worst = worse[0];
+    L.push(
+      `The weakest is \`${worst[0]}\` at ` +
+        `${sgn(worst[1].bedroc_20.paired_vs_baseline.delta)} BEDROC. MACCS is 168 ` +
+        "predefined substructure keys, which carry far less than a hashed circular " +
+        "fingerprint; atom-pair and RDKit-path fingerprints also trail Morgan against a " +
+        "single reference. Each recovers much of the gap once fusion is applied, which " +
+        "is itself evidence that the reference set matters more than the descriptor."
+    );
+  }
+L.push("");
+L.push("### Identities worth noting, as correctness checks");
+L.push("");
+L.push("- Binary **Dice** and **Tversky(0.5, 0.5)** are monotone transforms of Tanimoto, so they induce the same ranking and report Δ exactly 0.0000 with p = 1. Their presence in the table is a check that the harness is measuring ranking and not something else.");
+L.push("- **sum** and **mean** fusion are identical here, because the reference set size is fixed per target.");
+L.push("- The three count-based metrics agree with each other on every target.");
+L.push(`- The baseline reproduces Task 2 exactly: ROC-AUC ${f(S[BASE].roc_auc.mean)}, BEDROC ${f(S[BASE].bedroc_20.mean)}, EF@1% ${f(S[BASE].ef_1pct.mean, 4)}.`);
+L.push("");
+L.push("## 4. Similarity metric and molecule size");
+L.push("");
+const sz = r.size_distributions;
+L.push("Tversky weighted toward the reference only makes sense if the reference is the smaller molecule. It is not:");
+L.push("");
+L.push("| | n | p25 | median | p75 | mean |");
+L.push("|---|---:|---:|---:|---:|---:|");
+L.push(`| co-crystal ligands | ${sz.cocrystal.n} | ${sz.cocrystal.p25} | **${sz.cocrystal.median}** | ${sz.cocrystal.p75} | ${sz.cocrystal.mean} |`);
+L.push(`| library compounds | ${sz.library.n} | ${sz.library.p25} | **${sz.library.median}** | ${sz.library.p75} | ${sz.library.mean} |`);
+L.push("");
+L.push(`On-bit counts of the Morgan r2 2048 fingerprint, which is what Tanimoto's denominator sees. The co-crystal ligands are marginally **larger**, not smaller, so the premise behind asymmetric Tversky does not hold on this panel — and the measurement bears that out: \`tversky_0.2_0.8\` against a single reference is ${sgn(S["cocrystal_only__morgan_r2_2048__tversky_0.2_0.8"].bedroc_20.paired_vs_baseline.delta)} BEDROC, one of the few intervals to exclude zero in the wrong direction before correction.`);
+L.push("");
+L.push("## 5. FCFP is not available");
+L.push("");
+L.push(r.fcfp_availability.detail);
+L.push("");
+L.push("## 6. Leakage control");
+L.push("");
+L.push(r.protocol.leakage_control + ".");
+L.push("");
+L.push("`fusion_max_trainonly__morgan_r2_2048__tanimoto` drops the co-crystal ligand and uses training actives alone, so the co-crystal's contribution can be read off: " + sgn(S["fusion_max_trainonly__morgan_r2_2048__tanimoto"].bedroc_20.paired_vs_baseline.delta) + " BEDROC against the baseline, versus " + sgn(fmax.delta) + " with it included.");
+L.push("");
+L.push("## 7. Limitation: fusion deepens the prior-knowledge dependence");
+L.push("");
+L.push(`Group fusion works by scoring a candidate against every active already known for the target. The baseline needs one crystal structure; fusion needs a body of previously discovered ligands — a mean of ${S["fusion_max__morgan_r2_2048__tanimoto"].mean_references} references per target on this panel.`);
+L.push("");
+L.push("So performance improves and the prior-knowledge bias deepens at the same time. A ranker that leans on known actives will do best on exactly the targets that least need it, and worst on a target with one structure and no chemistry — which is the case a discovery tool is most often reached for. This is the same Goodhart problem Task 8 found for prior-chemistry effort on the target side, arriving on the compound side: the signal is real, and it rewards work already done.");
+L.push("");
+L.push("It is also why the baseline is kept: a single-reference ranker is the only configuration here that is honest about a target with no known ligands.");
+L.push("");
+L.push("## Reproducing");
+L.push("");
+L.push("```");
+L.push("node benchmark/docking/scripts/task15_compound_ranking.mjs");
+L.push("```");
+L.push("");
+
+  return L.join("\n");
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === __filename) {

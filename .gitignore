@@ -56,3 +56,9 @@ benchmark/docking/data/.cellgemma_cache/
 
 # Resume file for scripts/fetch-genetic-datasources.mjs; regenerated, never shipped.
 benchmark/docking/data/.genetic_ds_partial.json
+
+# Sourcing cache for benchmark/docking/scripts/expand_target_panel.mjs: ~17 MB
+# of raw UniProt, ChEMBL and RCSB responses, refetchable by rerunning the task.
+# Every field the task actually used is recorded per candidate in
+# results/task16_panel_expansion_audit.json, which is committed instead.
+benchmark/docking/data/task16_sourcing_cache.json

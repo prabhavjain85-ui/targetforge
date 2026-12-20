@@ -1,6 +1,6 @@
 # Task 15 — Compound Ranking: Group Fusion, Fingerprints, Similarity Metrics
 
-Generated 2026-12-20T15:33:36.522Z by `benchmark/docking/scripts/task15_compound_ranking.mjs`.
+Generated 2026-12-20T16:30:36.240Z by `benchmark/docking/scripts/task15_compound_ranking.mjs`.
 
 Benchmark `task2_scaffold_property_matched_benchmark`, split `bemis_murcko_scaffold_split`, decoys `dude_dekois_6prop_matched_tanimoto_ceiling_0.35`, 14 sanity-passing targets. The split and the decoy construction are untouched: changing the benchmark while tuning the method would make the comparison meaningless.
 
@@ -14,7 +14,7 @@ But 36 comparisons were made against one baseline, of which 6 have intervals exc
 
 ### The gain is not evenly distributed, and this is the main caveat
 
-For `fusion_max__morgan_r2_2048__tanimoto` against the baseline: mean +0.110 BEDROC but **median +0.009**, with 8 targets improved and 6 made worse. The mean is carried by three targets — DPP4 +0.745, ADRB2 +0.586, PDE5A +0.285 — while BRAF and JAK2 lose about 0.10 each.
+For `fusion_max__morgan_r2_2048__tanimoto` against the baseline: mean +0.110 BEDROC but **median +0.009**, with 8 targets improved and 6 made worse. The largest gains are DPP4 +0.745, ADRB2 +0.586, PDE5A +0.285, against losses of BRAF -0.101 and JAK2 -0.097.
 
 So fusion is not a reliable per-target improvement. For a user screening one target it is close to a coin flip with a large upside tail. Reporting only the mean would misrepresent that.
 
@@ -106,7 +106,7 @@ Reported alongside the rest, as this project requires.
 - `cocrystal_only__morgan_count_r2__minmax_count` — -0.011 BEDROC [-0.083, +0.049], p_holm 1.000
 - `cocrystal_only__morgan_r3_2048__tanimoto` — -0.004 BEDROC [-0.029, +0.019], p_holm 1.000
 
-MACCS is the worst of them at -0.181 — 168 bits of predefined substructure keys carry far less than a hashed circular fingerprint. Atom-pair and RDKit-path fingerprints are also clearly worse than Morgan against a single reference, and every one of them recovers most of the gap once fusion is applied, which is itself evidence that the reference set matters more than the descriptor.
+The weakest is `cocrystal_only__maccs__tanimoto` at -0.181 BEDROC. MACCS is 168 predefined substructure keys, which carry far less than a hashed circular fingerprint; atom-pair and RDKit-path fingerprints also trail Morgan against a single reference. Each recovers much of the gap once fusion is applied, which is itself evidence that the reference set matters more than the descriptor.
 
 ### Identities worth noting, as correctness checks
 

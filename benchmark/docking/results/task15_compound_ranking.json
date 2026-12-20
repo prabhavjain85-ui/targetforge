@@ -1,6 +1,6 @@
 {
   "task": "Task 15 — compound ranking: group fusion, fingerprints, similarity metrics",
-  "generated_at": "2026-12-20T15:33:36.522Z",
+  "generated_at": "2026-12-20T16:30:36.240Z",
   "generator": "benchmark/docking/scripts/task15_compound_ranking.mjs",
   "benchmark_id": "task2_scaffold_property_matched_benchmark",
   "split_method": "bemis_murcko_scaffold_split",
@@ -88,12 +88,14 @@
         0.5047,
         0.805
       ],
+      "published_panel_targets": 14,
       "what_it_actually_is": "the arithmetic mean of the 14 per-target bootstrap intervals, because summarizeTargetGroup averages ci_low and ci_high like any other metric",
       "proper_panel_ci": [
         0.571,
         0.7471
       ],
-      "sd_across_targets": 0.1844
+      "sd_across_targets": 0.1844,
+      "comparable_to_published": true
     },
     "unpaired": {
       "sd_across_targets": 0.1844,

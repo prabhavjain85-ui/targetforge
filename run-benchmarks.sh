@@ -56,6 +56,11 @@ NODE_HARNESSES=(
   # rebuild the benchmark: Task 15 tunes the method and must not touch the
   # split or the decoys.
   "task15_compound_ranking.mjs"
+  # Sources new panel targets from UniProt, ChEMBL and RCSB. Must run before
+  # the expanded rebuild, and the verifier after it, so order matters here.
+  "expand_target_panel.mjs"
+  # Refuses the expansion if the original targets did not rebuild identically.
+  "verify_panel_expansion.mjs"
 )
 
 PYTHON_HARNESSES=(
