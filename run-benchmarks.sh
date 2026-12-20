@@ -52,6 +52,10 @@ NODE_HARNESSES=(
   # TASK14_PRESPEC.md; its stopping rule can end the run before the held-out
   # diseases are scored, which is a pass, not a failure.
   "genetic_datasource_probe.mjs"
+  # Reads the Task 2 benchmark and its results for the baseline. Does not
+  # rebuild the benchmark: Task 15 tunes the method and must not touch the
+  # split or the decoys.
+  "task15_compound_ranking.mjs"
 )
 
 PYTHON_HARNESSES=(

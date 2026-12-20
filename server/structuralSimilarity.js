@@ -108,9 +108,62 @@ export async function referenceLigandSmiles(protein) {
  *
  * @returns {Promise<{available: boolean, compId: string, referenceSmiles: string, scored: number, reason: string}>}
  */
-export async function annotateStructuralSimilarity(candidates, protein) {
+/**
+ * Fusion rules for scoring against a reference SET.
+ *
+ * `max` is group fusion in the usual sense: a candidate scores as well as its
+ * best match to anything already known for the target. `mean` and `sum` are
+ * provided for comparison and are identical to each other whenever the
+ * reference set is the same size for every candidate, which it is here.
+ */
+export const FUSION_RULES = {
+  max: (sims) => Math.max(...sims),
+  mean: (sims) => sims.reduce((a, b) => a + b, 0) / sims.length,
+  sum: (sims) => sims.reduce((a, b) => a + b, 0),
+};
+
+/**
+ * Set `structuralSimilarity` (0–1) on each candidate, in place.
+ * Mutates rather than copies so callers can annotate large libraries cheaply.
+ *
+ * REFERENCE SETS
+ *
+ * `options.extraReferences` accepts additional reference SMILES - known actives
+ * for the target - and each candidate is then scored by `options.fusion`
+ * against the co-crystal ligand together with those. With no extraReferences
+ * the behaviour is byte-identical to the single-reference ranker this has
+ * always been, which is what keeps Task 2's baseline reproducible.
+ *
+ * Task 15 measured fusion on the scaffold-split benchmark: mean BEDROC(20)
+ * rises from 0.617 to 0.727 and 19 of 20 fusion configurations beat the
+ * baseline, but no single configuration survives Holm correction over the 36
+ * comparisons made, and the MEDIAN target gains +0.009 while 6 of 14 get worse.
+ * So this is a capability, not a recommendation.
+ *
+ * Nothing in the running app passes extraReferences, and there is currently no
+ * source of per-target known actives in the request path - the app has the
+ * staged PDB's co-crystal ligand and nothing else. Wiring fusion in would mean
+ * fetching ChEMBL actives per target, and would deepen the prior-knowledge
+ * dependence the neglect screen exists to resist: a candidate would score well
+ * for resembling what has already been found.
+ *
+ * @returns {Promise<{available: boolean, compId: string, referenceSmiles: string, scored: number, nReferences: number, fusion: string, reason: string}>}
+ */
+export async function annotateStructuralSimilarity(candidates, protein, options = {}) {
   const rows = Array.isArray(candidates) ? candidates : [];
-  const miss = (reason, compId = "") => ({ available: false, compId, referenceSmiles: "", scored: 0, reason });
+  const fusion = options.fusion || "max";
+  if (!FUSION_RULES[fusion]) {
+    throw new Error(`unknown fusion rule "${fusion}"; expected one of ${Object.keys(FUSION_RULES).join(", ")}`);
+  }
+  const miss = (reason, compId = "") => ({
+    available: false,
+    compId,
+    referenceSmiles: "",
+    scored: 0,
+    nReferences: 0,
+    fusion,
+    reason,
+  });
 
   if (!rows.length) return miss("No candidates to compare.");
 
@@ -125,15 +178,32 @@ export async function annotateStructuralSimilarity(candidates, protein) {
     return miss(`RDKit could not parse the reference ligand (${reference.compId}).`, reference.compId);
   }
 
+  const referenceFps = [referenceFp];
+  for (const extra of Array.isArray(options.extraReferences) ? options.extraReferences : []) {
+    const smi = typeof extra === "string" ? extra : extra?.smiles;
+    if (!smi) continue;
+    const fp = fingerprintFor(RDKit, smi);
+    if (fp) referenceFps.push(fp);
+  }
+
   let scored = 0;
   for (const candidate of rows) {
     const smiles = candidateSmiles(candidate);
     if (!smiles) continue;
     const fp = fingerprintFor(RDKit, smiles);
-    const similarity = fp ? tanimotoBits(referenceFp, fp) : null;
-    if (similarity === null) continue;
-    candidate.structuralSimilarity = similarity;
+    if (!fp) continue;
+    const sims = [];
+    for (const refFp of referenceFps) {
+      const v = tanimotoBits(refFp, fp);
+      if (v !== null && Number.isFinite(v)) sims.push(v);
+    }
+    if (!sims.length) continue;
+    candidate.structuralSimilarity = FUSION_RULES[fusion](sims);
     candidate.structuralSimilarityRef = reference.compId;
+    if (referenceFps.length > 1) {
+      candidate.structuralSimilarityNRefs = referenceFps.length;
+      candidate.structuralSimilarityFusion = fusion;
+    }
     scored += 1;
   }
 
@@ -142,6 +212,8 @@ export async function annotateStructuralSimilarity(candidates, protein) {
     compId: reference.compId,
     referenceSmiles: reference.smiles,
     scored,
+    nReferences: referenceFps.length,
+    fusion,
     reason: scored ? "" : "No candidate SMILES could be parsed.",
   };
 }
