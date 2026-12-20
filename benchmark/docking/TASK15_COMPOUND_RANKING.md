@@ -1,6 +1,6 @@
 # Task 15 — Compound Ranking: Group Fusion, Fingerprints, Similarity Metrics
 
-Generated 2026-12-20T16:42:29.978Z by `benchmark/docking/scripts/task15_compound_ranking.mjs`.
+Generated 2026-12-20T16:54:19.350Z by `benchmark/docking/scripts/task15_compound_ranking.mjs`.
 
 Benchmark `task2_scaffold_property_matched_benchmark`, split `bemis_murcko_scaffold_split`, decoys `dude_dekois_6prop_matched_tanimoto_ceiling_0.35`, 14 sanity-passing targets. The split and the decoy construction are untouched: changing the benchmark while tuning the method would make the comparison meaningless.
 
@@ -10,7 +10,7 @@ Benchmark `task2_scaffold_property_matched_benchmark`, split `bemis_murcko_scaff
 
 19 of 20 fusion configurations beat the baseline on BEDROC, median gain +0.106, across independent choices of fingerprint and similarity metric (sign test p = 0.00004005). That consistency of direction is the evidence that fusion helps.
 
-But 36 comparisons were made against one baseline, of which 6 have intervals excluding zero and **0 survive Holm correction**. At α = 0.05 roughly 1.8 of 36 would exclude zero by chance. No individual configuration here clears that bar.
+36 comparisons were made against one baseline, of which 6 have intervals excluding zero and **0 survive Holm correction**. At α = 0.05 roughly 1.8 of 36 would exclude zero by chance. No individual configuration here clears that bar.
 
 ### The gain is not evenly distributed, and this is the main caveat
 

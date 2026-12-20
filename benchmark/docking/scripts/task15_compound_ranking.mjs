@@ -795,11 +795,32 @@ L.push("## Headline");
 L.push("");
 const fam = r.fusion_family;
 const fmax = S["fusion_max__morgan_r2_2048__tanimoto"].bedroc_20.paired_vs_baseline;
-L.push(`**Group fusion raises mean BEDROC(20) from ${f(S[BASE].bedroc_20.mean)} to ${f(S["fusion_max__morgan_r2_2048__tanimoto"].bedroc_20.mean)}, and no single configuration is demonstrated to beat the baseline.** Both halves of that sentence matter.`);
+  const nHolm = r.multiplicity.bedroc_20.n_surviving_holm;
+  const fusionMean = S["fusion_max__morgan_r2_2048__tanimoto"].bedroc_20.mean;
+  L.push(
+    `**Group fusion raises mean BEDROC(20) from ${f(S[BASE].bedroc_20.mean)} to ` +
+      `${f(fusionMean)}, and ` +
+      (nHolm > 0
+        ? `${nHolm} of ${r.multiplicity.bedroc_20.n_comparisons} configurations survive ` +
+          "Holm correction across every comparison made.**"
+        : "no single configuration is demonstrated to beat the baseline.** Both halves of that sentence matter.")
+  );
 L.push("");
 L.push(`${fam.n_beating_baseline} of ${fam.n_fusion_configs} fusion configurations beat the baseline on BEDROC, median gain ${sgn(fam.median_delta_bedroc)}, across independent choices of fingerprint and similarity metric (sign test p = ${fam.sign_test_p_two_sided}). That consistency of direction is the evidence that fusion helps.`);
 L.push("");
-L.push(`But ${r.multiplicity.bedroc_20.n_comparisons} comparisons were made against one baseline, of which ${r.multiplicity.bedroc_20.n_intervals_excluding_zero} have intervals excluding zero and **${r.multiplicity.bedroc_20.n_surviving_holm} survive Holm correction**. At α = 0.05 roughly ${r.multiplicity.bedroc_20.expected_false_positives_at_05} of 36 would exclude zero by chance. No individual configuration here clears that bar.`);
+  L.push(
+    `${r.multiplicity.bedroc_20.n_comparisons} comparisons were made against one ` +
+      `baseline, of which ${r.multiplicity.bedroc_20.n_intervals_excluding_zero} have ` +
+      `intervals excluding zero and **${nHolm} survive Holm correction**. At α = 0.05 ` +
+      `roughly ${r.multiplicity.bedroc_20.expected_false_positives_at_05} of ` +
+      `${r.multiplicity.bedroc_20.n_comparisons} would exclude zero by chance. ` +
+      (nHolm > 0
+        ? `The bootstrap used ${r.multiplicity.bedroc_20.bootstrap_resamples} resamples, ` +
+          `giving a p-value floor of ${r.multiplicity.bedroc_20.p_value_floor} against a Holm ` +
+          `threshold of ${r.multiplicity.bedroc_20.holm_threshold_at_05}, so the test was ` +
+          "capable of rejecting."
+        : "No individual configuration here clears that bar.")
+  );
 L.push("");
 L.push("### The gain is not evenly distributed, and this is the main caveat");
 L.push("");
@@ -830,7 +851,17 @@ const FKEY = "fusion_max__morgan_r2_2048__tanimoto";
       "."
   );
 L.push("");
-L.push("So fusion is not a reliable per-target improvement. For a user screening one target it is close to a coin flip with a large upside tail. Reporting only the mean would misrepresent that.");
+  const shareUp = fmax.n_improved / (fmax.n_improved + fmax.n_worsened);
+  L.push(
+    shareUp >= 0.65
+      ? `Fusion helps on ${fmax.n_improved} of ${fmax.n_improved + fmax.n_worsened} ` +
+        "targets, so it is a majority improvement rather than a coin flip, but it is not " +
+        "uniform: a sizeable minority get worse, and the mean sits well above the median " +
+        "because a few targets gain a great deal. Both figures are reported for that reason."
+      : "So fusion is not a reliable per-target improvement. For a user screening one " +
+        "target it is close to a coin flip with a large upside tail. Reporting only the " +
+        "mean would misrepresent that."
+  );
 L.push("");
 L.push("## 1. Statistical power");
 L.push("");
