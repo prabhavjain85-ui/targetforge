@@ -1,6 +1,6 @@
 # Task 15 — Compound Ranking: Group Fusion, Fingerprints, Similarity Metrics
 
-Generated 2026-12-20T16:30:36.240Z by `benchmark/docking/scripts/task15_compound_ranking.mjs`.
+Generated 2026-12-20T16:42:29.978Z by `benchmark/docking/scripts/task15_compound_ranking.mjs`.
 
 Benchmark `task2_scaffold_property_matched_benchmark`, split `bemis_murcko_scaffold_split`, decoys `dude_dekois_6prop_matched_tanimoto_ceiling_0.35`, 14 sanity-passing targets. The split and the decoy construction are untouched: changing the benchmark while tuning the method would make the comparison meaningless.
 
@@ -24,7 +24,7 @@ So fusion is not a reliable per-target improvement. For a user screening one tar
 
 Task 2 reports `tanimoto_cocrystal` at ROC-AUC 0.6616, "95% CI 0.5047–0.805". That interval is the arithmetic mean of the 14 per-target bootstrap intervals, because summarizeTargetGroup averages ci_low and ci_high like any other metric.
 
-Resampling targets instead gives **0.571 to 0.7471** — width 0.176 against the published 0.300. The premise that "the CI spans 0.30 AUC so small gains are unmeasurable" is true of the published number and not of the panel's actual uncertainty.
+Resampling targets instead gives **0.5626 to 0.7492** — width 0.187 against the published 0.300. The premise that "the CI spans 0.30 AUC so small gains are unmeasurable" is true of the published number and not of the panel's actual uncertainty.
 
 ### Targets needed, 80% power, α = 0.05 two-sided
 
@@ -50,61 +50,61 @@ Ranked by mean BEDROC(20). `Δ` is the paired difference against the baseline, w
 
 | configuration | BEDROC(20) | Δ vs baseline | p_holm | EF@1% | EF@5% | ROC-AUC | refs |
 |---|---:|---|---:|---:|---:|---:|---:|
-| `fusion_max__morgan_r3_2048__tanimoto` | **0.7481** | +0.131 [+0.015, +0.266] | 0.700 | 3.143 | 3.167 | 0.7345 | 17.1 |
-| `fusion_max__morgan_r2_8192__tanimoto` | **0.7384** | +0.121 [+0.010, +0.254] | 1.000 | 3.143 | 3.000 | 0.7533 | 17.1 |
-| `fusion_max__morgan_r2_4096__tanimoto` | **0.7362** | +0.119 [+0.006, +0.252] | 1.000 | 3.143 | 3.000 | 0.7522 | 17.1 |
-| `fusion_max__torsion_4096__tanimoto` | **0.7352** | +0.118 [-0.024, +0.276] | 1.000 | 3.143 | 3.119 | 0.7638 | 17.1 |
-| `fusion_max__morgan_r2_2048__tanimoto` | **0.7274** | +0.110 [-0.004, +0.248] | 1.000 | 3.143 | 2.905 | 0.7473 | 17.1 |
-| `fusion_max__morgan_r2_2048__dice` | **0.7274** | +0.110 [-0.004, +0.248] | 1.000 | 3.143 | 2.905 | 0.7473 | 17.1 |
-| `fusion_max__morgan_r2_2048__tversky_0.5_0.5` | **0.7274** | +0.110 [-0.004, +0.248] | 1.000 | 3.143 | 2.905 | 0.7473 | 17.1 |
-| `fusion_max__morgan_count_r2__tanimoto_count` | **0.7230** | +0.106 [-0.019, +0.242] | 1.000 | 3.143 | 2.976 | 0.7404 | 17.1 |
-| `fusion_max__morgan_count_r2__dice_count` | **0.7230** | +0.106 [-0.019, +0.242] | 1.000 | 3.143 | 2.976 | 0.7404 | 17.1 |
-| `fusion_max__morgan_count_r2__minmax_count` | **0.7230** | +0.106 [-0.019, +0.242] | 1.000 | 3.143 | 2.976 | 0.7404 | 17.1 |
-| `fusion_max__torsion_2048__tanimoto` | **0.7229** | +0.106 [-0.036, +0.261] | 1.000 | 3.143 | 3.024 | 0.7538 | 17.1 |
-| `fusion_mean__morgan_r2_2048__tanimoto` | **0.7196** | +0.102 [-0.017, +0.240] | 1.000 | 3.143 | 3.167 | 0.7014 | 17.1 |
-| `fusion_sum__morgan_r2_2048__tanimoto` | **0.7196** | +0.102 [-0.017, +0.240] | 1.000 | 3.143 | 3.167 | 0.7014 | 17.1 |
-| `fusion_max__atom_pair_2048__tanimoto` | **0.7166** | +0.099 [-0.036, +0.243] | 1.000 | 3.429 | 3.238 | 0.7104 | 17.1 |
-| `fusion_max_trainonly__morgan_r2_2048__tanimoto` | **0.7159** | +0.099 [-0.024, +0.243] | 1.000 | 2.857 | 3.095 | 0.7392 | 16.1 |
-| `fusion_max__morgan_r2_2048__tversky_0.3_0.7` | **0.7063** | +0.089 [-0.031, +0.236] | 1.000 | 3.143 | 2.929 | 0.7438 | 17.1 |
-| `fusion_max__atom_pair_4096__tanimoto` | **0.7036** | +0.086 [-0.074, +0.248] | 1.000 | 3.143 | 3.095 | 0.7388 | 17.1 |
-| `fusion_max__morgan_r2_2048__tversky_0.2_0.8` | **0.7024** | +0.085 [-0.036, +0.230] | 1.000 | 3.143 | 3.000 | 0.7355 | 17.1 |
-| `fusion_max__maccs__tanimoto` | **0.6589** | +0.042 [-0.118, +0.220] | 1.000 | 3.143 | 2.976 | 0.6742 | 17.1 |
-| `cocrystal_only__morgan_r2_4096__tanimoto` | **0.6355** | +0.018 [-0.007, +0.051] | 1.000 | 2.857 | 2.786 | 0.6652 | 1 |
+| `fusion_max__morgan_r3_2048__tanimoto` | **0.7481** | +0.131 [+0.016, +0.271] | 0.595 | 3.143 | 3.167 | 0.7345 | 17.1 |
+| `fusion_max__morgan_r2_8192__tanimoto` | **0.7384** | +0.121 [+0.009, +0.259] | 0.891 | 3.143 | 3.000 | 0.7533 | 17.1 |
+| `fusion_max__morgan_r2_4096__tanimoto` | **0.7362** | +0.119 [+0.006, +0.258] | 1.000 | 3.143 | 3.000 | 0.7522 | 17.1 |
+| `fusion_max__torsion_4096__tanimoto` | **0.7352** | +0.118 [-0.022, +0.269] | 1.000 | 3.143 | 3.119 | 0.7638 | 17.1 |
+| `fusion_max__morgan_r2_2048__tanimoto` | **0.7274** | +0.110 [-0.004, +0.251] | 1.000 | 3.143 | 2.905 | 0.7473 | 17.1 |
+| `fusion_max__morgan_r2_2048__dice` | **0.7274** | +0.110 [-0.004, +0.251] | 1.000 | 3.143 | 2.905 | 0.7473 | 17.1 |
+| `fusion_max__morgan_r2_2048__tversky_0.5_0.5` | **0.7274** | +0.110 [-0.004, +0.251] | 1.000 | 3.143 | 2.905 | 0.7473 | 17.1 |
+| `fusion_max__morgan_count_r2__tanimoto_count` | **0.7230** | +0.106 [-0.023, +0.250] | 1.000 | 3.143 | 2.976 | 0.7404 | 17.1 |
+| `fusion_max__morgan_count_r2__dice_count` | **0.7230** | +0.106 [-0.023, +0.250] | 1.000 | 3.143 | 2.976 | 0.7404 | 17.1 |
+| `fusion_max__morgan_count_r2__minmax_count` | **0.7230** | +0.106 [-0.023, +0.250] | 1.000 | 3.143 | 2.976 | 0.7404 | 17.1 |
+| `fusion_max__torsion_2048__tanimoto` | **0.7229** | +0.106 [-0.033, +0.257] | 1.000 | 3.143 | 3.024 | 0.7538 | 17.1 |
+| `fusion_mean__morgan_r2_2048__tanimoto` | **0.7196** | +0.102 [-0.015, +0.247] | 1.000 | 3.143 | 3.167 | 0.7014 | 17.1 |
+| `fusion_sum__morgan_r2_2048__tanimoto` | **0.7196** | +0.102 [-0.015, +0.247] | 1.000 | 3.143 | 3.167 | 0.7014 | 17.1 |
+| `fusion_max__atom_pair_2048__tanimoto` | **0.7166** | +0.099 [-0.036, +0.249] | 1.000 | 3.429 | 3.238 | 0.7104 | 17.1 |
+| `fusion_max_trainonly__morgan_r2_2048__tanimoto` | **0.7159** | +0.099 [-0.025, +0.247] | 1.000 | 2.857 | 3.095 | 0.7392 | 16.1 |
+| `fusion_max__morgan_r2_2048__tversky_0.3_0.7` | **0.7063** | +0.089 [-0.032, +0.236] | 1.000 | 3.143 | 2.929 | 0.7438 | 17.1 |
+| `fusion_max__atom_pair_4096__tanimoto` | **0.7036** | +0.086 [-0.075, +0.250] | 1.000 | 3.143 | 3.095 | 0.7388 | 17.1 |
+| `fusion_max__morgan_r2_2048__tversky_0.2_0.8` | **0.7024** | +0.085 [-0.034, +0.231] | 1.000 | 3.143 | 3.000 | 0.7355 | 17.1 |
+| `fusion_max__maccs__tanimoto` | **0.6589** | +0.042 [-0.123, +0.215] | 1.000 | 3.143 | 2.976 | 0.6742 | 17.1 |
+| `cocrystal_only__morgan_r2_4096__tanimoto` | **0.6355** | +0.018 [-0.007, +0.052] | 1.000 | 2.857 | 2.786 | 0.6652 | 1 |
 | `cocrystal_only__morgan_r2_8192__tanimoto` | **0.6300** | +0.013 [-0.011, +0.042] | 1.000 | 2.857 | 2.786 | 0.6629 | 1 |
 | `baseline_cocrystal_only__morgan_r2_2048__tanimoto` | **0.6172** | _(baseline)_ | — | 2.571 | 2.714 | 0.6616 | 1 |
 | `cocrystal_only__morgan_r2_2048__dice` | **0.6172** | +0.000 [+0.000, +0.000] | 1.000 | 2.571 | 2.714 | 0.6616 | 1 |
 | `cocrystal_only__morgan_r2_2048__tversky_0.5_0.5` | **0.6172** | +0.000 [+0.000, +0.000] | 1.000 | 2.571 | 2.714 | 0.6616 | 1 |
-| `cocrystal_only__morgan_r3_2048__tanimoto` | **0.6131** | -0.004 [-0.029, +0.019] | 1.000 | 2.571 | 2.714 | 0.6477 | 1 |
-| `cocrystal_only__morgan_count_r2__tanimoto_count` | **0.6063** | -0.011 [-0.083, +0.049] | 1.000 | 3.143 | 2.691 | 0.6733 | 1 |
-| `cocrystal_only__morgan_count_r2__dice_count` | **0.6063** | -0.011 [-0.083, +0.049] | 1.000 | 3.143 | 2.691 | 0.6733 | 1 |
-| `cocrystal_only__morgan_count_r2__minmax_count` | **0.6063** | -0.011 [-0.083, +0.049] | 1.000 | 3.143 | 2.691 | 0.6733 | 1 |
-| `cocrystal_only__morgan_r2_2048__tversky_0.3_0.7` | **0.5990** | -0.018 [-0.044, +0.005] | 1.000 | 2.857 | 2.619 | 0.6677 | 1 |
-| `fusion_max__rdkit_2048__tanimoto` | **0.5905** | -0.027 [-0.193, +0.154] | 1.000 | 2.857 | 2.833 | 0.5892 | 17.1 |
-| `cocrystal_only__torsion_2048__tanimoto` | **0.5852** | -0.032 [-0.110, +0.043] | 1.000 | 2.571 | 2.714 | 0.6871 | 1 |
-| `cocrystal_only__torsion_4096__tanimoto` | **0.5809** | -0.036 [-0.102, +0.021] | 1.000 | 2.857 | 2.524 | 0.6918 | 1 |
-| `cocrystal_only__morgan_r2_2048__tversky_0.2_0.8` | **0.5745** | -0.043 [-0.086, -0.004] | 1.000 | 2.857 | 2.524 | 0.6676 | 1 |
-| `cocrystal_only__atom_pair_4096__tanimoto` | **0.5164** | -0.101 [-0.227, +0.013] | 1.000 | 2.571 | 2.143 | 0.6296 | 1 |
-| `cocrystal_only__atom_pair_2048__tanimoto` | **0.5052** | -0.112 [-0.217, -0.014] | 0.748 | 2.857 | 2.214 | 0.6157 | 1 |
-| `cocrystal_only__rdkit_2048__tanimoto` | **0.4950** | -0.122 [-0.258, -0.002] | 1.000 | 2.571 | 2.309 | 0.5700 | 1 |
-| `cocrystal_only__maccs__tanimoto` | **0.4366** | -0.181 [-0.320, -0.051] | 0.144 | 2.286 | 2.024 | 0.5605 | 1 |
+| `cocrystal_only__morgan_r3_2048__tanimoto` | **0.6131** | -0.004 [-0.029, +0.021] | 1.000 | 2.571 | 2.714 | 0.6477 | 1 |
+| `cocrystal_only__morgan_count_r2__tanimoto_count` | **0.6063** | -0.011 [-0.084, +0.053] | 1.000 | 3.143 | 2.691 | 0.6733 | 1 |
+| `cocrystal_only__morgan_count_r2__dice_count` | **0.6063** | -0.011 [-0.084, +0.053] | 1.000 | 3.143 | 2.691 | 0.6733 | 1 |
+| `cocrystal_only__morgan_count_r2__minmax_count` | **0.6063** | -0.011 [-0.084, +0.053] | 1.000 | 3.143 | 2.691 | 0.6733 | 1 |
+| `cocrystal_only__morgan_r2_2048__tversky_0.3_0.7` | **0.5990** | -0.018 [-0.043, +0.006] | 1.000 | 2.857 | 2.619 | 0.6677 | 1 |
+| `fusion_max__rdkit_2048__tanimoto` | **0.5905** | -0.027 [-0.192, +0.142] | 1.000 | 2.857 | 2.833 | 0.5892 | 17.1 |
+| `cocrystal_only__torsion_2048__tanimoto` | **0.5852** | -0.032 [-0.112, +0.045] | 1.000 | 2.571 | 2.714 | 0.6871 | 1 |
+| `cocrystal_only__torsion_4096__tanimoto` | **0.5809** | -0.036 [-0.107, +0.023] | 1.000 | 2.857 | 2.524 | 0.6918 | 1 |
+| `cocrystal_only__morgan_r2_2048__tversky_0.2_0.8` | **0.5745** | -0.043 [-0.086, -0.002] | 1.000 | 2.857 | 2.524 | 0.6676 | 1 |
+| `cocrystal_only__atom_pair_4096__tanimoto` | **0.5164** | -0.101 [-0.219, +0.013] | 1.000 | 2.571 | 2.143 | 0.6296 | 1 |
+| `cocrystal_only__atom_pair_2048__tanimoto` | **0.5052** | -0.112 [-0.213, -0.007] | 1.000 | 2.857 | 2.214 | 0.6157 | 1 |
+| `cocrystal_only__rdkit_2048__tanimoto` | **0.4950** | -0.122 [-0.255, +0.000] | 1.000 | 2.571 | 2.309 | 0.5700 | 1 |
+| `cocrystal_only__maccs__tanimoto` | **0.4366** | -0.181 [-0.309, -0.046] | 0.227 | 2.286 | 2.024 | 0.5605 | 1 |
 
 ### Configurations that FAILED
 
 Reported alongside the rest, as this project requires.
 
-- `cocrystal_only__maccs__tanimoto` — -0.181 BEDROC [-0.320, -0.051], p_holm 0.144
-- `cocrystal_only__rdkit_2048__tanimoto` — -0.122 BEDROC [-0.258, -0.002], p_holm 1.000
-- `cocrystal_only__atom_pair_2048__tanimoto` — -0.112 BEDROC [-0.217, -0.014], p_holm 0.748
-- `cocrystal_only__atom_pair_4096__tanimoto` — -0.101 BEDROC [-0.227, +0.013], p_holm 1.000
-- `cocrystal_only__morgan_r2_2048__tversky_0.2_0.8` — -0.043 BEDROC [-0.086, -0.004], p_holm 1.000
-- `cocrystal_only__torsion_4096__tanimoto` — -0.036 BEDROC [-0.102, +0.021], p_holm 1.000
-- `cocrystal_only__torsion_2048__tanimoto` — -0.032 BEDROC [-0.110, +0.043], p_holm 1.000
-- `fusion_max__rdkit_2048__tanimoto` — -0.027 BEDROC [-0.193, +0.154], p_holm 1.000
-- `cocrystal_only__morgan_r2_2048__tversky_0.3_0.7` — -0.018 BEDROC [-0.044, +0.005], p_holm 1.000
-- `cocrystal_only__morgan_count_r2__tanimoto_count` — -0.011 BEDROC [-0.083, +0.049], p_holm 1.000
-- `cocrystal_only__morgan_count_r2__dice_count` — -0.011 BEDROC [-0.083, +0.049], p_holm 1.000
-- `cocrystal_only__morgan_count_r2__minmax_count` — -0.011 BEDROC [-0.083, +0.049], p_holm 1.000
-- `cocrystal_only__morgan_r3_2048__tanimoto` — -0.004 BEDROC [-0.029, +0.019], p_holm 1.000
+- `cocrystal_only__maccs__tanimoto` — -0.181 BEDROC [-0.309, -0.046], p_holm 0.227
+- `cocrystal_only__rdkit_2048__tanimoto` — -0.122 BEDROC [-0.255, +0.000], p_holm 1.000
+- `cocrystal_only__atom_pair_2048__tanimoto` — -0.112 BEDROC [-0.213, -0.007], p_holm 1.000
+- `cocrystal_only__atom_pair_4096__tanimoto` — -0.101 BEDROC [-0.219, +0.013], p_holm 1.000
+- `cocrystal_only__morgan_r2_2048__tversky_0.2_0.8` — -0.043 BEDROC [-0.086, -0.002], p_holm 1.000
+- `cocrystal_only__torsion_4096__tanimoto` — -0.036 BEDROC [-0.107, +0.023], p_holm 1.000
+- `cocrystal_only__torsion_2048__tanimoto` — -0.032 BEDROC [-0.112, +0.045], p_holm 1.000
+- `fusion_max__rdkit_2048__tanimoto` — -0.027 BEDROC [-0.192, +0.142], p_holm 1.000
+- `cocrystal_only__morgan_r2_2048__tversky_0.3_0.7` — -0.018 BEDROC [-0.043, +0.006], p_holm 1.000
+- `cocrystal_only__morgan_count_r2__tanimoto_count` — -0.011 BEDROC [-0.084, +0.053], p_holm 1.000
+- `cocrystal_only__morgan_count_r2__dice_count` — -0.011 BEDROC [-0.084, +0.053], p_holm 1.000
+- `cocrystal_only__morgan_count_r2__minmax_count` — -0.011 BEDROC [-0.084, +0.053], p_holm 1.000
+- `cocrystal_only__morgan_r3_2048__tanimoto` — -0.004 BEDROC [-0.029, +0.021], p_holm 1.000
 
 The weakest is `cocrystal_only__maccs__tanimoto` at -0.181 BEDROC. MACCS is 168 predefined substructure keys, which carry far less than a hashed circular fingerprint; atom-pair and RDKit-path fingerprints also trail Morgan against a single reference. Each recovers much of the gap once fusion is applied, which is itself evidence that the reference set matters more than the descriptor.
 

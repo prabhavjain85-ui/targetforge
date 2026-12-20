@@ -88,7 +88,21 @@ const OUT_MD = envPath(
   path.join(REPO_ROOT, "benchmark/docking/TASK15_COMPOUND_RANKING.md")
 );
 
-const N_BOOT = 1000;
+/**
+ * The bootstrap p-value uses the add-one estimator, so the smallest two-sided
+ * value it can ever return is 2/(N_BOOT+1). At N_BOOT = 1000 that floor is
+ * 0.001998, while Holm over 36 comparisons needs a smallest p below
+ * 0.05/36 = 0.001389 before it can reject anything at all. The test was
+ * therefore incapable of rejecting any configuration no matter how large its
+ * effect, and reported "0 survive Holm" as though that were a finding about
+ * the method being measured rather than about its own resolution. The run that
+ * exposed this had its four strongest configurations pinned at exactly p =
+ * 0.002 with p_holm = 0.072, the smallest reachable values.
+ *
+ * assertBootstrapResolution below enforces the relationship rather than
+ * trusting this constant to stay large enough as the configuration count grows.
+ */
+const N_BOOT = 20000;
 const SEED = 42;
 const BASELINE = "baseline_cocrystal_only__morgan_r2_2048__tanimoto";
 
@@ -411,6 +425,25 @@ const Z_ALPHA = 1.959963985;
 const Z_BETA_80 = 0.8416212336;
 
 /** Targets needed for a paired comparison to detect `delta` at 80% power. */
+/**
+ * A multiplicity-corrected test is only meaningful if the resampling is fine
+ * enough for a corrected p-value to fall below alpha. Fail loudly rather than
+ * reporting an unrejectable test as a negative result.
+ */
+function assertBootstrapResolution(nComparisons) {
+  const floor = 2 / (N_BOOT + 1);
+  const threshold = 0.05 / nComparisons;
+  if (floor >= threshold) {
+    throw new Error(
+      `bootstrap too coarse: with N_BOOT=${N_BOOT} the smallest two-sided ` +
+        `p-value is ${floor.toFixed(6)}, but Holm over ${nComparisons} comparisons ` +
+        `needs below ${threshold.toFixed(6)} to reject anything at alpha=0.05. ` +
+        `Raise N_BOOT to at least ${Math.ceil(2 * nComparisons / 0.05)} before ` +
+        `reporting any multiplicity-corrected result.`
+    );
+  }
+}
+
 function targetsNeeded(sdOfDifference, delta) {
   if (!sdOfDifference || !delta) return null;
   return Math.ceil(((Z_ALPHA + Z_BETA_80) ** 2 * sdOfDifference ** 2) / delta ** 2);
@@ -522,9 +555,14 @@ async function main() {
       summary[tests[i].name][metric].paired_vs_baseline.survives_holm_05 =
         tests[i].survives_holm_05;
     }
+    assertBootstrapResolution(m);
     multiplicity[metric] = {
       n_comparisons: m,
       expected_false_positives_at_05: Number((m * 0.05).toFixed(1)),
+      bootstrap_resamples: N_BOOT,
+      p_value_floor: Number((2 / (N_BOOT + 1)).toFixed(6)),
+      holm_threshold_at_05: Number((0.05 / m).toFixed(6)),
+      test_can_reject: 2 / (N_BOOT + 1) < 0.05 / m,
       n_intervals_excluding_zero: tests.filter((t) => t.p < 0.05).length,
       n_surviving_holm: tests.filter((t) => t.survives_holm_05).length,
       surviving: tests.filter((t) => t.survives_holm_05).map((t) => ({ name: t.name, delta: t.delta, p_holm: t.p_holm })),
@@ -532,6 +570,7 @@ async function main() {
   }
 
   // ---- fusion as a family --------------------------------------------------
+
   // The strongest statement available here does not rest on any one
   // configuration's marginal interval. Every fusion configuration beats the
   // baseline on BEDROC, across independent choices of fingerprint and metric.
