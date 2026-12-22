@@ -68,6 +68,14 @@ const TASK1 = path.join(DOCKING_DIR, "data", "task1_chembl_weak_binder_benchmark
  * measured weak binders are the whole point of this benchmark.
  */
 const ACTIVES_POOL = path.join(DOCKING_DIR, "data", "chembl_15_targets_actives_pool.json");
+/**
+ * Measured weak binders for every target in the expanded manifest, fetched by
+ * fetch_weak_binders.mjs. Task 1 only ever covered 15 targets, which is why the
+ * first build of this panel had 7 usable ones: the limit was which targets had
+ * been fetched, not anything about the method.
+ */
+const WEAK_POOL = path.join(DOCKING_DIR, "data", "chembl_60_targets_weak_binder_pool.json");
+const MANIFEST = path.join(DOCKING_DIR, "manifests", "enrichment_expanded_targets.json");
 const OUT_BENCH = path.join(DOCKING_DIR, "data", "task18_scaffold_weak_binder_benchmark.json");
 const OUT_MD = path.join(DOCKING_DIR, "TASK18_SCAFFOLD_WEAK_BINDER.md");
 
@@ -327,18 +335,37 @@ async function main() {
   const activesPool = fs.existsSync(ACTIVES_POOL)
     ? JSON.parse(fs.readFileSync(ACTIVES_POOL, "utf8"))
     : {};
+  const weakPool = fs.existsSync(WEAK_POOL)
+    ? JSON.parse(fs.readFileSync(WEAK_POOL, "utf8")).pool || {}
+    : {};
+
+  // Targets come from the expanded manifest once the weak-binder pool exists,
+  // falling back to Task 1's own list so this still runs before the fetch.
+  const manifestTargets =
+    fs.existsSync(MANIFEST) && Object.keys(weakPool).length
+      ? JSON.parse(fs.readFileSync(MANIFEST, "utf8")).targets
+      : task1.targets;
+  const task1ById = new Map(task1.targets.map((t) => [t.target_id, t]));
+
   const targetsOut = [];
 
-  for (const t of task1.targets) {
-    // Negatives: Task 1's measured weak binders. Actives: the extended pool,
-    // falling back to Task 1's own actives where the pool has no entry.
-    const weakBinders = [...(t.train_compounds || []), ...(t.test_compounds || [])].filter(
-      (c) => !c.is_active
-    );
+  for (const t of manifestTargets) {
+    // Negatives: the fetched weak-binder pool, falling back to Task 1's own
+    // weak binders for the 15 targets it covers. Actives: the extended pool.
+    const t1 = task1ById.get(t.target_id) || null;
+    const t1Compounds = t1 ? [...(t1.train_compounds || []), ...(t1.test_compounds || [])] : [];
+    const weakBinders = (weakPool[t.target_id] || []).length
+      ? weakPool[t.target_id]
+      : t1Compounds.filter((c) => !c.is_active);
     const poolActives = activesPool[t.target_id] || [];
-    const actives = poolActives.length
-      ? poolActives
-      : [...(t.train_compounds || []), ...(t.test_compounds || [])].filter((c) => c.is_active);
+    const actives = poolActives.length ? poolActives : t1Compounds.filter((c) => c.is_active);
+    if (!actives.length || !weakBinders.length) {
+      process.stderr.write(
+        "[task18] " + String(t.target_id).padEnd(12) + " skipped: " +
+          actives.length + " actives, " + weakBinders.length + " weak binders\n"
+      );
+      continue;
+    }
 
     const pooled = [];
     const seen = new Set();
@@ -404,8 +431,8 @@ async function main() {
       chembl_target_id: t.chembl_target_id,
       pdb_id: t.pdb_id,
       ligand_resname: t.ligand_resname,
-      cocrystal_smiles: t.cocrystal_smiles,
-      reference_smiles: t.cocrystal_smiles,
+      cocrystal_smiles: t.cocrystal_smiles || t.reference_smiles,
+      reference_smiles: t.reference_smiles || t.cocrystal_smiles,
       split_method: "bemis_murcko_scaffold_split_both_classes",
       decoy_method: "chembl_measured_weak_binders_pchembl_lt_5_unfiltered",
       n_train_actives: trainActives.length,
