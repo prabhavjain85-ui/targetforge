@@ -23,6 +23,16 @@
     "n_improved": 45,
     "n_worsened": 13
   },
+  "measuredNegatives": {
+    "n_targets": 29,
+    "singleReference_roc_auc": 0.5498,
+    "groupFusion_roc_auc": 0.5763,
+    "delta_roc_auc": 0.0265,
+    "p_holm": 1,
+    "demonstrated": false,
+    "control_roc_auc": 0.505
+  },
   "methodNote": "Group fusion scores each candidate against the ligand co-crystallised in the staged structure together with ligands already measured as potent against the same protein, and keeps the best match. It is 2D fingerprint similarity, not docking: it says a molecule resembles things known to bind this target, never that it binds.",
-  "limitationNote": "Fusion only helps where chemistry already exists. It used 16.1 reference ligands per target on the benchmark panel against the single-reference ranker's one, so it performs best on well-studied targets and falls back to the single reference where nothing is known. Ranking quality therefore tracks how much work a target has already had."
+  "limitationNote": "Fusion only helps where chemistry already exists. It used 16.1 reference ligands per target on the benchmark panel against the single-reference ranker's one, so it performs best on well-studied targets and falls back to the single reference where nothing is known. Ranking quality therefore tracks how much work a target has already had.",
+  "measuredNegativesNote": "Against compounds that were tested against these targets and found weak, rather than decoys drawn from an unrelated library, the same ranker scores 0.5763 against 0.5498 for the single reference, a difference of +0.0265 that is NOT statistically demonstrated on that panel. A real screening library looks more like the second case than the first, so treat the larger figure as the ceiling rather than the expectation."
 }

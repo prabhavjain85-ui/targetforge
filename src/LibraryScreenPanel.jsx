@@ -39,6 +39,7 @@ function SimilarityModeNote({ mode }) {
   if (!mode || !mode.available) return null;
   const fused = mode.mode === "group_fusion";
   const b = compoundRanking.benchmark;
+  const mn = compoundRanking.measuredNegatives;
   return (
     <div className="similarity-mode-note">
       <strong>
@@ -53,15 +54,17 @@ function SimilarityModeNote({ mode }) {
           {mode.knownLigandCount} already measured as potent against {mode.geneSymbol}. Each
           compound keeps its best match of the set.{" "}
           <span className="muted">
-            On {b.n_targets} targets of the committed scaffold-split benchmark this scored{" "}
-            {compoundRanking.groupFusion.roc_auc.toFixed(4)} mean ROC-AUC against{" "}
-            {compoundRanking.singleReference.roc_auc.toFixed(4)} for the single-reference
-            ranker (paired +{compoundRanking.pairedDelta.roc_auc.toFixed(4)}, 95% CI{" "}
-            {compoundRanking.pairedDelta.ci_low.toFixed(4)}–
-            {compoundRanking.pairedDelta.ci_high.toFixed(4)}; better on{" "}
-            {compoundRanking.pairedDelta.n_improved} of{" "}
-            {compoundRanking.pairedDelta.n_improved + compoundRanking.pairedDelta.n_worsened}{" "}
-            targets, worse on {compoundRanking.pairedDelta.n_worsened}).
+            Against compounds measured against these targets and found weak, this scored{" "}
+            {mn.groupFusion_roc_auc.toFixed(4)} mean ROC-AUC on {mn.n_targets} targets against{" "}
+            {mn.singleReference_roc_auc.toFixed(4)} for the single-reference ranker — a
+            difference of {mn.delta_roc_auc >= 0 ? "+" : ""}
+            {mn.delta_roc_auc.toFixed(4)} that is{" "}
+            <strong>{mn.demonstrated ? "demonstrated" : "not demonstrated"}</strong>. Against
+            property-matched decoys from an unrelated library it reached{" "}
+            {compoundRanking.groupFusion.roc_auc.toFixed(4)} against{" "}
+            {compoundRanking.singleReference.roc_auc.toFixed(4)} on {b.n_targets} targets;
+            treat that as the ceiling rather than the expectation, since a real library
+            looks more like the first case.
           </span>
           {mode.knownLigandMatches > 0 ? (
             <div className="muted">

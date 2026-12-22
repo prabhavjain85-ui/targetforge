@@ -105,6 +105,19 @@ const TASK16_RANKING = path.join(
   "results",
   "task16_compound_ranking_expanded.json"
 );
+/**
+ * Task 18 measures the same rankers against weak binders that were MEASURED
+ * rather than constructed. It is the figure a user should see, because a real
+ * screening library contains compounds somebody tested and found weak, not
+ * property-matched decoys drawn from an unrelated library.
+ */
+const TASK18_RANKING = path.join(
+  repoRoot,
+  "benchmark",
+  "docking",
+  "results",
+  "task18_roc_on_weak_binders.json"
+);
 const OUT_COMPOUND_RANKING = path.join(
   repoRoot,
   "src",
@@ -463,7 +476,7 @@ export function buildRepurposing(task10, task7) {
  * lost a field this throws rather than shipping a sentence with a number typed
  * into it - the same rule the rest of these assets follow.
  */
-export function buildCompoundRanking(task16) {
+export function buildCompoundRanking(task16, task18) {
   const S = task16?.summary;
   const baseKey = task16?.protocol?.baseline;
   const fusionKey = "fusion_max__morgan_r2_8192__tanimoto";
@@ -486,6 +499,36 @@ export function buildCompoundRanking(task16) {
     throw new Error(
       "buildCompoundRanking needs n_targets_evaluated and mean_references from the " +
         "Task 16 artifact; the interface reports both."
+    );
+  }
+
+  // The Task 16 figure alone overstates what fusion does against a realistic
+  // negative set, so it is not allowed to ship by itself.
+  const m = task18 && task18.summary;
+  const mFusion = m && m["ref_fusion_max__morgan_r2_8192"];
+  const mSingle = m && m["ref_single__morgan_r2_2048"];
+  // Fusion is the comparator in Task 18's own run, so it carries no paired
+  // comparison against itself. The figure the interface needs - fusion against
+  // the single-reference ranker - sits in the block keyed on that baseline.
+  const mDelta =
+    task18 &&
+    task18.comparisons &&
+    task18.comparisons["roc_auc__vs__ref_single__morgan_r2_2048"] &&
+    (task18.comparisons["roc_auc__vs__ref_single__morgan_r2_2048"].tests || []).find(
+      (t) => t.name === "ref_fusion_max__morgan_r2_8192"
+    );
+  const mControl =
+    task18 &&
+    task18.controls &&
+    task18.controls.control_logistic_fitted_on_foreign_target;
+  if (!mFusion || !mSingle || !mControl || !Number.isFinite(task18.n_targets_evaluated)) {
+    throw new Error(
+      "buildCompoundRanking needs the Task 18 measured-weak-binder result: ROC-AUC " +
+        "for the fusion bar and the single-reference ranker, the cross-target " +
+        "control, and n_targets_evaluated. Run task17_roc_improvement.mjs against " +
+        "data/task18_scaffold_weak_binder_benchmark.json. The Task 16 figure is " +
+        "measured against constructed decoys and overstates fusion on a realistic " +
+        "library, so it may not ship on its own."
     );
   }
 
@@ -516,6 +559,15 @@ export function buildCompoundRanking(task16) {
       n_improved: paired.n_improved,
       n_worsened: paired.n_worsened,
     },
+    measuredNegatives: {
+      n_targets: task18.n_targets_evaluated,
+      singleReference_roc_auc: mSingle.roc_auc.mean,
+      groupFusion_roc_auc: mFusion.roc_auc.mean,
+      delta_roc_auc: mDelta ? mDelta.delta : null,
+      p_holm: mDelta ? mDelta.p_holm : null,
+      demonstrated: Boolean(mDelta && mDelta.survives_holm_05 && mDelta.delta > 0),
+      control_roc_auc: mControl.roc_auc_mean,
+    },
     methodNote:
       "Group fusion scores each candidate against the ligand co-crystallised in the " +
       "staged structure together with ligands already measured as potent against the " +
@@ -529,6 +581,25 @@ export function buildCompoundRanking(task16) {
       "ranker's one, so it performs best on well-studied targets and falls back to the " +
       "single reference where nothing is known. Ranking quality therefore tracks how " +
       "much work a target has already had.",
+    measuredNegativesNote:
+      "Against compounds that were tested against these targets and found weak, rather " +
+      "than decoys drawn from an unrelated library, the same ranker scores " +
+      mFusion.roc_auc.mean.toFixed(4) +
+      " against " +
+      mSingle.roc_auc.mean.toFixed(4) +
+      " for the single reference" +
+      (mDelta
+        ? ", a difference of " +
+          (mDelta.delta >= 0 ? "+" : "") +
+          mDelta.delta.toFixed(4) +
+          " that is " +
+          (mDelta.survives_holm_05 && mDelta.delta > 0
+            ? "statistically demonstrated"
+            : "NOT statistically demonstrated") +
+          " on that panel"
+        : "") +
+      ". A real screening library looks more like the second case than the first, so " +
+      "treat the larger figure as the ceiling rather than the expectation.",
   };
 }
 
@@ -1010,11 +1081,13 @@ function main() {
     ) && ok;
 
   // The interface only claims what fusion did if the benchmark result is present.
-  if (fs.existsSync(TASK16_RANKING)) {
+  if (fs.existsSync(TASK16_RANKING) && fs.existsSync(TASK18_RANKING)) {
     ok =
-      writeIfChanged(OUT_COMPOUND_RANKING, buildCompoundRanking(readJson(TASK16_RANKING)), {
-        check,
-      }) && ok;
+      writeIfChanged(
+        OUT_COMPOUND_RANKING,
+        buildCompoundRanking(readJson(TASK16_RANKING), readJson(TASK18_RANKING)),
+        { check }
+      ) && ok;
   } else {
     process.stderr.write(
       "[screen-assets] task16 compound-ranking result absent; skipping " +
