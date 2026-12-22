@@ -61,6 +61,9 @@ NODE_HARNESSES=(
   "expand_target_panel.mjs"
   # Refuses the expansion if the original targets did not rebuild identically.
   "verify_panel_expansion.mjs"
+  # Ranks against the expanded panel, so it runs after the rebuild and its
+  # verifier. Compares every method to group fusion, not just to the baseline.
+  "task17_roc_improvement.mjs"
 )
 
 PYTHON_HARNESSES=(
