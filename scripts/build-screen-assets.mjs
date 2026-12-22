@@ -98,6 +98,19 @@ const OUT_REPURPOSING = path.join(
   "fitted-repurposing-weights.json"
 );
 const OUT_BURDEN = path.join(repoRoot, "server", "data", "burden", "india-burden.json");
+const TASK16_RANKING = path.join(
+  repoRoot,
+  "benchmark",
+  "docking",
+  "results",
+  "task16_compound_ranking_expanded.json"
+);
+const OUT_COMPOUND_RANKING = path.join(
+  repoRoot,
+  "src",
+  "shared",
+  "compoundRanking.generated.json"
+);
 // Gzipped: the uncompressed table is 2.1MB of mostly-repeated keys and
 // compresses 35x, which matters for a serverless bundle.
 const OUT_EFFORT = path.join(repoRoot, "server", "data", "effort", "pre2021-effort.json.gz");
@@ -439,6 +452,83 @@ export function buildRepurposing(task10, task7) {
       `Fitted on ${task10.n_train_diseases} training diseases and tested on ${task10.n_test_diseases} held out, all from Open Targets 21.04 with ` +
       "outcomes to 26.09. It ranks by prior effort, so it will favour targets the field has " +
       "already worked on; that is the measured signal, not a flaw to be corrected away.",
+  };
+}
+
+/**
+ * The compound-ranking claim the interface renders when group fusion is active.
+ *
+ * Every figure is read from the Task 16 artifact. The interface states what
+ * fusion did on a committed benchmark, so if that artifact is missing or has
+ * lost a field this throws rather than shipping a sentence with a number typed
+ * into it - the same rule the rest of these assets follow.
+ */
+export function buildCompoundRanking(task16) {
+  const S = task16?.summary;
+  const baseKey = task16?.protocol?.baseline;
+  const fusionKey = "fusion_max__morgan_r2_8192__tanimoto";
+  const base = S?.[baseKey];
+  const fusion = S?.[fusionKey];
+  const paired = fusion?.roc_auc?.paired_vs_baseline;
+
+  if (!base?.roc_auc || !fusion?.roc_auc || !paired) {
+    throw new Error(
+      "buildCompoundRanking needs the Task 16 expanded-panel result with ROC-AUC for " +
+        `${baseKey || "the baseline"} and ${fusionKey}, including the paired comparison. ` +
+        "Run benchmark/docking/scripts/task15_compound_ranking.mjs against " +
+        "data/task16_expanded_benchmark.json. Refusing to emit a claim with figures " +
+        "that were not measured."
+    );
+  }
+  const nTargets = task16.n_targets_evaluated;
+  const refs = fusion.mean_references;
+  if (!Number.isFinite(nTargets) || !Number.isFinite(refs)) {
+    throw new Error(
+      "buildCompoundRanking needs n_targets_evaluated and mean_references from the " +
+        "Task 16 artifact; the interface reports both."
+    );
+  }
+
+  return {
+    _generated:
+      "Built by scripts/build-screen-assets.mjs from " +
+      "benchmark/docking/results/task16_compound_ranking_expanded.json. Do not edit.",
+    benchmark: {
+      id: task16.benchmark_id || null,
+      split: task16.split_method || null,
+      decoys: task16.decoy_method || null,
+      n_targets: nTargets,
+    },
+    singleReference: {
+      roc_auc: base.roc_auc.mean,
+      bedroc_20: base.bedroc_20?.mean ?? null,
+    },
+    groupFusion: {
+      roc_auc: fusion.roc_auc.mean,
+      bedroc_20: fusion.bedroc_20?.mean ?? null,
+      mean_references: refs,
+    },
+    pairedDelta: {
+      roc_auc: paired.delta,
+      ci_low: paired.ci_low,
+      ci_high: paired.ci_high,
+      p_holm: paired.p_holm,
+      n_improved: paired.n_improved,
+      n_worsened: paired.n_worsened,
+    },
+    methodNote:
+      "Group fusion scores each candidate against the ligand co-crystallised in the " +
+      "staged structure together with ligands already measured as potent against the " +
+      "same protein, and keeps the best match. It is 2D fingerprint similarity, not " +
+      "docking: it says a molecule resembles things known to bind this target, never " +
+      "that it binds.",
+    limitationNote:
+      "Fusion only helps where chemistry already exists. It used " +
+      refs +
+      " reference ligands per target on the benchmark panel against the single-reference " +
+      "ranker's one, so it performs best on well-studied targets and falls back to the " +
+      "single reference where nothing is known. Ranking quality therefore tracks how " +
+      "much work a target has already had.",
   };
 }
 
@@ -918,6 +1008,20 @@ function main() {
       }),
       { check }
     ) && ok;
+
+  // The interface only claims what fusion did if the benchmark result is present.
+  if (fs.existsSync(TASK16_RANKING)) {
+    ok =
+      writeIfChanged(OUT_COMPOUND_RANKING, buildCompoundRanking(readJson(TASK16_RANKING)), {
+        check,
+      }) && ok;
+  } else {
+    process.stderr.write(
+      "[screen-assets] task16 compound-ranking result absent; skipping " +
+        "compoundRanking.generated.json (run task15_compound_ranking.mjs against " +
+        "data/task16_expanded_benchmark.json)\n"
+    );
+  }
 
   // The burden files are optional at this stage: the screen degrades to
   // "burden unavailable" without them rather than failing to build.

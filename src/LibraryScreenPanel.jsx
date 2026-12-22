@@ -1,6 +1,7 @@
 import React from "react";
 import { PainsBadge } from "./benchUi";
 import { LLM_NARRATION_LABEL, isModelNarration } from "./shared/llmNarration";
+import compoundRanking from "./shared/compoundRanking.generated.json";
 
 const TOP_SHOWN = 15;
 
@@ -18,6 +19,71 @@ function leadReason(row) {
     if (better) return better;
   }
   return reasons[0];
+}
+
+/**
+ * What the similarity column compared against, in the user's terms.
+ *
+ * Two rankers can run. Where the shipped pack has ligands already measured as
+ * potent against this protein, each candidate is scored against all of them
+ * plus the co-crystal ligand and keeps its best match. Where it has none, the
+ * comparison is the single co-crystal ligand, exactly as before. A user needs
+ * to know which one they are looking at, because the benchmarked difference
+ * between them is large and the weaker case is not a failure - it is what a
+ * target with no known chemistry honestly supports.
+ *
+ * The figures come from compoundRanking.generated.json, which is built from the
+ * committed benchmark result. Nothing here is typed in.
+ */
+function SimilarityModeNote({ mode }) {
+  if (!mode || !mode.available) return null;
+  const fused = mode.mode === "group_fusion";
+  const b = compoundRanking.benchmark;
+  return (
+    <div className="similarity-mode-note">
+      <strong>
+        {fused
+          ? `Ranked against ${mode.referenceCount} reference ligands`
+          : "Ranked against the one co-crystal ligand"}
+      </strong>
+      {fused ? (
+        <>
+          {" "}
+          — the ligand bound in this structure ({mode.cocrystalCompId}) plus{" "}
+          {mode.knownLigandCount} already measured as potent against {mode.geneSymbol}. Each
+          compound keeps its best match of the set.{" "}
+          <span className="muted">
+            On {b.n_targets} targets of the committed scaffold-split benchmark this scored{" "}
+            {compoundRanking.groupFusion.roc_auc.toFixed(4)} mean ROC-AUC against{" "}
+            {compoundRanking.singleReference.roc_auc.toFixed(4)} for the single-reference
+            ranker (paired +{compoundRanking.pairedDelta.roc_auc.toFixed(4)}, 95% CI{" "}
+            {compoundRanking.pairedDelta.ci_low.toFixed(4)}–
+            {compoundRanking.pairedDelta.ci_high.toFixed(4)}; better on{" "}
+            {compoundRanking.pairedDelta.n_improved} of{" "}
+            {compoundRanking.pairedDelta.n_improved + compoundRanking.pairedDelta.n_worsened}{" "}
+            targets, worse on {compoundRanking.pairedDelta.n_worsened}).
+          </span>
+          {mode.knownLigandMatches > 0 ? (
+            <div className="muted">
+              {mode.knownLigandMatches} compound
+              {mode.knownLigandMatches === 1 ? " is" : "s are"} identical to a reference
+              ligand and so score 1.00 against{" "}
+              {mode.knownLigandMatches === 1 ? "itself" : "themselves"}. Those are flagged in
+              the table: they are already known for this target, not findings.
+            </div>
+          ) : null}
+        </>
+      ) : (
+        <>
+          {" "}
+          — no ligands measured as potent against this target are available
+          {mode.reason ? ` (${mode.reason})` : ""}, so the comparison is the co-crystal
+          ligand alone.{" "}
+          <span className="muted">{compoundRanking.limitationNote}</span>
+        </>
+      )}
+    </div>
+  );
 }
 
 function formatSimilarity(value) {
@@ -110,6 +176,8 @@ export default function LibraryScreenPanel({
             {result.fromDailyCache ? " · reused today's cached screen" : ""}
           </div>
 
+          <SimilarityModeNote mode={result.similarityMode} />
+
           <div className="score-table-wrap">
             <table className="score-table candidate-score-table">
               <thead>
@@ -117,7 +185,11 @@ export default function LibraryScreenPanel({
                   <th>Rank</th>
                   <th>Compound</th>
                   <th>Score</th>
-                  <th>Similarity to bound ligand</th>
+                  <th>
+                    {result.similarityMode?.mode === "group_fusion"
+                      ? "Best similarity to a known ligand"
+                      : "Similarity to bound ligand"}
+                  </th>
                   <th>Top reason</th>
                 </tr>
               </thead>
@@ -136,7 +208,18 @@ export default function LibraryScreenPanel({
                         <PainsBadge result={row.pains} tipId={`lib-pains-${row.cid}`} />
                       </td>
                       <td className="mono score-num">{row.score}/100</td>
-                      <td className="mono">{sim ? `${sim} Tanimoto` : "—"}</td>
+                      <td className="mono">
+                        {sim ? `${sim} Tanimoto` : "—"}
+                        {row.structuralSimilarityKnownLigand ? (
+                          <div className="known-ligand-flag">
+                            already a known ligand for this target
+                            {typeof row.structuralSimilarityKnownLigand === "string" &&
+                            row.structuralSimilarityKnownLigand.startsWith("CHEMBL")
+                              ? ` (${row.structuralSimilarityKnownLigand})`
+                              : ""}
+                          </div>
+                        ) : null}
+                      </td>
                       <td>
                         <div className="score-title">{leadReason(row)}</div>
                         {isModelNarration(row) && (
@@ -161,8 +244,12 @@ export default function LibraryScreenPanel({
 
           <div className="lipinski-note">
             heuristic-v2 is a drug-likeness and liability filter, not a binding or activity prediction (held-out ROC-AUC 0.523 against 0.520 for random).
-            The similarity column is Morgan fingerprint (radius 2, 2048-bit) Tanimoto against the
-            ligand co-crystallised in this structure — chemical resemblance only.
+            {result.similarityMode?.mode === "group_fusion"
+              ? compoundRanking.methodNote
+              : "The similarity column is Morgan fingerprint (radius 2, 2048-bit) Tanimoto against the ligand co-crystallised in this structure — chemical resemblance only."}
+            {result.similarityMode?.mode === "group_fusion"
+              ? ` ${compoundRanking.limitationNote}`
+              : ""}
             {result.library?.generatedAt
               ? ` Library snapshot: ${new Date(result.library.generatedAt).toISOString().slice(0, 10)}.`
               : ""}

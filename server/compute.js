@@ -91,10 +91,35 @@ const OPS = Object.assign(Object.create(null), {
   async rankCandidates(candidates, protein, painsByCid) {
     const { rankCandidates } = await import("./aiCandidateRanking.js");
     const { annotateStructuralSimilarity } = await import("./structuralSimilarity.js");
+    const { referenceSetFor } = await import("./knownActives.js");
+
     // Compare the shortlist to the staged structure's co-crystal ligand before
     // scoring, so unnamed compounds still get a target-specific signal.
-    await annotateStructuralSimilarity(candidates, protein);
-    return rankCandidates(candidates, protein, painsByCid);
+    //
+    // Where the shipped pack has potent ligands for this target, score against
+    // that whole set and keep each candidate's best match (group fusion). On the
+    // committed scaffold-split benchmark that lifts mean ROC-AUC from 0.6137 to
+    // 0.7333 across 58 targets. Where the pack has nothing, references stays
+    // empty and this is byte-identical to the single-reference ranker, so a
+    // target with no known chemistry is ranked exactly as it was before.
+    const refSet = referenceSetFor(protein);
+    const similarity = await annotateStructuralSimilarity(candidates, protein, {
+      extraReferences: refSet.references,
+      fusion: "max",
+    });
+
+    const ranked = await rankCandidates(candidates, protein, painsByCid);
+    return {
+      ...ranked,
+      similarityMode: {
+        mode: refSet.available ? "group_fusion" : "single_reference",
+        referenceCount: similarity?.nReferences ?? (refSet.available ? refSet.references.length + 1 : 1),
+        knownLigandCount: refSet.references.length,
+        geneSymbol: refSet.symbol,
+        cocrystalCompId: similarity?.compId || "",
+        reason: refSet.reason,
+      },
+    };
   },
 
   async searchPubchemCompound(query) {
