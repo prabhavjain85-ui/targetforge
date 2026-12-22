@@ -52,6 +52,18 @@ NODE_HARNESSES=(
   # TASK14_PRESPEC.md; its stopping rule can end the run before the held-out
   # diseases are scored, which is a pass, not a failure.
   "genetic_datasource_probe.mjs"
+  # Reads the Task 2 benchmark and its results for the baseline. Does not
+  # rebuild the benchmark: Task 15 tunes the method and must not touch the
+  # split or the decoys.
+  "task15_compound_ranking.mjs"
+  # Sources new panel targets from UniProt, ChEMBL and RCSB. Must run before
+  # the expanded rebuild, and the verifier after it, so order matters here.
+  "expand_target_panel.mjs"
+  # Refuses the expansion if the original targets did not rebuild identically.
+  "verify_panel_expansion.mjs"
+  # Ranks against the expanded panel, so it runs after the rebuild and its
+  # verifier. Compares every method to group fusion, not just to the baseline.
+  "task17_roc_improvement.mjs"
 )
 
 PYTHON_HARNESSES=(

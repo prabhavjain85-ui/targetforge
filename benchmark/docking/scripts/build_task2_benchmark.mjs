@@ -26,7 +26,11 @@
 
 import fs from "fs";
 import path from "path";
+import { execFile } from "child_process";
+import { promisify } from "util";
 import { fileURLToPath } from "url";
+
+const execFileAsync = promisify(execFile);
 
 import { getRDKit } from "../../../server/rdkitLoader.js";
 import { murckoScaffoldSmiles } from "../../../server/evolution/evolutionMurcko.js";
@@ -40,10 +44,23 @@ const __dirname = path.dirname(__filename);
 const ROOT = path.resolve(__dirname, "../../..");
 const DOCKING_DIR = path.resolve(__dirname, "..");
 
-const ENRICHMENT_MANIFEST_PATH = path.join(
-  DOCKING_DIR,
-  "manifests",
-  "enrichment_15_targets.json"
+/**
+ * Inputs and outputs are overridable so the panel can be rebuilt on an
+ * expanded manifest without touching the committed Task 2 artifacts. With no
+ * environment variables set the behaviour is exactly what it has always been,
+ * which is what keeps `node build_task2_benchmark.mjs` reproducible.
+ *
+ * TASK2_MANIFEST       - manifest to build from, relative to benchmark/docking
+ * TASK2_BENCHMARK_OUT  - where the benchmark JSON is written
+ * TASK2_RESULTS_OUT    - where the evaluation JSON is written
+ * TASK2_MD_OUT         - where the markdown summary is written
+ */
+const envPath = (name, fallback) =>
+  process.env[name] ? path.resolve(DOCKING_DIR, process.env[name]) : fallback;
+
+const ENRICHMENT_MANIFEST_PATH = envPath(
+  "TASK2_MANIFEST",
+  path.join(DOCKING_DIR, "manifests", "enrichment_15_targets.json")
 );
 const CLINICAL_LIBRARY_PATH = path.join(
   ROOT,
@@ -66,17 +83,18 @@ const ACTIVES_POOL_CACHE_PATH = path.join(
   "data",
   "chembl_15_targets_actives_pool.json"
 );
-const TASK2_BENCHMARK_PATH = path.join(
-  DOCKING_DIR,
-  "data",
-  "task2_scaffold_property_matched_benchmark.json"
+const TASK2_BENCHMARK_PATH = envPath(
+  "TASK2_BENCHMARK_OUT",
+  path.join(DOCKING_DIR, "data", "task2_scaffold_property_matched_benchmark.json")
 );
-const TASK2_RESULTS_PATH = path.join(
-  DOCKING_DIR,
-  "results",
-  "task2_four_rankers.json"
+const TASK2_RESULTS_PATH = envPath(
+  "TASK2_RESULTS_OUT",
+  path.join(DOCKING_DIR, "results", "task2_four_rankers.json")
 );
-const TASK2_MD_PATH = path.join(DOCKING_DIR, "TASK2_DECOY_BENCHMARK.md");
+const TASK2_MD_PATH = envPath(
+  "TASK2_MD_OUT",
+  path.join(DOCKING_DIR, "TASK2_DECOY_BENCHMARK.md")
+);
 
 const CHEMBL_BASE = "https://www.ebi.ac.uk/chembl/api/data";
 const DECOYS_PER_ACTIVE = 3;
@@ -155,15 +173,60 @@ async function fetchChemblActivesExtended(targetChemblId, limit = 350) {
   url.searchParams.set("pchembl_value__isnull", "false");
   url.searchParams.set("limit", String(limit));
 
-  try {
-    const res = await fetch(url.toString(), {
-      headers: {
-        Accept: "application/json",
-        "User-Agent": "TargetForge-Benchmark/1.0",
-      },
-    });
-    if (!res.ok) return [];
-    const data = await res.json();
+  // curl rather than global fetch: a long build fetches one page per target,
+  // and Node's undici crashed an equally long sourcing run with an internal
+  // assertion (assert(!this.paused)) thrown from a socket-end tick, which no
+  // try/catch here can intercept.
+  //
+  // A transient network failure used to fall into `catch { return [] }`, so a
+  // target whose fetch failed looked exactly like a target with no potent
+  // ligands: it was silently dropped from the panel instead of stopping the
+  // build. Now it retries and then throws, because a panel that is quietly
+  // short is worse than a build that stops and says which target it could not
+  // reach. The actives cache makes the restart cheap.
+  let data = null;
+  let lastErr = null;
+  for (let attempt = 0; attempt < 4; attempt += 1) {
+    try {
+      const { stdout } = await execFileAsync(
+        "curl",
+        [
+          "-sS",
+          "--max-time",
+          "90",
+          "-H",
+          "Accept: application/json",
+          "-H",
+          "User-Agent: TargetForge-Benchmark/1.0",
+          "-w",
+          "\n%{http_code}",
+          url.toString(),
+        ],
+        { maxBuffer: 128 * 1024 * 1024, timeout: 110000 }
+      );
+      const cut = stdout.lastIndexOf("\n");
+      const status = Number(stdout.slice(cut + 1).trim());
+      if (status === 404) return [];
+      if (!Number.isFinite(status) || status < 200 || status >= 300) {
+        throw new Error(`HTTP ${status}`);
+      }
+      data = JSON.parse(stdout.slice(0, cut));
+      break;
+    } catch (err) {
+      lastErr = err;
+      if (attempt < 3) {
+        await new Promise((r) => setTimeout(r, 1200 * (attempt + 1)));
+      }
+    }
+  }
+  if (!data) {
+    throw new Error(
+      `ChEMBL actives fetch failed for ${targetChemblId} after 4 attempts: ` +
+        `${lastErr ? lastErr.message : "unknown"}. Refusing to continue with a ` +
+        `silently short panel; rerun to resume from the actives cache.`
+    );
+  }
+  {
     const seen = new Set();
     const out = [];
     for (const act of data?.activities || []) {
@@ -180,8 +243,6 @@ async function fetchChemblActivesExtended(targetChemblId, limit = 350) {
       });
     }
     return out;
-  } catch {
-    return [];
   }
 }
 
@@ -695,7 +756,7 @@ function renderTask2Markdown(task1Report, task2Report, aveComparisonRows) {
     `1. **Decoy sanity pass rate increased from ${task1Report.n_targets_passing_sanity}/${task1Report.n_targets_total} to ${task2Report.n_targets_passing_sanity}/${task2Report.n_targets_total} targets:** Matching MW, cLogP, rotatable bonds, HBD, HBA, and formal charge per active eliminates the 1D physicochemical mismatch present in ChEMBL weak binders (where \`druglikeness_only\` deviated strongly from 0.50 on 8/11 targets and 4/15 targets lacked sufficient test actives). On the rebuilt benchmark, \`(b) Drug-likeness only\` sits at **mean ROC-AUC ${fmt(s2Sane.druglikeness_only?.roc_auc)}** (near random 0.500, as required for property-matched decoys).`
   );
   lines.push(
-    `2. **Eliminating molecule-ID analog leakage via Bemis–Murcko scaffold splitting reduces AVE bias and removes leaked scaffolds:** Removing shared scaffolds between train and test reduces mean per-target AVE bias from **${fmt(meanBeforeAve, 3)}** (with up to ${Math.max(...aveComparisonRows.map((r) => r.before.shared_scaffolds_train_test))} leaked scaffolds per target) to **${fmt(meanAfterAve, 3)}** (with **0** leaked scaffolds across all 15 targets).`
+    `2. **Eliminating molecule-ID analog leakage via Bemis–Murcko scaffold splitting reduces AVE bias and removes leaked scaffolds:** Removing shared scaffolds between train and test reduces mean per-target AVE bias from **${fmt(meanBeforeAve, 3)}** (with up to ${Math.max(...aveComparisonRows.map((r) => r.before.shared_scaffolds_train_test))} leaked scaffolds per target) to **${fmt(meanAfterAve, 3)}** (with **0** leaked scaffolds across all ${task2Report.targets.length} targets).`
   );
   lines.push(
     `3. **\`heuristic-v2\` STILL fails to beat \`(c) Tanimoto to the staged co-crystal ligand\` on the fixed benchmark:** On the rebuilt scaffold-split benchmark (${task2Report.n_targets_passing_sanity}/${task2Report.n_targets_total} sanity-passing targets), \`(c) Tanimoto to the staged co-crystal ligand\` achieves **mean ROC-AUC ${fmt(s2Sane.tanimoto_cocrystal?.roc_auc)}** (**EF@1% ${fmt(s2Sane.tanimoto_cocrystal?.ef_1pct, 2)}**, **EF@5% ${fmt(s2Sane.tanimoto_cocrystal?.ef_5pct, 2)}**, **BEDROC(20) ${fmt(s2Sane.tanimoto_cocrystal?.bedroc_20)}**), whereas \`(d) heuristic-v2\` scores **mean ROC-AUC ${fmt(s2Sane.heuristic_v2?.roc_auc)}** (**EF@1% ${fmt(s2Sane.heuristic_v2?.ef_1pct, 2)}**, **EF@5% ${fmt(s2Sane.heuristic_v2?.ef_5pct, 2)}**, **BEDROC(20) ${fmt(s2Sane.heuristic_v2?.bedroc_20)}**) — and rule-table-only \`heuristic-v2 (d-0)\` scores **${fmt(s2Sane.heuristic_v2_rules_only?.roc_auc)}** (identical to \`(b) drug-likeness only\` at **${fmt(s2Sane.druglikeness_only?.roc_auc)}** and random chance).`
@@ -884,6 +945,11 @@ export async function buildAndEvaluateTask2() {
       allTargetActivesRaw = merged;
       activesPoolCache[t.target_id] = merged;
       cacheModified = true;
+      fs.mkdirSync(path.dirname(ACTIVES_POOL_CACHE_PATH), { recursive: true });
+      fs.writeFileSync(
+        ACTIVES_POOL_CACHE_PATH,
+        JSON.stringify(activesPoolCache, null, 2)
+      );
     }
 
     const enrichedActives = [];
