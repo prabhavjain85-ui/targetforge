@@ -98,6 +98,32 @@ const OUT_REPURPOSING = path.join(
   "fitted-repurposing-weights.json"
 );
 const OUT_BURDEN = path.join(repoRoot, "server", "data", "burden", "india-burden.json");
+const TASK16_RANKING = path.join(
+  repoRoot,
+  "benchmark",
+  "docking",
+  "results",
+  "task16_compound_ranking_expanded.json"
+);
+/**
+ * Task 18 measures the same rankers against weak binders that were MEASURED
+ * rather than constructed. It is the figure a user should see, because a real
+ * screening library contains compounds somebody tested and found weak, not
+ * property-matched decoys drawn from an unrelated library.
+ */
+const TASK18_RANKING = path.join(
+  repoRoot,
+  "benchmark",
+  "docking",
+  "results",
+  "task18_roc_on_weak_binders.json"
+);
+const OUT_COMPOUND_RANKING = path.join(
+  repoRoot,
+  "src",
+  "shared",
+  "compoundRanking.generated.json"
+);
 // Gzipped: the uncompressed table is 2.1MB of mostly-repeated keys and
 // compresses 35x, which matters for a serverless bundle.
 const OUT_EFFORT = path.join(repoRoot, "server", "data", "effort", "pre2021-effort.json.gz");
@@ -439,6 +465,141 @@ export function buildRepurposing(task10, task7) {
       `Fitted on ${task10.n_train_diseases} training diseases and tested on ${task10.n_test_diseases} held out, all from Open Targets 21.04 with ` +
       "outcomes to 26.09. It ranks by prior effort, so it will favour targets the field has " +
       "already worked on; that is the measured signal, not a flaw to be corrected away.",
+  };
+}
+
+/**
+ * The compound-ranking claim the interface renders when group fusion is active.
+ *
+ * Every figure is read from the Task 16 artifact. The interface states what
+ * fusion did on a committed benchmark, so if that artifact is missing or has
+ * lost a field this throws rather than shipping a sentence with a number typed
+ * into it - the same rule the rest of these assets follow.
+ */
+export function buildCompoundRanking(task16, task18) {
+  const S = task16?.summary;
+  const baseKey = task16?.protocol?.baseline;
+  const fusionKey = "fusion_max__morgan_r2_8192__tanimoto";
+  const base = S?.[baseKey];
+  const fusion = S?.[fusionKey];
+  const paired = fusion?.roc_auc?.paired_vs_baseline;
+
+  if (!base?.roc_auc || !fusion?.roc_auc || !paired) {
+    throw new Error(
+      "buildCompoundRanking needs the Task 16 expanded-panel result with ROC-AUC for " +
+        `${baseKey || "the baseline"} and ${fusionKey}, including the paired comparison. ` +
+        "Run benchmark/docking/scripts/task15_compound_ranking.mjs against " +
+        "data/task16_expanded_benchmark.json. Refusing to emit a claim with figures " +
+        "that were not measured."
+    );
+  }
+  const nTargets = task16.n_targets_evaluated;
+  const refs = fusion.mean_references;
+  if (!Number.isFinite(nTargets) || !Number.isFinite(refs)) {
+    throw new Error(
+      "buildCompoundRanking needs n_targets_evaluated and mean_references from the " +
+        "Task 16 artifact; the interface reports both."
+    );
+  }
+
+  // The Task 16 figure alone overstates what fusion does against a realistic
+  // negative set, so it is not allowed to ship by itself.
+  const m = task18 && task18.summary;
+  const mFusion = m && m["ref_fusion_max__morgan_r2_8192"];
+  const mSingle = m && m["ref_single__morgan_r2_2048"];
+  // Fusion is the comparator in Task 18's own run, so it carries no paired
+  // comparison against itself. The figure the interface needs - fusion against
+  // the single-reference ranker - sits in the block keyed on that baseline.
+  const mDelta =
+    task18 &&
+    task18.comparisons &&
+    task18.comparisons["roc_auc__vs__ref_single__morgan_r2_2048"] &&
+    (task18.comparisons["roc_auc__vs__ref_single__morgan_r2_2048"].tests || []).find(
+      (t) => t.name === "ref_fusion_max__morgan_r2_8192"
+    );
+  const mControl =
+    task18 &&
+    task18.controls &&
+    task18.controls.control_logistic_fitted_on_foreign_target;
+  if (!mFusion || !mSingle || !mControl || !Number.isFinite(task18.n_targets_evaluated)) {
+    throw new Error(
+      "buildCompoundRanking needs the Task 18 measured-weak-binder result: ROC-AUC " +
+        "for the fusion bar and the single-reference ranker, the cross-target " +
+        "control, and n_targets_evaluated. Run task17_roc_improvement.mjs against " +
+        "data/task18_scaffold_weak_binder_benchmark.json. The Task 16 figure is " +
+        "measured against constructed decoys and overstates fusion on a realistic " +
+        "library, so it may not ship on its own."
+    );
+  }
+
+  return {
+    _generated:
+      "Built by scripts/build-screen-assets.mjs from " +
+      "benchmark/docking/results/task16_compound_ranking_expanded.json. Do not edit.",
+    benchmark: {
+      id: task16.benchmark_id || null,
+      split: task16.split_method || null,
+      decoys: task16.decoy_method || null,
+      n_targets: nTargets,
+    },
+    singleReference: {
+      roc_auc: base.roc_auc.mean,
+      bedroc_20: base.bedroc_20?.mean ?? null,
+    },
+    groupFusion: {
+      roc_auc: fusion.roc_auc.mean,
+      bedroc_20: fusion.bedroc_20?.mean ?? null,
+      mean_references: refs,
+    },
+    pairedDelta: {
+      roc_auc: paired.delta,
+      ci_low: paired.ci_low,
+      ci_high: paired.ci_high,
+      p_holm: paired.p_holm,
+      n_improved: paired.n_improved,
+      n_worsened: paired.n_worsened,
+    },
+    measuredNegatives: {
+      n_targets: task18.n_targets_evaluated,
+      singleReference_roc_auc: mSingle.roc_auc.mean,
+      groupFusion_roc_auc: mFusion.roc_auc.mean,
+      delta_roc_auc: mDelta ? mDelta.delta : null,
+      p_holm: mDelta ? mDelta.p_holm : null,
+      demonstrated: Boolean(mDelta && mDelta.survives_holm_05 && mDelta.delta > 0),
+      control_roc_auc: mControl.roc_auc_mean,
+    },
+    methodNote:
+      "Group fusion scores each candidate against the ligand co-crystallised in the " +
+      "staged structure together with ligands already measured as potent against the " +
+      "same protein, and keeps the best match. It is 2D fingerprint similarity, not " +
+      "docking: it says a molecule resembles things known to bind this target, never " +
+      "that it binds.",
+    limitationNote:
+      "Fusion only helps where chemistry already exists. It used " +
+      refs +
+      " reference ligands per target on the benchmark panel against the single-reference " +
+      "ranker's one, so it performs best on well-studied targets and falls back to the " +
+      "single reference where nothing is known. Ranking quality therefore tracks how " +
+      "much work a target has already had.",
+    measuredNegativesNote:
+      "Against compounds that were tested against these targets and found weak, rather " +
+      "than decoys drawn from an unrelated library, the same ranker scores " +
+      mFusion.roc_auc.mean.toFixed(4) +
+      " against " +
+      mSingle.roc_auc.mean.toFixed(4) +
+      " for the single reference" +
+      (mDelta
+        ? ", a difference of " +
+          (mDelta.delta >= 0 ? "+" : "") +
+          mDelta.delta.toFixed(4) +
+          " that is " +
+          (mDelta.survives_holm_05 && mDelta.delta > 0
+            ? "statistically demonstrated"
+            : "NOT statistically demonstrated") +
+          " on that panel"
+        : "") +
+      ". A real screening library looks more like the second case than the first, so " +
+      "treat the larger figure as the ceiling rather than the expectation.",
   };
 }
 
@@ -918,6 +1079,22 @@ function main() {
       }),
       { check }
     ) && ok;
+
+  // The interface only claims what fusion did if the benchmark result is present.
+  if (fs.existsSync(TASK16_RANKING) && fs.existsSync(TASK18_RANKING)) {
+    ok =
+      writeIfChanged(
+        OUT_COMPOUND_RANKING,
+        buildCompoundRanking(readJson(TASK16_RANKING), readJson(TASK18_RANKING)),
+        { check }
+      ) && ok;
+  } else {
+    process.stderr.write(
+      "[screen-assets] task16 compound-ranking result absent; skipping " +
+        "compoundRanking.generated.json (run task15_compound_ranking.mjs against " +
+        "data/task16_expanded_benchmark.json)\n"
+    );
+  }
 
   // The burden files are optional at this stage: the screen degrades to
   // "burden unavailable" without them rather than failing to build.

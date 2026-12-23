@@ -382,6 +382,7 @@ export function useStagingBench() {
         indication: row.indication,
         drugClass: row.class,
         structuralSimilarity: row.structuralSimilarity,
+        structuralSimilarityKnownLigand: row.structuralSimilarityKnownLigand,
       }))
     );
     setBenchMode("manual");

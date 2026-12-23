@@ -3,6 +3,7 @@ import { drugToCandidate, ensureApprovedDrugsLoaded, loadApprovedDrugs } from ".
 import { DEFAULT_LIBRARY_ID, loadCompoundLibrary, resolveLibraryId } from "./compoundLibraries.js";
 import { checkPainsFast } from "./painsCheck.js";
 import { annotateStructuralSimilarity } from "./structuralSimilarity.js";
+import { referenceSetFor } from "./knownActives.js";
 import { getCachedScore, pdbIdOf, rememberScores } from "./rankingCache.js";
 import { rankingCacheKey, targetDisplayName, summarizeTargetData } from "./targetContext.js";
 import {
@@ -189,6 +190,7 @@ function assembleResult({
   librarySize,
   library = null,
   scoredCount,
+  similarityMode = null,
   aiError,
 }) {
   const sorted = [...rows].sort((a, b) => (b.score ?? 0) - (a.score ?? 0) || String(a.name).localeCompare(String(b.name)));
@@ -219,6 +221,7 @@ function assembleResult({
     usedLlm: Boolean(usedLlm),
     librarySize,
     scoredCount,
+    similarityMode,
     highlightCount: Math.min(HIGHLIGHT_COUNT, withBlurbs.length),
     timeoutNote: SERVERLESS_TIMEOUT_NOTE,
     family: caps.family,
@@ -468,16 +471,26 @@ export async function screenApprovedLibrary(
 
   await yieldUi();
 
-  // 0. Structural similarity to this structure's co-crystallised ligand.
-  // Annotates the drug records in place so every later scoring pass sees it.
-  // Fingerprints are cached per SMILES, so only the first screen pays the cost.
-  const similarity = await annotateStructuralSimilarity(kept, protein);
+  // 0. Structural similarity to this structure's co-crystallised ligand, and to
+  // ligands already measured as potent against the same protein where the
+  // shipped pack has them (group fusion). Annotates the drug records in place
+  // so every later scoring pass sees it. Fingerprints are cached per SMILES, so
+  // only the first screen pays the cost. referenceSetFor reads a local file and
+  // never the network, so this adds no latency to a screen.
+  const refSet = referenceSetFor(protein);
+  const similarity = await annotateStructuralSimilarity(kept, protein, {
+    extraReferences: refSet.references,
+    fusion: "max",
+  });
   report({
     phase: "similarity",
     done: 0,
     total: kept.length,
     message: similarity.available
-      ? `Compared ${similarity.scored} drugs against co-crystal ligand ${similarity.compId}`
+      ? refSet.available
+        ? `Compared ${similarity.scored} drugs against ${similarity.nReferences} reference ligands ` +
+          `for ${refSet.symbol} (co-crystal ${similarity.compId} plus ${refSet.references.length} known actives)`
+        : `Compared ${similarity.scored} drugs against co-crystal ligand ${similarity.compId}`
       : `Structural similarity unavailable (${similarity.reason})`,
   });
   await yieldUi();
@@ -616,6 +629,16 @@ export async function screenApprovedLibrary(
     librarySize: drugs.length,
     library: { id: library.id, label: library.label, source: library.source, generatedAt: library.generatedAt },
     scoredCount: allRows.length,
+    similarityMode: {
+      mode: refSet.available ? "group_fusion" : "single_reference",
+      referenceCount: similarity?.nReferences ?? 1,
+      knownLigandCount: refSet.references.length,
+      geneSymbol: refSet.symbol,
+      cocrystalCompId: similarity?.compId || "",
+      knownLigandMatches: similarity?.knownLigandMatches ?? 0,
+      available: Boolean(similarity?.available),
+      reason: refSet.available ? "" : refSet.reason,
+    },
     aiError,
   });
 

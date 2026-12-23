@@ -1,0 +1,38 @@
+{
+  "_generated": "Built by scripts/build-screen-assets.mjs from benchmark/docking/results/task16_compound_ranking_expanded.json. Do not edit.",
+  "benchmark": {
+    "id": "task2_scaffold_property_matched_benchmark",
+    "split": "bemis_murcko_scaffold_split",
+    "decoys": "dude_dekois_6prop_matched_tanimoto_ceiling_0.35",
+    "n_targets": 58
+  },
+  "singleReference": {
+    "roc_auc": 0.6137,
+    "bedroc_20": 0.4736
+  },
+  "groupFusion": {
+    "roc_auc": 0.7333,
+    "bedroc_20": 0.6682,
+    "mean_references": 16.1
+  },
+  "pairedDelta": {
+    "roc_auc": 0.1195,
+    "ci_low": 0.0851,
+    "ci_high": 0.1566,
+    "p_holm": 0.0036,
+    "n_improved": 45,
+    "n_worsened": 13
+  },
+  "measuredNegatives": {
+    "n_targets": 29,
+    "singleReference_roc_auc": 0.5498,
+    "groupFusion_roc_auc": 0.5763,
+    "delta_roc_auc": 0.0265,
+    "p_holm": 1,
+    "demonstrated": false,
+    "control_roc_auc": 0.505
+  },
+  "methodNote": "Group fusion scores each candidate against the ligand co-crystallised in the staged structure together with ligands already measured as potent against the same protein, and keeps the best match. It is 2D fingerprint similarity, not docking: it says a molecule resembles things known to bind this target, never that it binds.",
+  "limitationNote": "Fusion only helps where chemistry already exists. It used 16.1 reference ligands per target on the benchmark panel against the single-reference ranker's one, so it performs best on well-studied targets and falls back to the single reference where nothing is known. Ranking quality therefore tracks how much work a target has already had.",
+  "measuredNegativesNote": "Against compounds that were tested against these targets and found weak, rather than decoys drawn from an unrelated library, the same ranker scores 0.5763 against 0.5498 for the single reference, a difference of +0.0265 that is NOT statistically demonstrated on that panel. A real screening library looks more like the second case than the first, so treat the larger figure as the ceiling rather than the expectation."
+}

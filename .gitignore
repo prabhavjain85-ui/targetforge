@@ -62,3 +62,11 @@ benchmark/docking/data/.genetic_ds_partial.json
 # Every field the task actually used is recorded per candidate in
 # results/task16_panel_expansion_audit.json, which is committed instead.
 benchmark/docking/data/task16_sourcing_cache.json
+
+# Resume file for scripts/build-reference-ligands.mjs; regenerated, never shipped.
+# The pack it produces (server/data/reference-ligands.json.gz) is committed.
+benchmark/docking/data/.reference_ligands_partial.json
+
+# Resume file for benchmark/docking/scripts/fetch_weak_binders.mjs; regenerated.
+# The pool it produces (data/chembl_60_targets_weak_binder_pool.json) is committed.
+benchmark/docking/data/.weak_binders_partial.json

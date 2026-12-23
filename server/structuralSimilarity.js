@@ -178,12 +178,18 @@ export async function annotateStructuralSimilarity(candidates, protein, options 
     return miss(`RDKit could not parse the reference ligand (${reference.compId}).`, reference.compId);
   }
 
-  const referenceFps = [referenceFp];
+  const referenceFps = [{ fp: referenceFp, id: reference.compId, cocrystal: true }];
   for (const extra of Array.isArray(options.extraReferences) ? options.extraReferences : []) {
     const smi = typeof extra === "string" ? extra : extra?.smiles;
     if (!smi) continue;
     const fp = fingerprintFor(RDKit, smi);
-    if (fp) referenceFps.push(fp);
+    if (fp) {
+      referenceFps.push({
+        fp,
+        id: typeof extra === "string" ? "" : extra?.moleculeChemblId || "",
+        cocrystal: false,
+      });
+    }
   }
 
   let scored = 0;
@@ -193,9 +199,20 @@ export async function annotateStructuralSimilarity(candidates, protein, options 
     const fp = fingerprintFor(RDKit, smiles);
     if (!fp) continue;
     const sims = [];
-    for (const refFp of referenceFps) {
-      const v = tanimotoBits(refFp, fp);
-      if (v !== null && Number.isFinite(v)) sims.push(v);
+    let identicalTo = null;
+    for (const ref of referenceFps) {
+      const v = tanimotoBits(ref.fp, fp);
+      if (v === null || !Number.isFinite(v)) continue;
+      sims.push(v);
+      // A screening library and this target's known ligands overlap: a drug
+      // already measured against this protein appears in both. Scoring it 1.0
+      // against itself is arithmetically true and tells a user nothing, so the
+      // identity is recorded and surfaced rather than presented as a find. The
+      // benchmark never hit this because held-out compounds were excluded from
+      // the reference set by construction; a live screen cannot do that.
+      if (!identicalTo && v >= 1 - 1e-9 && !ref.cocrystal) {
+        identicalTo = ref.id || "a known ligand for this target";
+      }
     }
     if (!sims.length) continue;
     candidate.structuralSimilarity = FUSION_RULES[fusion](sims);
@@ -203,6 +220,7 @@ export async function annotateStructuralSimilarity(candidates, protein, options 
     if (referenceFps.length > 1) {
       candidate.structuralSimilarityNRefs = referenceFps.length;
       candidate.structuralSimilarityFusion = fusion;
+      if (identicalTo) candidate.structuralSimilarityKnownLigand = identicalTo;
     }
     scored += 1;
   }
@@ -213,6 +231,7 @@ export async function annotateStructuralSimilarity(candidates, protein, options 
     referenceSmiles: reference.smiles,
     scored,
     nReferences: referenceFps.length,
+    knownLigandMatches: rows.filter((c) => c.structuralSimilarityKnownLigand).length,
     fusion,
     reason: scored ? "" : "No candidate SMILES could be parsed.",
   };

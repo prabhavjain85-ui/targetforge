@@ -64,6 +64,12 @@ NODE_HARNESSES=(
   # Ranks against the expanded panel, so it runs after the rebuild and its
   # verifier. Compares every method to group fusion, not just to the baseline.
   "task17_roc_improvement.mjs"
+  # Combines Task 1 measured weak binders with a Bemis-Murcko split, so it needs
+  # both the Task 1 benchmark and the actives pool Task 2 fetched.
+  # Fetches the measured weak binders the Task 18 builder consumes, so it runs
+  # before that builder and after the expanded manifest exists.
+  "fetch_weak_binders.mjs"
+  "build_task18_weak_binder_benchmark.mjs"
 )
 
 PYTHON_HARNESSES=(
