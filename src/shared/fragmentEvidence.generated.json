@@ -1,0 +1,19 @@
+{
+  "_generated": "Built by scripts/build-screen-assets.mjs from benchmark/docking/results/task20_fragment_similarity.json. Do not edit.",
+  "similarityOnFragments": {
+    "nTargets": 19,
+    "fullTestSetRocAuc": 0.6727,
+    "fragmentSubsetRocAuc": 0.6271,
+    "pairedDelta": -0.0455,
+    "ciLow": -0.1006,
+    "ciHigh": 0.0029,
+    "pValue": 0.0645,
+    "nWorsened": 12,
+    "nCompared": 19,
+    "demonstrated": false,
+    "fragmentOnBitsMedian": 34,
+    "drugSizedOnBitsMedian": 53,
+    "verdict": "No degradation demonstrated: the interval spans zero. The point estimate and the sparsity figures are still reported, and the panel is small."
+  },
+  "validationGap": "The 2021-2026 retrospective in this repository validates TARGET ranking. No fragment-specific validation exists: the compound-ranking figures quoted elsewhere were measured on drug-sized molecules, and nothing here has been checked against fragment screening outcomes."
+}

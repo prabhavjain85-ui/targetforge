@@ -12,40 +12,54 @@
 import { ensureApprovedDrugsLoaded, loadApprovedDrugs, APPROVED_DRUG_LIBRARY_COUNT } from "./approvedDrugs.js";
 import { nodeRequire } from "./nodeRequire.js";
 
-const CLINICAL_URL = `${process.env.PUBLIC_URL || ""}/data/clinicalLibrary.json`;
-
 export const DEFAULT_LIBRARY_ID = "approved";
 
-let clinicalCache = null;
-let clinicalPromise = null;
-
-async function loadClinicalLibrary() {
-  if (clinicalCache) return clinicalCache;
-  if (!clinicalPromise) {
-    clinicalPromise = (async () => {
-      let payload;
-      try {
-        const res = await fetch(CLINICAL_URL);
-        if (!res.ok) throw new Error(`Failed to load clinical compound library (${res.status})`);
-        payload = await res.json();
-      } catch (err) {
-        if (typeof globalThis.fetch?.mock === "object") throw err;
-        const req = nodeRequire();
-        const fs = req("fs");
-        const path = req("path");
-        const file = path.join(process.cwd(), "server", "data", "clinicalLibrary.json");
-        payload = JSON.parse(fs.readFileSync(file, "utf8"));
-      }
-      const rows = Array.isArray(payload?.compounds) ? payload.compounds : [];
-      clinicalCache = { rows, meta: payload };
-      return clinicalCache;
-    })().catch((err) => {
-      clinicalPromise = null;
-      throw err;
-    });
-  }
-  return clinicalPromise;
+/**
+ * Loader for a committed JSON snapshot under server/data.
+ *
+ * Fetches the public copy first so the browser build can read it, and falls
+ * back to the filesystem on the server. Cached per file for the life of the
+ * instance, and a failed load clears the in-flight promise so a later call can
+ * retry rather than inheriting the rejection.
+ *
+ * The mock check keeps the fallback from masking a deliberately failing fetch
+ * in tests, which is the behaviour the clinical loader's tests already pin.
+ */
+function snapshotLoader(fileName, label) {
+  const url = `${process.env.PUBLIC_URL || ""}/data/${fileName}`;
+  let cache = null;
+  let promise = null;
+  return function load() {
+    if (cache) return Promise.resolve(cache);
+    if (!promise) {
+      promise = (async () => {
+        let payload;
+        try {
+          const res = await fetch(url);
+          if (!res.ok) throw new Error(`Failed to load ${label} (${res.status})`);
+          payload = await res.json();
+        } catch (err) {
+          if (typeof globalThis.fetch?.mock === "object") throw err;
+          const req = nodeRequire();
+          const fs = req("fs");
+          const path = req("path");
+          const file = path.join(process.cwd(), "server", "data", fileName);
+          payload = JSON.parse(fs.readFileSync(file, "utf8"));
+        }
+        const rows = Array.isArray(payload?.compounds) ? payload.compounds : [];
+        cache = { rows, meta: payload };
+        return cache;
+      })().catch((err) => {
+        promise = null;
+        throw err;
+      });
+    }
+    return promise;
+  };
 }
+
+const loadClinicalLibrary = snapshotLoader("clinicalLibrary.json", "clinical compound library");
+const loadFragmentLibrary = snapshotLoader("fragmentLibrary.json", "fragment compound library");
 
 /**
  * Registry. `count` is a committed estimate for UI before the fetch resolves;
@@ -73,6 +87,17 @@ const LIBRARIES = {
     license: "ChEMBL data is released under CC BY-SA 3.0",
     approxCount: 9409,
     load: loadClinicalLibrary,
+  },
+  fragments: {
+    id: "fragments",
+    label: "Fragments (Rule of Three)",
+    description:
+      "Fragment-sized compounds for fragment-based discovery: PDB components observed bound in deposited structures, plus Rule-of-Three compliant molecules from ChEMBL. Fragments bind weakly by design — they are screened for efficiency and growth potential, not for direct potency.",
+    source: "RCSB PDB Chemical Component Dictionary and ChEMBL REST API (EMBL-EBI)",
+    license:
+      "PDB data is released into the public domain (CC0). ChEMBL data is released under CC BY-SA 3.0.",
+    approxCount: 8323,
+    load: loadFragmentLibrary,
   },
 };
 

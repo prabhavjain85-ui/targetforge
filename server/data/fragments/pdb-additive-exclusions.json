@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "id": "pdb_additive_exclusions",
+  "description": "PDB chemical components that are crystallographic additives rather than fragment hits. A non-polymer component bound in a structure is only evidence of fragment binding if it was there to bind: cryoprotectants, buffers, precipitants, solvents and counter-ions appear in thousands of entries because they were in the drop, not because they recognise the protein. Excluding them is the single largest determinant of whether a PDB-derived fragment set means anything.",
+  "note": "Held as data rather than inline constants so the rules can be audited and amended without touching the builder, and so the builder can report how many components each category removed.",
+  "references": [
+    "Congreve et al. (2003) Drug Discov Today 8:876 — the Rule of Three",
+    "RCSB PDB Chemical Component Dictionary"
+  ],
+  "categories": {
+    "cryoprotectant": {
+      "why": "Added to prevent ice formation during flash-cooling. Present in a large share of entries and essentially never a designed binder.",
+      "comp_ids": ["GOL", "EDO", "PGE", "PEG", "1PE", "2PE", "P6G", "PG4", "PG5", "PG6", "7PE", "12P", "15P", "XPE", "N8E", "2DP", "MPD", "MRD", "DIO", "TRD", "SBT", "BU3", "BU1", "PDO", "PGO", "PGR", "GLY", "SOR", "XYL", "MAN", "TRE", "SUC", "GLC", "FRU", "RIB", "ERY", "MTL", "DMS", "DMF", "ACN", "EOH", "IPA", "MOH", "THJ", "TBU"]
+    },
+    "buffer": {
+      "why": "pH control. Binds where a charged group fits, which is not target recognition.",
+      "comp_ids": ["TRS", "MES", "EPE", "HEZ", "BTB", "BIS", "CIT", "FLC", "TAR", "MLA", "MLI", "SIN", "ACT", "ACY", "FMT", "CAC", "IMD", "HIS", "GLV", "PPI", "BCN", "CXS", "MOP", "POP", "TAM", "B3P", "NHE", "BES", "CHE", "MPO", "2HP", "T3A"]
+    },
+    "precipitant_salt": {
+      "why": "Crystallisation salts and counter-ions. Not organic fragments at all.",
+      "comp_ids": ["SO4", "PO4", "PI", "2PO", "NO3", "NO2", "CO3", "BCT", "SCN", "AZI", "CL", "BR", "IOD", "F", "NA", "K", "LI", "CS", "RB", "MG", "CA", "SR", "BA", "MN", "FE", "FE2", "ZN", "CU", "CU1", "NI", "CO", "CD", "HG", "PT", "AU", "AG", "AL", "GA", "IN", "TL", "PB", "BI", "SB", "AS", "SE", "MO", "W", "V", "CR", "TI", "ZR", "Y", "LA", "CE", "PR", "ND", "SM", "EU", "GD", "TB", "DY", "HO", "ER", "TM", "YB", "LU", "OH", "O", "OXY", "PER", "SO3", "SO2", "BO3", "BO4", "SIO", "WO4", "MOO", "VO4", "AF3", "ALF", "BEF", "MGF", "NH4", "NH2", "NH3", "HOH", "DOD", "D8U", "UNX", "UNL", "UNK"]
+    },
+    "detergent": {
+      "why": "Membrane-protein solubilisation. Occupies hydrophobic surface non-specifically.",
+      "comp_ids": ["LDA", "LMT", "DDQ", "BOG", "BNG", "C8E", "OTG", "HTG", "HTO", "SDS", "TWT", "F09", "P33", "P4C", "PLM", "MYR", "OLA", "OLB", "OLC", "STE", "LAU", "DAO", "D10", "D12", "UND", "HEX", "HEZ", "OCT", "DEC", "DOD", "CPS", "CHS", "CHD", "BAM", "C10", "C14", "LI1", "LMN", "LMU"]
+    },
+    "reducing_agent_modifier": {
+      "why": "Added to keep cysteines reduced, or covalent artefacts of sample handling.",
+      "comp_ids": ["BME", "DTT", "DTU", "TCE", "MES", "GSH", "GDS", "CSO", "CSD", "CSS", "OCS", "SNC", "MLY", "MSE", "SEP", "TPO", "PTR", "CME", "CMT", "SMC", "ACE", "NME", "FOR", "EDT", "EDO"]
+    },
+    "cofactor_or_metabolite": {
+      "why": "Real ligands, but universal cofactors rather than fragment hits. A set dominated by ATP analogues would describe nucleotide binding, not fragment chemistry.",
+      "comp_ids": ["ATP", "ADP", "AMP", "ANP", "ACP", "AGS", "APC", "ADX", "GTP", "GDP", "GMP", "GNP", "GSP", "GCP", "UTP", "UDP", "UMP", "CTP", "CDP", "CMP", "TTP", "TDP", "TMP", "IMP", "XMP", "NAD", "NAI", "NAP", "NDP", "NAX", "FAD", "FMN", "FDA", "RBF", "COA", "ACO", "SAM", "SAH", "MTA", "PLP", "PMP", "THF", "FOL", "BTN", "B12", "COB", "HEM", "HEC", "HEB", "HEA", "DHE", "SRM", "CLA", "CHL", "BCL", "PQN", "UQ1", "UQ2", "PEP", "PYR", "CIT", "AKG", "SUC", "MAL", "OAA", "LAC", "G6P", "F6P", "FBP", "R5P", "G1P", "PGA", "2PG", "3PG", "DHA", "GTT"]
+    },
+    "amino_acid_or_nucleotide_monomer": {
+      "why": "Free monomers from degraded polymer or added to the buffer; not screening fragments.",
+      "comp_ids": ["ALA", "ARG", "ASN", "ASP", "CYS", "GLN", "GLU", "GLY", "HIS", "ILE", "LEU", "LYS", "MET", "PHE", "PRO", "SER", "THR", "TRP", "TYR", "VAL", "DAL", "DAR", "DAS", "DCY", "DGL", "DGN", "DHI", "DIL", "DLE", "DLY", "DPN", "DPR", "DSN", "DTH", "DTR", "DTY", "DVA", "ABA", "AIB", "ORN", "CIR", "HYP", "PCA", "SAR", "GSH", "ADE", "GUN", "CYT", "THY", "URA", "URI", "ADN", "GNS", "THM", "DA", "DC", "DG", "DT", "DU", "A", "C", "G", "U", "T"]
+    },
+    "sugar_glycan": {
+      "why": "N-linked and O-linked glycans on the protein itself, not free fragments.",
+      "comp_ids": ["NAG", "NDG", "NGA", "A2G", "BMA", "MAN", "BGC", "GLA", "GAL", "FUC", "FUL", "XYS", "XYP", "SIA", "NAN", "NGC", "RAM", "RIP", "ARA", "ARB", "LBT", "CBI", "MMA", "GCU", "IDS", "SGN", "GCS", "BDP", "ADA", "GTR"]
+    },
+    "polymer_fragment_or_artefact": {
+      "why": "Polymer residues, unknown atoms and placeholder entries that are not discrete molecules.",
+      "comp_ids": ["ACT", "EEE", "MLE", "NH4", "PE4", "PE5", "PE8", "PEU", "P15", "PGQ", "DEP", "DKA", "HED", "MB3", "ETE", "ETX", "PSE", "SPM", "SPD", "SPK", "PUT", "CAD", "AGM", "GAI", "BEN", "BZN"]
+    }
+  },
+  "elementRule": {
+    "why": "A fragment hit is an organic molecule. Organometallics, boronates used as crystallisation aids and heavy-atom derivatives for phasing all pass a weight filter and none is a screening fragment.",
+    "allowedElements": ["C", "H", "N", "O", "S", "F", "CL", "BR", "I", "P"],
+    "requiresCarbon": true
+  },
+  "occurrenceRule": {
+    "why": "A component seen in exactly one structure may be a modelling artefact or a one-off covalent adduct. Requiring more than one appearance is a weak but cheap check that the component is a real, reproducible ligand.",
+    "minStructures": 1,
+    "applied": false,
+    "appliedNote": "Not applied in the committed build: the RCSB chemical-component API does not expose an occurrence count in the batch GraphQL interface used here, and fetching per-structure counts for every candidate would be tens of thousands of extra requests. Recorded so the omission is visible rather than silent."
+  }
+}

@@ -116,6 +116,24 @@ const TASK16_RANKING = path.join(
  * directly relevant evidence for what a user of the library screen gets, and
  * it is also what caused the hybrid ranker to be reverted.
  */
+/**
+ * Task 20 measured whether Morgan/Tanimoto ranks fragments as well as it ranks
+ * drug-sized molecules. The fragment library ships behind that ranker, so the
+ * interface states the answer instead of leaving the assumption untested.
+ */
+const TASK20_FRAGMENTS = path.join(
+  repoRoot,
+  "benchmark",
+  "docking",
+  "results",
+  "task20_fragment_similarity.json"
+);
+const OUT_FRAGMENT_EVIDENCE = path.join(
+  repoRoot,
+  "src",
+  "shared",
+  "fragmentEvidence.generated.json"
+);
 const TASK19_LIBRARY = path.join(
   repoRoot,
   "benchmark",
@@ -690,6 +708,54 @@ export function buildCompoundRanking(task16, task18, task19) {
   };
 }
 
+/**
+ * What the interface may claim about a fragment screen.
+ *
+ * The similarity figures are read from the Task 20 measurement, and the
+ * validation gap is stated rather than inferred: the 2021-2026 retrospective
+ * validates target ranking and says nothing about fragment selection.
+ */
+export function buildFragmentEvidence(task20) {
+  const s = task20 && task20.summary;
+  const sp = task20 && task20.fingerprint_sparsity;
+  const p = s && s.paired_difference;
+  if (!s || !sp || !p || !Number.isFinite(task20.n_targets)) {
+    throw new Error(
+      "buildFragmentEvidence needs the Task 20 fragment-similarity result: the " +
+        "fragment-subset and full-set ROC-AUC, the paired difference, and the " +
+        "fingerprint sparsity figures. Run " +
+        "benchmark/docking/scripts/task20_fragment_similarity.mjs. The interface " +
+        "reports whether the similarity signal degrades on fragments and may not " +
+        "ship that claim unmeasured."
+    );
+  }
+  return {
+    _generated:
+      "Built by scripts/build-screen-assets.mjs from " +
+      "benchmark/docking/results/task20_fragment_similarity.json. Do not edit.",
+    similarityOnFragments: {
+      nTargets: task20.n_targets,
+      fullTestSetRocAuc: s.full_test_set_roc_auc,
+      fragmentSubsetRocAuc: s.fragment_subset_roc_auc,
+      pairedDelta: p.delta,
+      ciLow: p.ci_low,
+      ciHigh: p.ci_high,
+      pValue: p.p_value,
+      nWorsened: p.n_worsened,
+      nCompared: p.n_worsened + p.n_improved,
+      demonstrated: Boolean(s.degraded),
+      fragmentOnBitsMedian: sp.fragment_on_bits.median,
+      drugSizedOnBitsMedian: sp.drug_sized_on_bits.median,
+      verdict: s.verdict,
+    },
+    validationGap:
+      "The 2021-2026 retrospective in this repository validates TARGET ranking. No " +
+      "fragment-specific validation exists: the compound-ranking figures quoted " +
+      "elsewhere were measured on drug-sized molecules, and nothing here has been " +
+      "checked against fragment screening outcomes.",
+  };
+}
+
 export function buildBurden(burden, mapping) {
   const dalyByCode = new Map(burden.causes.map((c) => [c.ghe_code, c]));
 
@@ -1188,6 +1254,19 @@ function main() {
       "[screen-assets] task16 compound-ranking result absent; skipping " +
         "compoundRanking.generated.json (run task15_compound_ranking.mjs against " +
         "data/task16_expanded_benchmark.json)\n"
+    );
+  }
+
+  // The fragment library's interface copy may only claim what Task 20 measured.
+  if (fs.existsSync(TASK20_FRAGMENTS)) {
+    ok =
+      writeIfChanged(OUT_FRAGMENT_EVIDENCE, buildFragmentEvidence(readJson(TASK20_FRAGMENTS)), {
+        check,
+      }) && ok;
+  } else {
+    process.stderr.write(
+      "[screen-assets] task20 fragment result absent; skipping " +
+        "fragmentEvidence.generated.json (run task20_fragment_similarity.mjs)\n"
     );
   }
 

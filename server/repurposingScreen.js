@@ -4,6 +4,13 @@ import { DEFAULT_LIBRARY_ID, loadCompoundLibrary, resolveLibraryId } from "./com
 import { checkPainsFast } from "./painsCheck.js";
 import { annotateStructuralSimilarity } from "./structuralSimilarity.js";
 import { referenceSetFor } from "./knownActives.js";
+import {
+  isFragmentLibrary,
+  ruleOfThreeCompliance,
+  RULE_OF_THREE_CITATION,
+  scorePerHeavyAtom,
+  SCORE_PER_HEAVY_ATOM_NOTE,
+} from "./fragmentCriteria.js";
 import { getCachedScore, pdbIdOf, rememberScores } from "./rankingCache.js";
 import { rankingCacheKey, targetDisplayName, summarizeTargetData } from "./targetContext.js";
 import {
@@ -100,16 +107,48 @@ export function clearDailyScreens() {
   }
 }
 
-export function prefilterApprovedDrug(drug) {
+/**
+ * Gate a library compound before scoring.
+ *
+ * LIBRARY-AWARE BY NECESSITY, NOT CONVENIENCE.
+ *
+ * The Lipinski-Veber gate below is meaningless on fragments. A fragment passes
+ * every Ro5 check trivially because it is small, so the filter would admit the
+ * entire fragment library while discriminating nothing, and a reported
+ * "passes Lipinski-Veber" would be noise presented as a quality signal. For a
+ * fragment library the gate is Rule-of-Three compliance instead, which a
+ * meaningful share of fragment-sized compounds genuinely fail.
+ *
+ * @param {object} drug
+ * @param {{libraryId?: string}} [options]
+ */
+export function prefilterApprovedDrug(drug, { libraryId } = {}) {
   const smiles = String(drug?.smiles || "").trim();
   if (!smiles) {
     return { keep: false, reason: "Missing SMILES — unable to screen" };
   }
+
+  if (isFragmentLibrary(libraryId)) {
+    const ro3 = ruleOfThreeCompliance(drug);
+    if (!ro3.compliant) {
+      return {
+        keep: false,
+        reason:
+          `Fails ${RULE_OF_THREE_CITATION} on ${ro3.failures.join(', ')} ` +
+          `(fragment libraries are filtered on Ro3; Lipinski–Veber does not ` +
+          `discriminate at fragment size)`,
+        filter: "rule_of_three",
+      };
+    }
+    return { keep: true, reason: null, filter: "rule_of_three" };
+  }
+
   const mw = drug.mw == null ? null : Number(drug.mw);
   if (mw != null && Number.isFinite(mw) && mw > EXTREME_MW_CUTOFF) {
     return {
       keep: false,
       reason: `Molecular weight ${mw.toFixed(0)} g/mol exceeds the ${EXTREME_MW_CUTOFF} g/mol small-molecule cutoff`,
+      filter: "lipinski_veber",
     };
   }
   const checks = drugLikenessChecks(drugToCandidate(drug));
@@ -118,9 +157,10 @@ export function prefilterApprovedDrug(drug) {
     return {
       keep: false,
       reason: `Fails ${fails}/6 Lipinski–Veber checks (excluded as clearly non-drug-like before AI scoring)`,
+      filter: "lipinski_veber",
     };
   }
-  return { keep: true, reason: null };
+  return { keep: true, reason: null, filter: "lipinski_veber" };
 }
 
 function chunk(list, size) {
@@ -153,6 +193,8 @@ function compactRow(drug, ranked, pains) {
     // Set by server/structuralSimilarity.js; carried so the UI can show and
     // sort by resemblance to the co-crystal ligand.
     structuralSimilarity: drug.structuralSimilarity ?? null,
+    heavyAtoms: drug.heavyAtoms ?? null,
+    scorePerHeavyAtom: scorePerHeavyAtom(ranked?.score, drug.heavyAtoms),
     structuralSimilarityRef: drug.structuralSimilarityRef ?? null,
     maxPhase: drug.maxPhase ?? null,
     pains: pains || { status: "pending" },
@@ -191,9 +233,26 @@ function assembleResult({
   library = null,
   scoredCount,
   similarityMode = null,
+  rankBy = "score",
   aiError,
 }) {
-  const sorted = [...rows].sort((a, b) => (b.score ?? 0) - (a.score ?? 0) || String(a.name).localeCompare(String(b.name)));
+  // Fragments rank on score per heavy atom, not raw score. A fragment loses on
+  // raw score simply for having fewer atoms to make contacts with, so ranking a
+  // fragment library by raw score sorts mostly by size. Rows missing the
+  // normalised value fall back to raw score rather than to the bottom.
+  const usePerHeavyAtom = rankBy === "score_per_heavy_atom";
+  const rankValue = (row) => {
+    if (usePerHeavyAtom && Number.isFinite(row?.scorePerHeavyAtom)) {
+      return row.scorePerHeavyAtom;
+    }
+    return row?.score ?? 0;
+  };
+  const sorted = [...rows].sort(
+    (a, b) =>
+      rankValue(b) - rankValue(a) ||
+      (b.score ?? 0) - (a.score ?? 0) ||
+      String(a.name).localeCompare(String(b.name))
+  );
   const ranked = sorted.map((row, index) => ({ ...row, rank: index + 1 }));
   const pdb = pdbIdOf(protein);
   const targetName = targetDisplayName(protein) || pdb;
@@ -222,6 +281,7 @@ function assembleResult({
     librarySize,
     scoredCount,
     similarityMode,
+    rankBy,
     highlightCount: Math.min(HIGHLIGHT_COUNT, withBlurbs.length),
     timeoutNote: SERVERLESS_TIMEOUT_NOTE,
     family: caps.family,
@@ -464,7 +524,7 @@ export async function screenApprovedLibrary(
   const kept = [];
   const excluded = [];
   for (const drug of drugs) {
-    const gate = prefilterApprovedDrug(drug);
+    const gate = prefilterApprovedDrug(drug, { libraryId });
     if (gate.keep) kept.push(drug);
     else excluded.push({ cid: String(drug.cid), name: drug.name, reason: gate.reason, indication: drug.indication });
   }
@@ -629,6 +689,16 @@ export async function screenApprovedLibrary(
     librarySize: drugs.length,
     library: { id: library.id, label: library.label, source: library.source, generatedAt: library.generatedAt },
     scoredCount: allRows.length,
+    rankBy: isFragmentLibrary(libraryId) ? "score_per_heavy_atom" : "score",
+    fragmentMode: isFragmentLibrary(libraryId)
+      ? {
+          active: true,
+          filter: "rule_of_three",
+          filterCitation: RULE_OF_THREE_CITATION,
+          rankedBy: "score_per_heavy_atom",
+          rankingNote: SCORE_PER_HEAVY_ATOM_NOTE,
+        }
+      : { active: false },
     similarityMode: {
       mode: refSet.available ? "group_fusion" : "single_reference",
       referenceCount: similarity?.nReferences ?? 1,

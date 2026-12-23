@@ -80,6 +80,9 @@ NODE_HARNESSES=(
   # Must run before that screen.
   "fetch_pack_actives_extended.mjs"
   "task19_clinical_library_screen.mjs"
+  # Measures whether Morgan/Tanimoto ranks fragment-sized compounds as well as
+  # drug-sized ones. Reads the Task 16 panel; builds nothing.
+  "task20_fragment_similarity.mjs"
 )
 
 PYTHON_HARNESSES=(
