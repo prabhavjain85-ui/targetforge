@@ -73,6 +73,9 @@ NODE_HARNESSES=(
   # Negatives for every reference-pack target, used only to fit the shipped
   # ranking models. Needs the reference pack to exist first.
   "fetch_pack_weak_binders.mjs"
+  # Screens the shipped rankers against the clinical library the app actually
+  # serves, so it needs the reference pack, the models and the weak-binder pool.
+  "task19_clinical_library_screen.mjs"
 )
 
 PYTHON_HARNESSES=(
