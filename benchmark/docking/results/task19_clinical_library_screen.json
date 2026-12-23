@@ -1,6 +1,6 @@
 {
   "benchmark_id": "task19_clinical_library_screen",
-  "generated_at": "2026-12-23T07:28:14.326Z",
+  "generated_at": "2026-12-23T09:23:50.751Z",
   "generator": "benchmark/docking/scripts/task19_clinical_library_screen.mjs",
   "library": {
     "path": "server/data/clinicalLibrary.json",
@@ -13,205 +13,332 @@
     "holdout": "every compound present in the library is removed from the model's training data and the model refitted, so no positive was trained on. Reference ligands for fusion are likewise the training actives only.",
     "ef_note": "EF@1% is meaningful here: 1% of 9409 compounds is 94, against 0.68 on the benchmark panels where the metric had to be discarded."
   },
-  "n_targets": 16,
-  "n_skipped": 44,
+  "n_targets": 56,
+  "n_skipped": 151,
   "skipped": {
-    "EGFR": "3 library positives, need 5",
-    "ERBB2": "1 library positives, need 5",
-    "ABL1": "4 library positives, need 5",
-    "BRAF": "1 library positives, need 5",
     "JAK2": "2 library positives, need 5",
-    "ADRB2": "2 library positives, need 5",
-    "PTGS2": "2 library positives, need 5",
-    "HMGCR": "4 library positives, need 5",
-    "DPP4": "1 library positives, need 5",
-    "HIV1PR": "2 library positives, need 5",
-    "PDE5A": "1 library positives, need 5",
-    "HDAC1": "1 library positives, need 5",
-    "F2": "0 library positives, need 5",
+    "HDAC1": "2 library positives, need 5",
     "JAK1": "4 library positives, need 5",
-    "HDAC6": "1 library positives, need 5",
+    "PIK3CA": "2 library positives, need 5",
+    "HDAC6": "3 library positives, need 5",
     "BACE1": "0 library positives, need 5",
     "JAK3": "2 library positives, need 5",
-    "HDAC8": "2 library positives, need 5",
+    "HRH3": "1 library positives, need 5",
+    "DPP4": "2 library positives, need 5",
     "HSD11B1": "1 library positives, need 5",
     "KDR": "3 library positives, need 5",
     "OPRK1": "3 library positives, need 5",
     "ADORA2A": "0 library positives, need 5",
+    "MTOR": "2 library positives, need 5",
     "ADORA1": "2 library positives, need 5",
-    "HDAC4": "2 library positives, need 5",
+    "HDAC4": "3 library positives, need 5",
     "PIK3CD": "4 library positives, need 5",
+    "ADORA3": "1 library positives, need 5",
     "F10": "0 library positives, need 5",
-    "PTGDR2": "4 library positives, need 5",
     "OPRD1": "3 library positives, need 5",
     "SYK": "2 library positives, need 5",
     "CNR2": "4 library positives, need 5",
-    "PDE10A": "3 library positives, need 5",
+    "PDE10A": "4 library positives, need 5",
     "MAOB": "4 library positives, need 5",
+    "PIK3CB": "4 library positives, need 5",
     "CDK2": "1 library positives, need 5",
     "PIK3CG": "3 library positives, need 5",
+    "MC4R": "0 library positives, need 5",
     "PARP1": "0 library positives, need 5",
+    "PIK3R1": "3 library positives, need 5",
     "GRM5": "0 library positives, need 5",
     "PIM2": "1 library positives, need 5",
     "MET": "2 library positives, need 5",
-    "PPARG": "4 library positives, need 5",
+    "SLC5A2": "1 library positives, need 5",
+    "PPARG": "2 library positives, need 5",
     "GSK3B": "0 library positives, need 5",
+    "F2": "0 library positives, need 5",
     "MMP13": "4 library positives, need 5",
     "S1PR1": "1 library positives, need 5",
+    "MMP2": "3 library positives, need 5",
     "DRD4": "2 library positives, need 5",
-    "CCR2": "0 library positives, need 5"
+    "CCR2": "0 library positives, need 5",
+    "CDK4": "1 library positives, need 5",
+    "HRH4": "3 library positives, need 5",
+    "HCRTR2": "2 library positives, need 5",
+    "PSEN1": "0 library positives, need 5",
+    "PSENEN": "0 library positives, need 5",
+    "TRPV1": "1 library positives, need 5",
+    "CTSK": "0 library positives, need 5",
+    "ALOX5AP": "2 library positives, need 5",
+    "P2RX7": "0 library positives, need 5",
+    "REN": "1 library positives, need 5",
+    "PDE4B": "3 library positives, need 5",
+    "IGF1R": "0 library positives, need 5",
+    "ROCK2": "0 library positives, need 5",
+    "SCN9A": "0 library positives, need 5",
+    "AURKA": "2 library positives, need 5",
+    "MAPK14": "0 library positives, need 5",
+    "FGFR1": "0 library positives, need 5",
+    "PIM1": "3 library positives, need 5",
+    "ADRA1A": "after removing library compounds: 149 actives, 9 weak binders",
+    "AKT1": "0 library positives, need 5",
+    "ADORA2B": "0 library positives, need 5",
+    "CSNK2A1": "4 library positives, need 5",
+    "PTGS2": "4 library positives, need 5",
+    "OPRL1": "0 library positives, need 5",
+    "MMP9": "4 library positives, need 5",
+    "P2RY12": "3 library positives, need 5",
+    "PIM3": "2 library positives, need 5",
+    "MAP2K1": "1 library positives, need 5",
+    "ADRB2": "2 library positives, need 5",
+    "FGFR4": "after removing library compounds: 153 actives, 4 weak binders",
+    "CSF1R": "3 library positives, need 5",
+    "ALOX5": "2 library positives, need 5",
+    "IKBKB": "1 library positives, need 5",
+    "DHODH": "3 library positives, need 5",
+    "PDPK1": "0 library positives, need 5",
+    "PDE7A": "1 library positives, need 5",
+    "CALCRL": "1 library positives, need 5",
+    "NPY5R": "0 library positives, need 5",
+    "PGR": "4 library positives, need 5",
+    "PRKCA": "2 library positives, need 5",
+    "NAMPT": "1 library positives, need 5",
+    "PPARD": "1 library positives, need 5",
+    "MAPKAPK2": "0 library positives, need 5",
+    "ROCK1": "1 library positives, need 5",
+    "SRC": "1 library positives, need 5",
+    "AKT2": "0 library positives, need 5",
+    "HTR1D": "after removing library compounds: 153 actives, 9 weak binders",
+    "MMP8": "0 library positives, need 5",
+    "CCR1": "1 library positives, need 5",
+    "PDE4C": "after removing library compounds: 155 actives, 1 weak binders",
+    "PIK3R2": "4 library positives, need 5",
+    "CDK6": "3 library positives, need 5",
+    "PRKCB": "3 library positives, need 5",
+    "MMP12": "1 library positives, need 5",
+    "PDGFRB": "4 library positives, need 5",
+    "MAPK10": "0 library positives, need 5",
+    "ADRA2B": "after removing library compounds: 147 actives, 14 weak binders",
+    "HTR1B": "after removing library compounds: 155 actives, 3 weak binders",
+    "CDC7": "0 library positives, need 5",
+    "PRKCI": "1 library positives, need 5",
+    "S1PR3": "0 library positives, need 5",
+    "MAPK9": "1 library positives, need 5",
+    "GABRA1": "after removing library compounds: 151 actives, 2 weak binders",
+    "BDKRB1": "1 library positives, need 5",
+    "NR3C2": "after removing library compounds: 153 actives, 9 weak binders",
+    "PDE9A": "2 library positives, need 5",
+    "PLK1": "1 library positives, need 5",
+    "CASP7": "0 library positives, need 5",
+    "CHRNA3": "1 library positives, need 5",
+    "IDH1": "0 library positives, need 5",
+    "PTGDR": "1 library positives, need 5",
+    "METAP2": "1 library positives, need 5",
+    "CASP1": "0 library positives, need 5",
+    "PTGER4": "1 library positives, need 5",
+    "EGLN1": "0 library positives, need 5",
+    "GRM2": "2 library positives, need 5",
+    "OXTR": "0 library positives, need 5",
+    "GABRA3": "after removing library compounds: 44 actives, 1 weak binders",
+    "PDE3A": "3 library positives, need 5",
+    "PSMB5": "4 library positives, need 5",
+    "PTGER1": "2 library positives, need 5",
+    "LCK": "0 library positives, need 5",
+    "PAK4": "2 library positives, need 5",
+    "RAF1": "2 library positives, need 5",
+    "CXCR4": "1 library positives, need 5",
+    "AVPR1A": "2 library positives, need 5",
+    "CA13": "after removing library compounds: 54 actives, 8 weak binders",
+    "ITGAL": "0 library positives, need 5",
+    "ERBB4": "after removing library compounds: 151 actives, 4 weak binders",
+    "S1PR5": "0 library positives, need 5",
+    "NR1H4": "3 library positives, need 5",
+    "PRKCD": "4 library positives, need 5",
+    "GRIN1": "0 library positives, need 5",
+    "GSK3A": "0 library positives, need 5",
+    "MCL1": "2 library positives, need 5",
+    "NR1H3": "0 library positives, need 5",
+    "RXRA": "4 library positives, need 5",
+    "PTGER2": "1 library positives, need 5",
+    "KCNA5": "0 library positives, need 5",
+    "PRKCQ": "1 library positives, need 5",
+    "GRIN2B": "4 library positives, need 5",
+    "STS": "1 library positives, need 5",
+    "PDE3B": "4 library positives, need 5",
+    "TACR3": "3 library positives, need 5",
+    "INSR": "1 library positives, need 5",
+    "F2R": "0 library positives, need 5",
+    "ADRB3": "0 library positives, need 5",
+    "TUBB": "1 library positives, need 5",
+    "TUBB1": "0 library positives, need 5"
   },
   "summary": {
     "single_reference": {
       "roc_auc": {
-        "mean": 0.6881,
-        "median": 0.7519,
-        "ci_low": 0.5797,
-        "ci_high": 0.7908
+        "mean": 0.744,
+        "median": 0.8296,
+        "ci_low": 0.6557,
+        "ci_high": 0.826,
+        "n": 18
       },
       "bedroc_20": {
-        "mean": 0.2776,
-        "median": 0.1842,
-        "ci_low": 0.1601,
-        "ci_high": 0.4091
+        "mean": 0.3515,
+        "median": 0.2525,
+        "ci_low": 0.2271,
+        "ci_high": 0.4792,
+        "n": 18
       },
       "ef_1pct": {
-        "mean": 15.6657,
-        "median": 8.3413,
-        "ci_low": 6.673,
-        "ci_high": 26.1181
+        "mean": 25.1461,
+        "median": 25.0239,
+        "ci_low": 13.4219,
+        "ci_high": 37.6286,
+        "n": 18
       },
       "ef_5pct": {
-        "mean": 6.2433,
-        "median": 4.0038,
-        "ci_low": 3.3953,
-        "ci_high": 9.5031
+        "mean": 7.5175,
+        "median": 5.0048,
+        "ci_low": 4.6863,
+        "ci_high": 10.4678,
+        "n": 18
       }
     },
     "group_fusion": {
       "roc_auc": {
-        "mean": 0.9357,
-        "median": 0.9679,
-        "ci_low": 0.8989,
-        "ci_high": 0.9671
+        "mean": 0.9411,
+        "median": 0.9711,
+        "ci_low": 0.9193,
+        "ci_high": 0.9584,
+        "n": 56
       },
       "bedroc_20": {
-        "mean": 0.7329,
-        "median": 0.7884,
-        "ci_low": 0.6377,
-        "ci_high": 0.8193
+        "mean": 0.7293,
+        "median": 0.7551,
+        "ci_low": 0.6791,
+        "ci_high": 0.7775,
+        "n": 56
       },
       "ef_1pct": {
-        "mean": 65.6921,
-        "median": 71.497,
-        "ci_low": 53.9023,
-        "ci_high": 76.4124
+        "mean": 63.683,
+        "median": 60.0574,
+        "ci_low": 56.9472,
+        "ci_high": 70.2758,
+        "n": 56
       },
       "ef_5pct": {
-        "mean": 15.7629,
-        "median": 17.1593,
-        "ci_low": 13.5747,
-        "ci_high": 17.7415
+        "mean": 15.6002,
+        "median": 16.0153,
+        "ci_low": 14.5213,
+        "ci_high": 16.6219,
+        "n": 56
       }
     },
     "supervised_model": {
       "roc_auc": {
-        "mean": 0.8389,
-        "median": 0.8717,
-        "ci_low": 0.7791,
-        "ci_high": 0.8972
+        "mean": 0.796,
+        "median": 0.8141,
+        "ci_low": 0.7576,
+        "ci_high": 0.8324,
+        "n": 56
       },
       "bedroc_20": {
-        "mean": 0.5465,
-        "median": 0.5174,
-        "ci_low": 0.4206,
-        "ci_high": 0.6742
+        "mean": 0.452,
+        "median": 0.4,
+        "ci_low": 0.3878,
+        "ci_high": 0.5203,
+        "n": 56
       },
       "ef_1pct": {
-        "mean": 41.973,
-        "median": 33.3652,
-        "ci_low": 26.093,
-        "ci_high": 58.985
+        "mean": 34.1442,
+        "median": 28.5988,
+        "ci_low": 26.813,
+        "ci_high": 41.9133,
+        "n": 56
       },
       "ef_5pct": {
-        "mean": 12.012,
-        "median": 12.0115,
-        "ci_low": 9.3214,
-        "ci_high": 14.6452
+        "mean": 9.8826,
+        "median": 9.0086,
+        "ci_low": 8.4552,
+        "ci_high": 11.3647,
+        "n": 56
       }
     },
     "hybrid": {
       "roc_auc": {
-        "mean": 0.9112,
-        "median": 0.9426,
-        "ci_low": 0.8717,
-        "ci_high": 0.9477
+        "mean": 0.8948,
+        "median": 0.9135,
+        "ci_low": 0.8696,
+        "ci_high": 0.9172,
+        "n": 56
       },
       "bedroc_20": {
-        "mean": 0.6626,
-        "median": 0.7833,
-        "ci_low": 0.5569,
-        "ci_high": 0.7651
+        "mean": 0.6017,
+        "median": 0.6054,
+        "ci_low": 0.5443,
+        "ci_high": 0.6595,
+        "n": 56
       },
       "ef_1pct": {
-        "mean": 55.9928,
-        "median": 66.7305,
-        "ci_low": 43.8383,
-        "ci_high": 67.7167
+        "mean": 47.4294,
+        "median": 44.487,
+        "ci_low": 40.8477,
+        "ci_high": 54.2788,
+        "n": 56
       },
       "ef_5pct": {
-        "mean": 14.4645,
-        "median": 16.0153,
-        "ci_low": 12.3945,
-        "ci_high": 16.4768
+        "mean": 13.1227,
+        "median": 14.2994,
+        "ci_low": 11.8328,
+        "ci_high": 14.3735,
+        "n": 56
       }
     }
   },
   "comparisons": {
     "hybrid_vs_fusion": {
-      "delta": -0.0245,
-      "median_delta": -0.0014,
-      "n_improved": 7,
-      "n_worsened": 9,
-      "sd_of_difference": 0.0522,
-      "ci_low": -0.0493,
-      "ci_high": -0.0003,
-      "p_value": 0.0476,
-      "p_holm": 0.0476,
-      "survives_holm_05": true
-    },
-    "hybrid_vs_single": {
-      "delta": 0.2231,
-      "median_delta": 0.2254,
-      "n_improved": 15,
-      "n_worsened": 1,
-      "sd_of_difference": 0.193,
-      "ci_low": 0.1334,
-      "ci_high": 0.3154,
+      "n_targets": 56,
+      "delta": -0.0462,
+      "median_delta": -0.0315,
+      "n_improved": 11,
+      "n_worsened": 45,
+      "sd_of_difference": 0.0595,
+      "ci_low": -0.0624,
+      "ci_high": -0.0314,
       "p_value": 0.0001,
       "p_holm": 0.0004,
       "survives_holm_05": true
     },
+    "hybrid_vs_single": {
+      "n_targets": 18,
+      "delta": 0.1674,
+      "median_delta": 0.1468,
+      "n_improved": 16,
+      "n_worsened": 2,
+      "sd_of_difference": 0.188,
+      "ci_low": 0.0847,
+      "ci_high": 0.2539,
+      "p_value": 0.0002,
+      "p_holm": 0.0004,
+      "survives_holm_05": true
+    },
     "fusion_vs_single": {
-      "delta": 0.2476,
-      "median_delta": 0.1903,
-      "n_improved": 15,
+      "n_targets": 18,
+      "delta": 0.2029,
+      "median_delta": 0.1474,
+      "n_improved": 17,
       "n_worsened": 1,
-      "sd_of_difference": 0.205,
-      "ci_low": 0.1539,
-      "ci_high": 0.3459,
+      "sd_of_difference": 0.1931,
+      "ci_low": 0.121,
+      "ci_high": 0.2933,
       "p_value": 0.0001,
       "p_holm": 0.0004,
       "survives_holm_05": true
     },
     "model_vs_fusion": {
-      "delta": -0.0967,
-      "median_delta": -0.0699,
+      "n_targets": 56,
+      "delta": -0.145,
+      "median_delta": -0.1252,
       "n_improved": 3,
-      "n_worsened": 13,
-      "sd_of_difference": 0.0999,
-      "ci_low": -0.1443,
-      "ci_high": -0.0506,
+      "n_worsened": 53,
+      "sd_of_difference": 0.1324,
+      "ci_low": -0.1801,
+      "ci_high": -0.1117,
       "p_value": 0.0001,
       "p_holm": 0.0004,
       "survives_holm_05": true
@@ -219,144 +346,58 @@
   },
   "per_target": [
     {
-      "target_id": "sars_mpro",
-      "gene_symbol": "MPRO",
-      "n_library_positives": 17,
-      "n_train_actives": 143,
-      "n_train_negatives": 155,
-      "lambda": 0.03,
-      "single_reference": {
-        "roc_auc": 0.20114114640745565,
-        "ci_low": 0.10385352195697023,
-        "ci_high": 0.34390787870183037,
-        "pr_auc": 0.0010305563865061226,
-        "ef_1pct": 0,
-        "ef_5pct": 0,
-        "bedroc_20": 0.0024426110955930286
-      },
-      "group_fusion": {
-        "roc_auc": 0.765350987072853,
-        "ci_low": 0.5848969977642926,
-        "ci_high": 0.9273786732306196,
-        "pr_auc": 0.10154643003321566,
-        "ef_1pct": 29.439924906132667,
-        "ef_5pct": 10.59837296620776,
-        "bedroc_20": 0.46605586380937136
-      },
-      "supervised_model": {
-        "roc_auc": 0.7100880599258442,
-        "ci_low": 0.5682509258273287,
-        "ci_high": 0.8308813096378277,
-        "pr_auc": 0.00530400624458462,
-        "ef_1pct": 5.887984981226533,
-        "ef_5pct": 2.3551939924906136,
-        "bedroc_20": 0.13821233595325114
-      },
-      "hybrid": {
-        "roc_auc": 0.7987116695059625,
-        "ci_low": 0.6587690341816633,
-        "ci_high": 0.923010301759504,
-        "pr_auc": 0.030635725661816948,
-        "ef_1pct": 35.3279098873592,
-        "ef_5pct": 9.420775969962454,
-        "bedroc_20": 0.431572106746374
-      }
-    },
-    {
-      "target_id": "esr1",
-      "gene_symbol": "ESR1",
-      "n_library_positives": 5,
-      "n_train_actives": 155,
-      "n_train_negatives": 158,
-      "lambda": 0.003,
-      "single_reference": {
-        "roc_auc": 0.9423968524032327,
-        "ci_low": 0.8683538919608678,
-        "ci_high": 0.9940238196512122,
-        "pr_auc": 0.049792134541923334,
-        "ef_1pct": 20.01914893617021,
-        "ef_5pct": 12.011489361702127,
-        "bedroc_20": 0.5415795649765346
-      },
-      "group_fusion": {
-        "roc_auc": 0.990004253509145,
-        "ci_low": 0.9702317669572613,
-        "ci_high": 0.9995321139940451,
-        "pr_auc": 0.14403459543929745,
-        "ef_1pct": 80.07659574468084,
-        "ef_5pct": 20.01914893617021,
-        "bedroc_20": 0.8627886164871857
-      },
-      "supervised_model": {
-        "roc_auc": 0.8717460655040409,
-        "ci_low": 0.5792402012899568,
-        "ci_high": 0.9991496598639455,
-        "pr_auc": 0.1010949418186371,
-        "ef_1pct": 80.07659574468084,
-        "ef_5pct": 16.01531914893617,
-        "bedroc_20": 0.7692867462696551
-      },
-      "hybrid": {
-        "roc_auc": 0.942577626541897,
-        "ci_low": 0.8110248777376143,
-        "ci_high": 0.9993443901056064,
-        "pr_auc": 0.1377054229060947,
-        "ef_1pct": 80.07659574468084,
-        "ef_5pct": 16.01531914893617,
-        "bedroc_20": 0.7832744365160444
-      }
-    },
-    {
-      "target_id": "ca2",
+      "target_id": "CA2",
       "gene_symbol": "CA2",
-      "n_library_positives": 9,
-      "n_train_actives": 151,
-      "n_train_negatives": 156,
-      "lambda": 0.1,
+      "n_library_positives": 8,
+      "n_train_actives": 152,
+      "n_train_negatives": 77,
+      "lambda": 0.3,
+      "has_cocrystal": true,
       "single_reference": {
-        "roc_auc": 0.9820271867612294,
-        "ci_low": 0.9710974053594216,
-        "ci_high": 0.9912708542255447,
-        "pr_auc": 0.07190638207187905,
-        "ef_1pct": 33.36524822695035,
+        "roc_auc": 0.9805738751196681,
+        "ci_low": 0.9699741217341983,
+        "ci_high": 0.9907919458328902,
+        "pr_auc": 0.07248478908539885,
+        "ef_1pct": 25.023936170212764,
         "ef_5pct": 20.01914893617021,
-        "bedroc_20": 0.7266290878542495
+        "bedroc_20": 0.707492011571525
       },
       "group_fusion": {
-        "roc_auc": 0.9857210401891253,
-        "ci_low": 0.964729259811227,
-        "ci_high": 0.9992554775579664,
-        "pr_auc": 0.24374984367116312,
-        "ef_1pct": 77.85224586288416,
-        "ef_5pct": 17.794799054373524,
-        "bedroc_20": 0.8327330435381385
+        "roc_auc": 0.9883788958621423,
+        "ci_low": 0.9630549731060261,
+        "ci_high": 0.9995746943115364,
+        "pr_auc": 0.2713580621824761,
+        "ef_1pct": 87.58377659574467,
+        "ef_5pct": 17.516755319148935,
+        "bedroc_20": 0.8761110029675354
       },
       "supervised_model": {
-        "roc_auc": 0.9978250591016549,
-        "ci_low": 0.9962068843276969,
-        "ci_high": 0.9990425531914894,
-        "pr_auc": 0.2551579723721703,
+        "roc_auc": 0.9971279651100947,
+        "ci_low": 0.9951300236406619,
+        "ci_high": 0.9988565046271674,
+        "pr_auc": 0.21778131271665752,
         "ef_1pct": 100.09574468085106,
         "ef_5pct": 20.01914893617021,
-        "bedroc_20": 0.958064367652032
+        "bedroc_20": 0.9451886610273735
       },
       "hybrid": {
-        "roc_auc": 0.9960638297872341,
-        "ci_low": 0.9907722582703967,
-        "ci_high": 0.9998297691243749,
-        "pr_auc": 0.4227351916376306,
-        "ef_1pct": 77.85224586288416,
+        "roc_auc": 0.9969817040740346,
+        "ci_low": 0.9912100768833378,
+        "ci_high": 0.9998405103668262,
+        "pr_auc": 0.4439411737608255,
+        "ef_1pct": 87.58377659574467,
         "ef_5pct": 20.01914893617021,
-        "bedroc_20": 0.9328601365416364
+        "bedroc_20": 0.9493185674819952
       }
     },
     {
-      "target_id": "drd2",
+      "target_id": "DRD2",
       "gene_symbol": "DRD2",
       "n_library_positives": 10,
       "n_train_actives": 150,
-      "n_train_negatives": 148,
+      "n_train_negatives": 78,
       "lambda": 0.003,
+      "has_cocrystal": true,
       "single_reference": {
         "roc_auc": 0.6905787849771252,
         "ci_low": 0.5297384926118848,
@@ -376,75 +417,77 @@
         "bedroc_20": 0.5517805746648784
       },
       "supervised_model": {
-        "roc_auc": 0.8586658155122885,
-        "ci_low": 0.6978189169060538,
-        "ci_high": 0.9801892085356653,
-        "pr_auc": 0.06438388026231816,
-        "ef_1pct": 20.01914893617021,
-        "ef_5pct": 12.011489361702127,
-        "bedroc_20": 0.48127427729776323
+        "roc_auc": 0.8759336099585062,
+        "ci_low": 0.7377153797064454,
+        "ci_high": 0.9733947184489622,
+        "pr_auc": 0.01638107318949503,
+        "ef_1pct": 30.028723404255317,
+        "ef_5pct": 10.009574468085106,
+        "bedroc_20": 0.437316531231098
       },
       "hybrid": {
-        "roc_auc": 0.9159378657303968,
-        "ci_low": 0.854043212690309,
-        "ci_high": 0.9629432624113475,
-        "pr_auc": 0.06351107801754047,
-        "ef_1pct": 40.03829787234042,
-        "ef_5pct": 10.009574468085106,
-        "bedroc_20": 0.48315575161951135
+        "roc_auc": 0.919714863283328,
+        "ci_low": 0.8611790563295402,
+        "ci_high": 0.9650037230081906,
+        "pr_auc": 0.038018764521187666,
+        "ef_1pct": 30.028723404255317,
+        "ef_5pct": 12.011489361702127,
+        "bedroc_20": 0.48279762936546855
       }
     },
     {
-      "target_id": "ca9",
+      "target_id": "CA9",
       "gene_symbol": "CA9",
-      "n_library_positives": 12,
-      "n_train_actives": 148,
-      "n_train_negatives": 154,
-      "lambda": 0.003,
+      "n_library_positives": 8,
+      "n_train_actives": 152,
+      "n_train_negatives": 70,
+      "lambda": 0.01,
+      "has_cocrystal": true,
       "single_reference": {
-        "roc_auc": 0.8071015572345784,
-        "ci_low": 0.7033169533169533,
-        "ci_high": 0.8928130652197043,
-        "pr_auc": 0.08759914892951867,
-        "ef_1pct": 8.34131205673759,
-        "ef_5pct": 3.3365248226950355,
-        "bedroc_20": 0.18415356645395353
+        "roc_auc": 0.8381821082863525,
+        "ci_low": 0.7599813928761298,
+        "ci_high": 0.9423076923076923,
+        "pr_auc": 0.12900699372488855,
+        "ef_1pct": 12.511968085106382,
+        "ef_5pct": 5.004787234042553,
+        "bedroc_20": 0.2524600776704106
       },
       "group_fusion": {
-        "roc_auc": 0.9515714235039552,
-        "ci_low": 0.8833705713373763,
-        "ci_high": 0.9994150802935233,
-        "pr_auc": 0.24223364843397072,
-        "ef_1pct": 75.0718085106383,
-        "ef_5pct": 16.68262411347518,
-        "bedroc_20": 0.7884044483994845
+        "roc_auc": 0.9260783427294969,
+        "ci_low": 0.8138356973995272,
+        "ci_high": 0.9985645933014354,
+        "pr_auc": 0.12549020100310107,
+        "ef_1pct": 62.55984042553191,
+        "ef_5pct": 15.014361702127658,
+        "bedroc_20": 0.6744587990832182
       },
       "supervised_model": {
-        "roc_auc": 0.9976499592068391,
-        "ci_low": 0.9957911690521773,
-        "ci_high": 0.9991016548463357,
-        "pr_auc": 0.39207119813737457,
+        "roc_auc": 0.9974204871822147,
+        "ci_low": 0.9958541511640268,
+        "ci_high": 0.9991397963889185,
+        "pr_auc": 0.1794000197864545,
         "ef_1pct": 100.09574468085106,
         "ef_5pct": 20.01914893617021,
-        "bedroc_20": 0.9555153926554668
+        "bedroc_20": 0.9505001490794578
       },
       "hybrid": {
-        "roc_auc": 0.9860327764180058,
-        "ci_low": 0.9651345887860411,
-        "ci_high": 0.9997789566755084,
-        "pr_auc": 0.5883151251731097,
-        "ef_1pct": 83.41312056737588,
-        "ef_5pct": 16.68262411347518,
-        "bedroc_20": 0.859007885703159
+        "roc_auc": 0.9783733113498564,
+        "ci_low": 0.9454609929078014,
+        "ci_high": 0.9997098028594091,
+        "pr_auc": 0.42973254180466264,
+        "ef_1pct": 75.07180851063829,
+        "ef_5pct": 15.014361702127658,
+        "bedroc_20": 0.7786033372454655
       }
     },
     {
-      "target_id": "slc6a4",
+      "target_id": "SLC6A4",
       "gene_symbol": "SLC6A4",
       "n_library_positives": 12,
       "n_train_actives": 148,
-      "n_train_negatives": 117,
+      "n_train_negatives": 70,
       "lambda": 0.003,
+      "has_cocrystal": true,
       "single_reference": {
         "roc_auc": 0.438938845730907,
         "ci_low": 0.3295755968169761,
@@ -455,40 +498,41 @@
         "bedroc_20": 0.002904648740385568
       },
       "group_fusion": {
-        "roc_auc": 0.9504806498527899,
-        "ci_low": 0.9066869699053607,
-        "ci_high": 0.9854479066964444,
-        "pr_auc": 0.32409380396874554,
+        "roc_auc": 0.9506181050689937,
+        "ci_low": 0.9069694141533222,
+        "ci_high": 0.9855188060548052,
+        "pr_auc": 0.35628984220118287,
         "ef_1pct": 58.38918439716312,
         "ef_5pct": 11.677836879432625,
-        "bedroc_20": 0.6366985540595481
+        "bedroc_20": 0.6385981561625996
       },
       "supervised_model": {
-        "roc_auc": 0.7271558298747828,
-        "ci_low": 0.514404656646036,
-        "ci_high": 0.9204440051699232,
-        "pr_auc": 0.12854609901467315,
-        "ef_1pct": 41.70656028368794,
+        "roc_auc": 0.6993544038877656,
+        "ci_low": 0.4774678873039529,
+        "ci_high": 0.899934988179669,
+        "pr_auc": 0.25719429414559397,
+        "ef_1pct": 33.36524822695036,
         "ef_5pct": 8.34131205673759,
-        "bedroc_20": 0.4415833117644078
+        "bedroc_20": 0.40004700264052767
       },
       "hybrid": {
-        "roc_auc": 0.8670763718917385,
-        "ci_low": 0.7427866716306776,
-        "ci_high": 0.9728046833422033,
-        "pr_auc": 0.2076586217973615,
+        "roc_auc": 0.8521159235216913,
+        "ci_low": 0.7171832531027933,
+        "ci_high": 0.966743498817967,
+        "pr_auc": 0.3353598514440303,
         "ef_1pct": 41.70656028368794,
-        "ef_5pct": 11.677836879432625,
-        "bedroc_20": 0.5612199779462738
+        "ef_5pct": 10.009574468085106,
+        "bedroc_20": 0.5253789283296428
       }
     },
     {
-      "target_id": "ca1",
+      "target_id": "CA1",
       "gene_symbol": "CA1",
       "n_library_positives": 5,
       "n_train_actives": 155,
-      "n_train_negatives": 155,
+      "n_train_negatives": 75,
       "lambda": 0.003,
+      "has_cocrystal": true,
       "single_reference": {
         "roc_auc": 0.8041152700978307,
         "ci_low": 0.5184437121292654,
@@ -508,119 +552,159 @@
         "bedroc_20": 0.609985106989359
       },
       "supervised_model": {
-        "roc_auc": 0.6045087196937473,
-        "ci_low": 0.011588347863066128,
-        "ci_high": 0.9374402041033273,
-        "pr_auc": 0.001564303365668759,
+        "roc_auc": 0.37726499361973626,
+        "ci_low": 0.01934935147778014,
+        "ci_high": 0.6727968534070373,
+        "pr_auc": 0.0005049633837826017,
         "ef_1pct": 0,
-        "ef_5pct": 4.003829787234043,
-        "bedroc_20": 0.13561916694604864
+        "ef_5pct": 0,
+        "bedroc_20": 0.0026080503158816717
       },
       "hybrid": {
-        "roc_auc": 0.7504997873245427,
-        "ci_low": 0.13031462585034015,
-        "ci_high": 0.9878349638451722,
-        "pr_auc": 0.006787766706919685,
-        "ef_1pct": 20.01914893617021,
-        "ef_5pct": 8.007659574468086,
-        "bedroc_20": 0.3425470526736615
+        "roc_auc": 0.6468417694598043,
+        "ci_low": 0.15118009780990857,
+        "ci_high": 0.9019347294567875,
+        "pr_auc": 0.0011075224994039053,
+        "ef_1pct": 0,
+        "ef_5pct": 0,
+        "bedroc_20": 0.08298429051752486
       }
     },
     {
-      "target_id": "hdac2",
+      "target_id": "HDAC2",
       "gene_symbol": "HDAC2",
-      "n_library_positives": 6,
-      "n_train_actives": 154,
-      "n_train_negatives": 155,
-      "lambda": 0.003,
+      "n_library_positives": 8,
+      "n_train_actives": 152,
+      "n_train_negatives": 76,
+      "lambda": 0.01,
+      "has_cocrystal": true,
       "single_reference": {
-        "roc_auc": 0.8835832535715552,
-        "ci_low": 0.7759367307867627,
-        "ci_high": 0.9891429179072735,
-        "pr_auc": 0.010748861258617341,
-        "ef_1pct": 16.68262411347518,
-        "ef_5pct": 10.009574468085106,
-        "bedroc_20": 0.44386488355757003
+        "roc_auc": 0.8295793000744601,
+        "ci_low": 0.75014626103606,
+        "ci_high": 0.9374096129306678,
+        "pr_auc": 0.006381419772328102,
+        "ef_1pct": 12.511968085106382,
+        "ef_5pct": 5.004787234042553,
+        "bedroc_20": 0.24564484962543692
       },
       "group_fusion": {
-        "roc_auc": 0.9913414158601864,
-        "ci_low": 0.975310938662698,
-        "ci_high": 1,
-        "pr_auc": 0.5287200329470131,
-        "ef_1pct": 83.41312056737588,
+        "roc_auc": 0.9928730986065312,
+        "ci_low": 0.9832481997800716,
+        "ci_high": 0.9999088339866897,
+        "pr_auc": 0.5330336066155312,
+        "ef_1pct": 87.58377659574467,
         "ef_5pct": 20.01914893617021,
-        "bedroc_20": 0.8811072666742934
+        "bedroc_20": 0.8980091718989889
       },
       "supervised_model": {
-        "roc_auc": 0.9432805133113545,
-        "ci_low": 0.8881634932453994,
-        "ci_high": 0.9830735101953991,
-        "pr_auc": 0.01831620461666833,
-        "ef_1pct": 33.36524822695036,
+        "roc_auc": 0.9097835336666312,
+        "ci_low": 0.8269005847953217,
+        "ci_high": 0.9660940325497287,
+        "pr_auc": 0.007497866643428845,
+        "ef_1pct": 0,
         "ef_5pct": 10.009574468085106,
-        "bedroc_20": 0.48429775827313276
+        "bedroc_20": 0.35288006156484336
       },
       "hybrid": {
-        "roc_auc": 0.9931670743379772,
-        "ci_low": 0.9819017752737323,
-        "ci_high": 0.9991490266992873,
-        "pr_auc": 0.29525646542569817,
-        "ef_1pct": 83.41312056737588,
-        "ef_5pct": 20.01914893617021,
-        "bedroc_20": 0.8901270464761989
+        "roc_auc": 0.9868099138389533,
+        "ci_low": 0.9680774138664399,
+        "ci_high": 0.9982984153993406,
+        "pr_auc": 0.10415882355370931,
+        "ef_1pct": 62.55984042553191,
+        "ef_5pct": 17.516755319148935,
+        "bedroc_20": 0.8203857902743211
       }
     },
     {
-      "target_id": "ca12",
+      "target_id": "KCNH2",
+      "gene_symbol": "KCNH2",
+      "n_library_positives": 35,
+      "n_train_actives": 125,
+      "n_train_negatives": 59,
+      "lambda": 0.01,
+      "has_cocrystal": false,
+      "single_reference": null,
+      "group_fusion": {
+        "roc_auc": 0.8794050412996434,
+        "ci_low": 0.8177271445180553,
+        "ci_high": 0.9315637830035552,
+        "pr_auc": 0.2618912851847219,
+        "ef_1pct": 31.458662613981762,
+        "ef_5pct": 10.075571662380174,
+        "bedroc_20": 0.47598825823531477
+      },
+      "supervised_model": {
+        "roc_auc": 0.7979670212441708,
+        "ci_low": 0.7197688403475289,
+        "ci_high": 0.8820605563636976,
+        "pr_auc": 0.034589732608293115,
+        "ef_1pct": 17.159270516717324,
+        "ef_5pct": 8.007659574468086,
+        "bedroc_20": 0.36303224276308177
+      },
+      "hybrid": {
+        "roc_auc": 0.8706056265049225,
+        "ci_low": 0.8115529870406749,
+        "ci_high": 0.9263520769968601,
+        "pr_auc": 0.2025721160677107,
+        "ef_1pct": 31.458662613981762,
+        "ef_5pct": 9.15161094224924,
+        "bedroc_20": 0.4465490890800127
+      }
+    },
+    {
+      "target_id": "CA12",
       "gene_symbol": "CA12",
-      "n_library_positives": 14,
-      "n_train_actives": 146,
-      "n_train_negatives": 98,
+      "n_library_positives": 15,
+      "n_train_actives": 145,
+      "n_train_negatives": 76,
       "lambda": 0.003,
+      "has_cocrystal": true,
       "single_reference": {
-        "roc_auc": 0.9348969816771839,
-        "ci_low": 0.8284969129231424,
-        "ci_high": 0.9977723713221318,
-        "pr_auc": 0.2231707854530487,
-        "ef_1pct": 67.92211246200608,
-        "ef_5pct": 18.58920972644377,
-        "bedroc_20": 0.8402610063851663
+        "roc_auc": 0.9388403945780995,
+        "ci_low": 0.8362976418609603,
+        "ci_high": 0.9977178423236515,
+        "pr_auc": 0.22007473942417882,
+        "ef_1pct": 70.06702127659574,
+        "ef_5pct": 18.684539007092198,
+        "bedroc_20": 0.843505880690164
       },
       "group_fusion": {
-        "roc_auc": 0.9294951722040599,
-        "ci_low": 0.8637198041928275,
-        "ci_high": 0.9964952718676123,
-        "pr_auc": 0.21684678397972687,
-        "ef_1pct": 64.34726443768997,
-        "ef_5pct": 15.729331306990881,
-        "bedroc_20": 0.7097799088704563
+        "roc_auc": 0.9316585054289972,
+        "ci_low": 0.8755764251002093,
+        "ci_high": 0.9938544216239226,
+        "pr_auc": 0.20452283422755377,
+        "ef_1pct": 60.05744680851064,
+        "ef_5pct": 16.015319148936168,
+        "bedroc_20": 0.6937511482513263
       },
       "supervised_model": {
-        "roc_auc": 0.9759408499961986,
-        "ci_low": 0.939557164147328,
+        "roc_auc": 0.9721417926335959,
+        "ci_low": 0.9259155754285106,
         "ci_high": 0.9986167269631837,
-        "pr_auc": 0.39884202800407975,
-        "ef_1pct": 71.4969604863222,
-        "ef_5pct": 18.58920972644377,
-        "bedroc_20": 0.8561273717984895
+        "pr_auc": 0.39492630475798046,
+        "ef_1pct": 80.07659574468084,
+        "ef_5pct": 18.684539007092198,
+        "bedroc_20": 0.8723090937214708
       },
       "hybrid": {
-        "roc_auc": 0.9717288831445298,
-        "ci_low": 0.9430637296115688,
-        "ci_high": 0.9987115839243499,
-        "pr_auc": 0.36703615303509873,
-        "ef_1pct": 71.4969604863222,
-        "ef_5pct": 17.159270516717324,
-        "bedroc_20": 0.7986537117630926
+        "roc_auc": 0.9690689092328436,
+        "ci_low": 0.9335593646617268,
+        "ci_high": 0.9979124561216892,
+        "pr_auc": 0.3424479295357876,
+        "ef_1pct": 66.73049645390071,
+        "ef_5pct": 17.349929078014185,
+        "bedroc_20": 0.7978462610956344
       }
     },
     {
-      "target_id": "drd3",
+      "target_id": "DRD3",
       "gene_symbol": "DRD3",
       "n_library_positives": 7,
       "n_train_actives": 153,
-      "n_train_negatives": 105,
-      "lambda": 0.003,
+      "n_train_negatives": 75,
+      "lambda": 0.01,
+      "has_cocrystal": true,
       "single_reference": {
         "roc_auc": 0.6731014677728143,
         "ci_low": 0.45036010575257546,
@@ -640,31 +724,32 @@
         "bedroc_20": 0.3014893277683221
       },
       "supervised_model": {
-        "roc_auc": 0.7430030084784393,
-        "ci_low": 0.5247616009075118,
-        "ci_high": 0.939938343786542,
-        "pr_auc": 0.05051766276417738,
+        "roc_auc": 0.702920351293038,
+        "ci_low": 0.5049645390070922,
+        "ci_high": 0.8885413341844877,
+        "pr_auc": 0.02529838392353244,
         "ef_1pct": 14.299392097264437,
-        "ef_5pct": 5.719756838905775,
-        "bedroc_20": 0.27660511997518483
+        "ef_5pct": 2.8598784194528877,
+        "bedroc_20": 0.17584057433538816
       },
       "hybrid": {
-        "roc_auc": 0.8213525997508129,
-        "ci_low": 0.7089580010632642,
-        "ci_high": 0.9301464071750151,
-        "pr_auc": 0.14579421028796588,
+        "roc_auc": 0.8007946637493543,
+        "ci_low": 0.6941653375863902,
+        "ci_high": 0.8929817099106763,
+        "pr_auc": 0.14478131582621642,
         "ef_1pct": 14.299392097264437,
-        "ef_5pct": 8.579635258358662,
-        "bedroc_20": 0.2800806345644846
+        "ef_5pct": 2.8598784194528877,
+        "bedroc_20": 0.20208713363071434
       }
     },
     {
-      "target_id": "htr2a",
+      "target_id": "HTR2A",
       "gene_symbol": "HTR2A",
       "n_library_positives": 7,
       "n_train_actives": 153,
-      "n_train_negatives": 84,
+      "n_train_negatives": 76,
       "lambda": 0.03,
+      "has_cocrystal": true,
       "single_reference": {
         "roc_auc": 0.37211687482906375,
         "ci_low": 0.16802424500212676,
@@ -684,119 +769,627 @@
         "bedroc_20": 0.8142308954566463
       },
       "supervised_model": {
-        "roc_auc": 0.7571337405415262,
-        "ci_low": 0.40116084723615036,
-        "ci_high": 0.9851940457203615,
-        "pr_auc": 0.02304969173477128,
+        "roc_auc": 0.7366061932111708,
+        "ci_low": 0.3847509648403075,
+        "ci_high": 0.9784696265232321,
+        "pr_auc": 0.062626679652627,
         "ef_1pct": 42.89817629179331,
         "ef_5pct": 11.43951367781155,
-        "bedroc_20": 0.5174260098677955
+        "bedroc_20": 0.4755581217734864
       },
       "hybrid": {
-        "roc_auc": 0.8830264077551888,
-        "ci_low": 0.7026164645820038,
-        "ci_high": 0.9983594054840197,
-        "pr_auc": 0.2178347349668969,
+        "roc_auc": 0.8744643996718023,
+        "ci_low": 0.6906585225028109,
+        "ci_high": 0.9972089314194578,
+        "pr_auc": 0.2113920028801535,
         "ef_1pct": 57.19756838905775,
         "ef_5pct": 14.299392097264437,
-        "bedroc_20": 0.6721400531190131
+        "bedroc_20": 0.6423783198033743
       }
     },
     {
-      "target_id": "hdac3",
-      "gene_symbol": "HDAC3",
-      "n_library_positives": 6,
-      "n_train_actives": 154,
-      "n_train_negatives": 160,
+      "target_id": "OPRM1",
+      "gene_symbol": "OPRM1",
+      "n_library_positives": 5,
+      "n_train_actives": 155,
+      "n_train_negatives": 78,
       "lambda": 0.003,
-      "single_reference": {
-        "roc_auc": 0.7519142826757418,
-        "ci_low": 0.544843168527379,
-        "ci_high": 0.9075712462781795,
-        "pr_auc": 0.0016499914622241942,
-        "ef_1pct": 0,
-        "ef_5pct": 3.3365248226950355,
-        "bedroc_20": 0.11345461603682766
-      },
+      "has_cocrystal": false,
+      "single_reference": null,
       "group_fusion": {
-        "roc_auc": 0.9963398206246233,
-        "ci_low": 0.9883597321143829,
-        "ci_high": 0.9997519313913105,
-        "pr_auc": 0.2779624504400406,
-        "ef_1pct": 83.41312056737588,
-        "ef_5pct": 20.01914893617021,
-        "bedroc_20": 0.9378048216521937
+        "roc_auc": 0.9710548702679711,
+        "ci_low": 0.9389816094397789,
+        "ci_high": 0.9971301020408163,
+        "pr_auc": 0.03200891458995015,
+        "ef_1pct": 40.03829787234042,
+        "ef_5pct": 12.011489361702127,
+        "bedroc_20": 0.6431533906059845
       },
       "supervised_model": {
-        "roc_auc": 0.9621397426353292,
-        "ci_low": 0.9332118923518775,
-        "ci_high": 0.9880116692497037,
-        "pr_auc": 0.09272494064941092,
-        "ef_1pct": 16.68262411347518,
-        "ef_5pct": 13.346099290780142,
-        "bedroc_20": 0.5570030656305238
+        "roc_auc": 0.6834538494257762,
+        "ci_low": 0.18963073215677936,
+        "ci_high": 0.999043265653237,
+        "pr_auc": 0.22929051091827515,
+        "ef_1pct": 40.03829787234042,
+        "ef_5pct": 8.007659574468086,
+        "bedroc_20": 0.4073553079318644
       },
       "hybrid": {
-        "roc_auc": 0.9949306958772023,
-        "ci_low": 0.9902594640578477,
-        "ci_high": 0.9988038277511961,
-        "pr_auc": 0.1573766192300675,
-        "ef_1pct": 66.73049645390071,
-        "ef_5pct": 20.01914893617021,
-        "bedroc_20": 0.9077695086552587
+        "roc_auc": 0.8599000425350914,
+        "ci_low": 0.577591706539075,
+        "ci_high": 0.9992559523809523,
+        "pr_auc": 0.09486376162405259,
+        "ef_1pct": 40.03829787234042,
+        "ef_5pct": 12.011489361702127,
+        "bedroc_20": 0.5263954175764577
       }
     },
     {
-      "target_id": "ache",
-      "gene_symbol": "ACHE",
+      "target_id": "HDAC3",
+      "gene_symbol": "HDAC3",
       "n_library_positives": 9,
       "n_train_actives": 151,
-      "n_train_negatives": 159,
+      "n_train_negatives": 80,
       "lambda": 0.003,
+      "has_cocrystal": true,
       "single_reference": {
-        "roc_auc": 0.5563179669030733,
-        "ci_low": 0.3451459691617172,
-        "ci_high": 0.7683547573464612,
-        "pr_auc": 0.00136429521372568,
+        "roc_auc": 0.6250118203309692,
+        "ci_low": 0.434345276081077,
+        "ci_high": 0.8658261517182679,
+        "pr_auc": 0.001516547903026419,
         "ef_1pct": 0,
-        "ef_5pct": 0,
-        "bedroc_20": 0.07197228475507847
+        "ef_5pct": 2.2243498817966905,
+        "bedroc_20": 0.07588466195786404
       },
       "group_fusion": {
-        "roc_auc": 0.99822695035461,
-        "ci_low": 0.9965204971586592,
-        "ci_high": 0.9993498817966903,
-        "pr_auc": 0.3207804697337715,
-        "ef_1pct": 100.09574468085106,
+        "roc_auc": 0.997080378250591,
+        "ci_low": 0.9926885036690418,
+        "ci_high": 0.9996278575225943,
+        "pr_auc": 0.3426038190662977,
+        "ef_1pct": 88.97399527186761,
         "ef_5pct": 20.01914893617021,
-        "bedroc_20": 0.9660534416913935
+        "bedroc_20": 0.9487972512588602
       },
       "supervised_model": {
-        "roc_auc": 0.8885460992907801,
-        "ci_low": 0.7289118178917137,
-        "ci_high": 0.9905861078608659,
-        "pr_auc": 0.03441513345660009,
-        "ef_1pct": 33.36524822695035,
-        "ef_5pct": 15.570449172576833,
-        "bedroc_20": 0.5964237246948607
+        "roc_auc": 0.8243853427895981,
+        "ci_low": 0.744904108617817,
+        "ci_high": 0.910458559421215,
+        "pr_auc": 0.005083960211181089,
+        "ef_1pct": 11.121749408983451,
+        "ef_5pct": 2.2243498817966905,
+        "bedroc_20": 0.16279195352393844
       },
       "hybrid": {
-        "roc_auc": 0.961613475177305,
-        "ci_low": 0.8888682055100521,
-        "ci_high": 0.9992822966507177,
-        "pr_auc": 0.2840221516492296,
-        "ef_1pct": 77.85224586288416,
+        "roc_auc": 0.9737115839243499,
+        "ci_low": 0.9527435133985538,
+        "ci_high": 0.9920629854239813,
+        "pr_auc": 0.06207296077081031,
+        "ef_1pct": 33.36524822695035,
         "ef_5pct": 17.794799054373524,
-        "bedroc_20": 0.8070636854357787
+        "bedroc_20": 0.6588651660154331
       }
     },
     {
-      "target_id": "htr2c",
+      "target_id": "HTR6",
+      "gene_symbol": "HTR6",
+      "n_library_positives": 10,
+      "n_train_actives": 150,
+      "n_train_negatives": 53,
+      "lambda": 0.1,
+      "has_cocrystal": false,
+      "single_reference": null,
+      "group_fusion": {
+        "roc_auc": 0.9173954676029364,
+        "ci_low": 0.8503508025938131,
+        "ci_high": 0.9707575273965315,
+        "pr_auc": 0.06303842789118524,
+        "ef_1pct": 30.028723404255317,
+        "ef_5pct": 10.009574468085106,
+        "bedroc_20": 0.45810141713807956
+      },
+      "supervised_model": {
+        "roc_auc": 0.4180657516757102,
+        "ci_low": 0.17581906180193596,
+        "ci_high": 0.6872182050191408,
+        "pr_auc": 0.06190329780027651,
+        "ef_1pct": 30.028723404255317,
+        "ef_5pct": 6.0057446808510635,
+        "bedroc_20": 0.28504658969280333
+      },
+      "hybrid": {
+        "roc_auc": 0.7128205128205128,
+        "ci_low": 0.5653337587294835,
+        "ci_high": 0.8441726924712888,
+        "pr_auc": 0.0983379179065251,
+        "ef_1pct": 30.028723404255317,
+        "ef_5pct": 6.0057446808510635,
+        "bedroc_20": 0.2992732767178381
+      }
+    },
+    {
+      "target_id": "HDAC8",
+      "gene_symbol": "HDAC8",
+      "n_library_positives": 5,
+      "n_train_actives": 155,
+      "n_train_negatives": 77,
+      "lambda": 0.01,
+      "has_cocrystal": true,
+      "single_reference": {
+        "roc_auc": 0.9647065078689919,
+        "ci_low": 0.9223450621877325,
+        "ci_high": 0.9973950026581605,
+        "pr_auc": 0.2110265561153635,
+        "ef_1pct": 40.03829787234042,
+        "ef_5pct": 12.011489361702127,
+        "bedroc_20": 0.6042892469133452
+      },
+      "group_fusion": {
+        "roc_auc": 0.9880370055295619,
+        "ci_low": 0.9658230540195661,
+        "ci_high": 0.9998937074829932,
+        "pr_auc": 0.3164539094440969,
+        "ef_1pct": 80.07659574468084,
+        "ef_5pct": 16.01531914893617,
+        "bedroc_20": 0.8411652177301071
+      },
+      "supervised_model": {
+        "roc_auc": 0.9011059123777116,
+        "ci_low": 0.7167410872492735,
+        "ci_high": 0.9897948336345275,
+        "pr_auc": 0.012215639918766268,
+        "ef_1pct": 20.01914893617021,
+        "ef_5pct": 16.01531914893617,
+        "bedroc_20": 0.5657420794320002
+      },
+      "hybrid": {
+        "roc_auc": 0.9733730327520204,
+        "ci_low": 0.9164273813321989,
+        "ci_high": 0.999468480918465,
+        "pr_auc": 0.1480266941213572,
+        "ef_1pct": 80.07659574468084,
+        "ef_5pct": 16.01531914893617,
+        "bedroc_20": 0.7958356570925914
+      }
+    },
+    {
+      "target_id": "SLC6A2",
+      "gene_symbol": "SLC6A2",
+      "n_library_positives": 11,
+      "n_train_actives": 149,
+      "n_train_negatives": 77,
+      "lambda": 0.003,
+      "has_cocrystal": false,
+      "single_reference": null,
+      "group_fusion": {
+        "roc_auc": 0.9140097506239239,
+        "ci_low": 0.851339966656025,
+        "ci_high": 0.9785353535353535,
+        "pr_auc": 0.23749590872945545,
+        "ef_1pct": 54.597678916827846,
+        "ef_5pct": 10.91953578336557,
+        "bedroc_20": 0.5650540899336126
+      },
+      "supervised_model": {
+        "roc_auc": 0.8759165393023661,
+        "ci_low": 0.7928556229386104,
+        "ci_high": 0.9684458975797559,
+        "pr_auc": 0.20602955837902587,
+        "ef_1pct": 45.49806576402321,
+        "ef_5pct": 9.099613152804642,
+        "bedroc_20": 0.4879735971370153
+      },
+      "hybrid": {
+        "roc_auc": 0.9282052274178259,
+        "ci_low": 0.8768665880734846,
+        "ci_high": 0.9787352245862884,
+        "pr_auc": 0.33494443010571645,
+        "ef_1pct": 45.49806576402321,
+        "ef_5pct": 10.91953578336557,
+        "bedroc_20": 0.5598010383020877
+      }
+    },
+    {
+      "target_id": "HTR1A",
+      "gene_symbol": "HTR1A",
+      "n_library_positives": 14,
+      "n_train_actives": 146,
+      "n_train_negatives": 80,
+      "lambda": 0.003,
+      "has_cocrystal": false,
+      "single_reference": null,
+      "group_fusion": {
+        "roc_auc": 0.9171215692237512,
+        "ci_low": 0.818052690179127,
+        "ci_high": 0.9820545567672004,
+        "pr_auc": 0.2556567492548718,
+        "ef_1pct": 57.19756838905775,
+        "ef_5pct": 12.869452887537994,
+        "bedroc_20": 0.6386137807104991
+      },
+      "supervised_model": {
+        "roc_auc": 0.8042651866494336,
+        "ci_low": 0.6465785757124339,
+        "ci_high": 0.949569103096074,
+        "pr_auc": 0.0564916995046396,
+        "ef_1pct": 35.7484802431611,
+        "ef_5pct": 12.869452887537994,
+        "bedroc_20": 0.5152391897274163
+      },
+      "hybrid": {
+        "roc_auc": 0.888576750551205,
+        "ci_low": 0.7720101843665063,
+        "ci_high": 0.9843716776525622,
+        "pr_auc": 0.18253760618357542,
+        "ef_1pct": 50.047872340425535,
+        "ef_5pct": 14.299392097264437,
+        "bedroc_20": 0.6294262642244718
+      }
+    },
+    {
+      "target_id": "EGFR",
+      "gene_symbol": "EGFR",
+      "n_library_positives": 6,
+      "n_train_actives": 154,
+      "n_train_negatives": 79,
+      "lambda": 0.01,
+      "has_cocrystal": true,
+      "single_reference": {
+        "roc_auc": 0.854044808394484,
+        "ci_low": 0.5627813818284945,
+        "ci_high": 0.9997164930186406,
+        "pr_auc": 0.3318800168156515,
+        "ef_1pct": 83.41312056737588,
+        "ef_5pct": 16.68262411347518,
+        "bedroc_20": 0.8011552983904323
+      },
+      "group_fusion": {
+        "roc_auc": 0.882510900776348,
+        "ci_low": 0.6437493356011481,
+        "ci_high": 1,
+        "pr_auc": 0.8334716991347281,
+        "ef_1pct": 83.41312056737588,
+        "ef_5pct": 16.68262411347518,
+        "bedroc_20": 0.8342178791867081
+      },
+      "supervised_model": {
+        "roc_auc": 0.8672586763089793,
+        "ci_low": 0.6112588181076961,
+        "ci_high": 0.999787392367386,
+        "pr_auc": 0.27334880645555165,
+        "ef_1pct": 66.73049645390071,
+        "ef_5pct": 13.346099290780142,
+        "bedroc_20": 0.6904732318628601
+      },
+      "hybrid": {
+        "roc_auc": 0.8645113261724982,
+        "ci_low": 0.5928072600942962,
+        "ci_high": 1,
+        "pr_auc": 0.5750965237992796,
+        "ef_1pct": 66.73049645390071,
+        "ef_5pct": 16.68262411347518,
+        "bedroc_20": 0.7888318655256655
+      }
+    },
+    {
+      "target_id": "PTGDR2",
+      "gene_symbol": "PTGDR2",
+      "n_library_positives": 5,
+      "n_train_actives": 155,
+      "n_train_negatives": 29,
+      "lambda": 0.003,
+      "has_cocrystal": true,
+      "single_reference": {
+        "roc_auc": 0.9289876648234794,
+        "ci_low": 0.8170459378987665,
+        "ci_high": 0.9996811224489796,
+        "pr_auc": 0.30583511381641065,
+        "ef_1pct": 60.05744680851063,
+        "ef_5pct": 12.011489361702127,
+        "bedroc_20": 0.6081331785180418
+      },
+      "group_fusion": {
+        "roc_auc": 0.9835282858358145,
+        "ci_low": 0.9522492821439966,
+        "ci_high": 0.9998936848819903,
+        "pr_auc": 0.39376779837864373,
+        "ef_1pct": 80.07659574468084,
+        "ef_5pct": 16.01531914893617,
+        "bedroc_20": 0.8209345237378052
+      },
+      "supervised_model": {
+        "roc_auc": 0.7445555082943428,
+        "ci_low": 0.34435466723368063,
+        "ci_high": 0.9955702034162591,
+        "pr_auc": 0.03458027000369319,
+        "ef_1pct": 40.03829787234042,
+        "ef_5pct": 8.007659574468086,
+        "bedroc_20": 0.444374538222445
+      },
+      "hybrid": {
+        "roc_auc": 0.8850276478094428,
+        "ci_low": 0.6559642781203487,
+        "ci_high": 0.9987244897959183,
+        "pr_auc": 0.24502806215768563,
+        "ef_1pct": 60.05744680851063,
+        "ef_5pct": 16.01531914893617,
+        "bedroc_20": 0.6418156494669675
+      }
+    },
+    {
+      "target_id": "HDAC10",
+      "gene_symbol": "HDAC10",
+      "n_library_positives": 7,
+      "n_train_actives": 153,
+      "n_train_negatives": 51,
+      "lambda": 0.003,
+      "has_cocrystal": false,
+      "single_reference": null,
+      "group_fusion": {
+        "roc_auc": 0.9803765156349713,
+        "ci_low": 0.9541376035628909,
+        "ci_high": 0.9989901137450834,
+        "pr_auc": 0.3309535788419118,
+        "ef_1pct": 57.19756838905775,
+        "ef_5pct": 17.159270516717324,
+        "bedroc_20": 0.7816288702877934
+      },
+      "supervised_model": {
+        "roc_auc": 0.6495426504998937,
+        "ci_low": 0.4244894160195724,
+        "ci_high": 0.9249495056872542,
+        "pr_auc": 0.05077785672607931,
+        "ef_1pct": 28.598784194528875,
+        "ef_5pct": 5.719756838905775,
+        "bedroc_20": 0.2908050825138698
+      },
+      "hybrid": {
+        "roc_auc": 0.8623469170693165,
+        "ci_low": 0.7334791511541325,
+        "ci_high": 0.9882307065121061,
+        "pr_auc": 0.24303513921504202,
+        "ef_1pct": 28.598784194528875,
+        "ef_5pct": 11.43951367781155,
+        "bedroc_20": 0.46740458298603293
+      }
+    },
+    {
+      "target_id": "HDAC11",
+      "gene_symbol": "HDAC11",
+      "n_library_positives": 9,
+      "n_train_actives": 151,
+      "n_train_negatives": 72,
+      "lambda": 0.003,
+      "has_cocrystal": false,
+      "single_reference": null,
+      "group_fusion": {
+        "roc_auc": 0.9977600472813238,
+        "ci_low": 0.9958532695374801,
+        "ci_high": 0.9992487501329645,
+        "pr_auc": 0.34535815632796946,
+        "ef_1pct": 100.09574468085106,
+        "ef_5pct": 20.01914893617021,
+        "bedroc_20": 0.9573183172976286
+      },
+      "supervised_model": {
+        "roc_auc": 0.7906264775413712,
+        "ci_low": 0.6811144193960017,
+        "ci_high": 0.9143043293266674,
+        "pr_auc": 0.007028283488421254,
+        "ef_1pct": 11.121749408983451,
+        "ef_5pct": 6.67304964539007,
+        "bedroc_20": 0.26645593793650124
+      },
+      "hybrid": {
+        "roc_auc": 0.9552718676122931,
+        "ci_low": 0.921878323760902,
+        "ci_high": 0.9853070775214999,
+        "pr_auc": 0.0755730699011501,
+        "ef_1pct": 33.36524822695035,
+        "ef_5pct": 13.34609929078014,
+        "bedroc_20": 0.5637554009505454
+      }
+    },
+    {
+      "target_id": "HDAC7",
+      "gene_symbol": "HDAC7",
+      "n_library_positives": 9,
+      "n_train_actives": 151,
+      "n_train_negatives": 72,
+      "lambda": 0.01,
+      "has_cocrystal": false,
+      "single_reference": null,
+      "group_fusion": {
+        "roc_auc": 0.9760992907801418,
+        "ci_low": 0.9639865348526766,
+        "ci_high": 0.9893031877715988,
+        "pr_auc": 0.13291590002355078,
+        "ef_1pct": 33.36524822695035,
+        "ef_5pct": 20.01914893617021,
+        "bedroc_20": 0.6577916841480235
+      },
+      "supervised_model": {
+        "roc_auc": 0.5373167848699764,
+        "ci_low": 0.28406213426960314,
+        "ci_high": 0.8243078980156198,
+        "pr_auc": 0.002299608732000654,
+        "ef_1pct": 0,
+        "ef_5pct": 4.448699763593381,
+        "bedroc_20": 0.13712144596272077
+      },
+      "hybrid": {
+        "roc_auc": 0.8011052009456264,
+        "ci_low": 0.672135333546122,
+        "ci_high": 0.9468426170723554,
+        "pr_auc": 0.017574929953569532,
+        "ef_1pct": 22.243498817966902,
+        "ef_5pct": 6.67304964539007,
+        "bedroc_20": 0.3149620244965945
+      }
+    },
+    {
+      "target_id": "HDAC5",
+      "gene_symbol": "HDAC5",
+      "n_library_positives": 11,
+      "n_train_actives": 149,
+      "n_train_negatives": 67,
+      "lambda": 0.003,
+      "has_cocrystal": false,
+      "single_reference": null,
+      "group_fusion": {
+        "roc_auc": 0.9912070266400975,
+        "ci_low": 0.9851146154664397,
+        "ci_high": 0.9968547725407968,
+        "pr_auc": 0.220858685979743,
+        "ef_1pct": 72.79690522243713,
+        "ef_5pct": 20.01914893617021,
+        "bedroc_20": 0.8542115814340012
+      },
+      "supervised_model": {
+        "roc_auc": 0.657954303623595,
+        "ci_low": 0.425380278693756,
+        "ci_high": 0.9177581303565555,
+        "pr_auc": 0.025045547387328282,
+        "ef_1pct": 27.298839458413923,
+        "ef_5pct": 7.279690522243714,
+        "bedroc_20": 0.3338437371206976
+      },
+      "hybrid": {
+        "roc_auc": 0.8624610652169707,
+        "ci_low": 0.7392046663700207,
+        "ci_high": 0.9858287063011473,
+        "pr_auc": 0.33274849381524846,
+        "ef_1pct": 45.49806576402321,
+        "ef_5pct": 10.91953578336557,
+        "bedroc_20": 0.5330946495197595
+      }
+    },
+    {
+      "target_id": "HDAC9",
+      "gene_symbol": "HDAC9",
+      "n_library_positives": 9,
+      "n_train_actives": 151,
+      "n_train_negatives": 72,
+      "lambda": 0.01,
+      "has_cocrystal": false,
+      "single_reference": null,
+      "group_fusion": {
+        "roc_auc": 0.9760992907801418,
+        "ci_low": 0.9639865348526766,
+        "ci_high": 0.9893031877715988,
+        "pr_auc": 0.13291590002355078,
+        "ef_1pct": 33.36524822695035,
+        "ef_5pct": 20.01914893617021,
+        "bedroc_20": 0.6577916841480235
+      },
+      "supervised_model": {
+        "roc_auc": 0.5373167848699764,
+        "ci_low": 0.28406213426960314,
+        "ci_high": 0.8243078980156198,
+        "pr_auc": 0.002299608732000654,
+        "ef_1pct": 0,
+        "ef_5pct": 4.448699763593381,
+        "bedroc_20": 0.13712144596272077
+      },
+      "hybrid": {
+        "roc_auc": 0.8011052009456264,
+        "ci_low": 0.672135333546122,
+        "ci_high": 0.9468426170723554,
+        "pr_auc": 0.017574929953569532,
+        "ef_1pct": 22.243498817966902,
+        "ef_5pct": 6.67304964539007,
+        "bedroc_20": 0.3149620244965945
+      }
+    },
+    {
+      "target_id": "SLC6A3",
+      "gene_symbol": "SLC6A3",
+      "n_library_positives": 9,
+      "n_train_actives": 151,
+      "n_train_negatives": 77,
+      "lambda": 0.003,
+      "has_cocrystal": false,
+      "single_reference": null,
+      "group_fusion": {
+        "roc_auc": 0.757080378250591,
+        "ci_low": 0.5186229314420804,
+        "ci_high": 0.9255595968194393,
+        "pr_auc": 0.2667355007527918,
+        "ef_1pct": 55.60874704491726,
+        "ef_5pct": 11.121749408983451,
+        "bedroc_20": 0.539664471905958
+      },
+      "supervised_model": {
+        "roc_auc": 0.6979018912529551,
+        "ci_low": 0.5001728539517073,
+        "ci_high": 0.9164452003826937,
+        "pr_auc": 0.14177902297382097,
+        "ef_1pct": 33.36524822695035,
+        "ef_5pct": 8.897399527186762,
+        "bedroc_20": 0.3966464305211086
+      },
+      "hybrid": {
+        "roc_auc": 0.7260933806146572,
+        "ci_low": 0.49826577295456964,
+        "ci_high": 0.9208865248226951,
+        "pr_auc": 0.19229231908912967,
+        "ef_1pct": 44.486997635933804,
+        "ef_5pct": 11.121749408983451,
+        "bedroc_20": 0.4796126284067778
+      }
+    },
+    {
+      "target_id": "ACHE",
+      "gene_symbol": "ACHE",
+      "n_library_positives": 8,
+      "n_train_actives": 152,
+      "n_train_negatives": 79,
+      "lambda": 0.003,
+      "has_cocrystal": true,
+      "single_reference": {
+        "roc_auc": 0.5661365812147644,
+        "ci_low": 0.33390046788600597,
+        "ci_high": 0.8179498085920884,
+        "pr_auc": 0.0013477261449087253,
+        "ef_1pct": 0,
+        "ef_5pct": 0,
+        "bedroc_20": 0.08087940170169912
+      },
+      "group_fusion": {
+        "roc_auc": 0.9979390490373364,
+        "ci_low": 0.9960650856109752,
+        "ci_high": 0.9992686948197,
+        "pr_auc": 0.2597076522169497,
+        "ef_1pct": 100.09574468085106,
+        "ef_5pct": 20.01914893617021,
+        "bedroc_20": 0.9605609982298032
+      },
+      "supervised_model": {
+        "roc_auc": 0.9184661206254654,
+        "ci_low": 0.8481392876129719,
+        "ci_high": 0.967315395795668,
+        "pr_auc": 0.008149622988934978,
+        "ef_1pct": 0,
+        "ef_5pct": 5.004787234042553,
+        "bedroc_20": 0.3564463458273152
+      },
+      "hybrid": {
+        "roc_auc": 0.988172800765876,
+        "ci_low": 0.9701159204509199,
+        "ci_high": 0.9976752666605889,
+        "pr_auc": 0.11209144475254446,
+        "ef_1pct": 62.55984042553191,
+        "ef_5pct": 17.516755319148935,
+        "bedroc_20": 0.8320524176611583
+      }
+    },
+    {
+      "target_id": "HTR2C",
       "gene_symbol": "HTR2C",
       "n_library_positives": 12,
       "n_train_actives": 148,
       "n_train_negatives": 54,
       "lambda": 0.01,
+      "has_cocrystal": true,
       "single_reference": {
         "roc_auc": 0.5447261537370083,
         "ci_low": 0.377565011820331,
@@ -835,12 +1428,50 @@
       }
     },
     {
-      "target_id": "ar",
+      "target_id": "HTR7",
+      "gene_symbol": "HTR7",
+      "n_library_positives": 20,
+      "n_train_actives": 140,
+      "n_train_negatives": 78,
+      "lambda": 0.03,
+      "has_cocrystal": false,
+      "single_reference": null,
+      "group_fusion": {
+        "roc_auc": 0.9366652465651294,
+        "ci_low": 0.8770888770622671,
+        "ci_high": 0.983384018855014,
+        "pr_auc": 0.13559695942358105,
+        "ef_1pct": 50.047872340425535,
+        "ef_5pct": 14.01340425531915,
+        "bedroc_20": 0.650187918032334
+      },
+      "supervised_model": {
+        "roc_auc": 0.7245766322292044,
+        "ci_low": 0.5720923438894021,
+        "ci_high": 0.870218724520543,
+        "pr_auc": 0.0791176093470912,
+        "ef_1pct": 25.023936170212767,
+        "ef_5pct": 9.008617021276596,
+        "bedroc_20": 0.3981073371196592
+      },
+      "hybrid": {
+        "roc_auc": 0.8536771754180424,
+        "ci_low": 0.7563064023307042,
+        "ci_high": 0.9453646096070848,
+        "pr_auc": 0.10927997578959912,
+        "ef_1pct": 45.043085106382975,
+        "ef_5pct": 12.011489361702127,
+        "bedroc_20": 0.5354579056010316
+      }
+    },
+    {
+      "target_id": "AR",
       "gene_symbol": "AR",
       "n_library_positives": 11,
       "n_train_actives": 149,
-      "n_train_negatives": 142,
+      "n_train_negatives": 78,
       "lambda": 0.003,
+      "has_cocrystal": true,
       "single_reference": {
         "roc_auc": 0.5594517208690437,
         "ci_low": 0.33985170328501535,
@@ -860,66 +1491,1074 @@
         "bedroc_20": 0.755134245584112
       },
       "supervised_model": {
-        "roc_auc": 0.7949853934105903,
-        "ci_low": 0.6243750664822891,
-        "ci_high": 0.9643256036591852,
-        "pr_auc": 0.011472838899458217,
+        "roc_auc": 0.8573294124475227,
+        "ci_low": 0.7482352523855131,
+        "ci_high": 0.9772848175337802,
+        "pr_auc": 0.016360098927583566,
         "ef_1pct": 9.099613152804642,
-        "ef_5pct": 10.91953578336557,
-        "bedroc_20": 0.4056941904043642
+        "ef_5pct": 14.559381044487427,
+        "bedroc_20": 0.48273628810919605
       },
       "hybrid": {
-        "roc_auc": 0.9203263750507845,
-        "ci_low": 0.8518442187001383,
-        "ci_high": 0.9777116120799659,
-        "pr_auc": 0.021296435287773828,
+        "roc_auc": 0.9484513145930469,
+        "ci_low": 0.9143161255987228,
+        "ci_high": 0.981327094853254,
+        "pr_auc": 0.026349030312771117,
         "ef_1pct": 27.298839458413923,
         "ef_5pct": 14.559381044487427,
-        "bedroc_20": 0.5234450756675596
+        "bedroc_20": 0.5550122435520999
       }
     },
     {
-      "target_id": "cyp19a1",
+      "target_id": "CYP19A1",
       "gene_symbol": "CYP19A1",
-      "n_library_positives": 7,
-      "n_train_actives": 153,
-      "n_train_negatives": 148,
+      "n_library_positives": 6,
+      "n_train_actives": 154,
+      "n_train_negatives": 76,
       "lambda": 0.003,
+      "has_cocrystal": true,
       "single_reference": {
-        "roc_auc": 0.8670571610903455,
-        "ci_low": 0.7110401891252955,
-        "ci_high": 0.9838932596215182,
-        "pr_auc": 0.20795514400000878,
-        "ef_1pct": 42.89817629179331,
-        "ef_5pct": 11.43951367781155,
-        "bedroc_20": 0.49751741362650326
+        "roc_auc": 0.8524584352511609,
+        "ci_low": 0.6726342371079214,
+        "ci_high": 0.999787392367386,
+        "pr_auc": 0.24097610671893957,
+        "ef_1pct": 50.04787234042553,
+        "ef_5pct": 10.009574468085106,
+        "bedroc_20": 0.51286133081253
       },
       "group_fusion": {
-        "roc_auc": 0.9992174917190871,
-        "ci_low": 0.9975539721365522,
+        "roc_auc": 0.9998847885426637,
+        "ci_low": 0.9995137812623454,
         "ci_high": 1,
-        "pr_auc": 0.7992216117216117,
-        "ef_1pct": 100.09574468085107,
-        "ef_5pct": 20.019148936170215,
-        "bedroc_20": 0.98509960429233
+        "pr_auc": 0.9099893162393162,
+        "ef_1pct": 100.09574468085106,
+        "ef_5pct": 20.01914893617021,
+        "bedroc_20": 0.9977253032805298
       },
       "supervised_model": {
-        "roc_auc": 0.9173883976053727,
-        "ci_low": 0.7081960242372701,
-        "ci_high": 0.9997568906311727,
-        "pr_auc": 0.4674392567586824,
-        "ef_1pct": 85.79635258358662,
-        "ef_5pct": 17.159270516717324,
-        "bedroc_20": 0.8457884299836785
+        "roc_auc": 0.9926973660888369,
+        "ci_low": 0.976099310177166,
+        "ci_high": 0.9995746943115364,
+        "pr_auc": 0.36893261587119647,
+        "ef_1pct": 83.41312056737588,
+        "ef_5pct": 20.01914893617021,
+        "bedroc_20": 0.8924047776995886
       },
       "hybrid": {
-        "roc_auc": 0.9698772297687422,
-        "ci_low": 0.8933772722440736,
+        "roc_auc": 0.9992555567372116,
+        "ci_low": 0.9973257969428997,
         "ci_high": 1,
-        "pr_auc": 0.7926936963535164,
+        "pr_auc": 0.8541666666666666,
+        "ef_1pct": 100.09574468085106,
+        "ef_5pct": 20.01914893617021,
+        "bedroc_20": 0.9858410199467602
+      }
+    },
+    {
+      "target_id": "MAPK1",
+      "gene_symbol": "MAPK1",
+      "n_library_positives": 9,
+      "n_train_actives": 151,
+      "n_train_negatives": 78,
+      "lambda": 0.01,
+      "has_cocrystal": false,
+      "single_reference": null,
+      "group_fusion": {
+        "roc_auc": 0.5413947990543735,
+        "ci_low": 0.2454260185086693,
+        "ci_high": 0.8188683258881089,
+        "pr_auc": 0.0015700123495338589,
+        "ef_1pct": 0,
+        "ef_5pct": 2.2243498817966905,
+        "bedroc_20": 0.09741949675175003
+      },
+      "supervised_model": {
+        "roc_auc": 0.5349881796690308,
+        "ci_low": 0.37740543735224585,
+        "ci_high": 0.6952624061749779,
+        "pr_auc": 0.0014976954685991925,
+        "ef_1pct": 0,
+        "ef_5pct": 2.2243498817966905,
+        "bedroc_20": 0.07463770569492952
+      },
+      "hybrid": {
+        "roc_auc": 0.5403309692671395,
+        "ci_low": 0.27304338579327947,
+        "ci_high": 0.8112906655326387,
+        "pr_auc": 0.002051143035138098,
+        "ef_1pct": 0,
+        "ef_5pct": 2.2243498817966905,
+        "bedroc_20": 0.1023117958002715
+      }
+    },
+    {
+      "target_id": "TYK2",
+      "gene_symbol": "TYK2",
+      "n_library_positives": 10,
+      "n_train_actives": 150,
+      "n_train_negatives": 34,
+      "lambda": 0.1,
+      "has_cocrystal": false,
+      "single_reference": null,
+      "group_fusion": {
+        "roc_auc": 0.9901585275029259,
+        "ci_low": 0.9778794001914283,
+        "ci_high": 0.9983338650785211,
+        "pr_auc": 0.19930714295664595,
+        "ef_1pct": 80.07659574468084,
+        "ef_5pct": 18.01723404255319,
+        "bedroc_20": 0.8607508196845665
+      },
+      "supervised_model": {
+        "roc_auc": 0.7964038727524204,
+        "ci_low": 0.6716118969123329,
+        "ci_high": 0.9232897116714545,
+        "pr_auc": 0.15369806515715137,
+        "ef_1pct": 20.01914893617021,
+        "ef_5pct": 6.0057446808510635,
+        "bedroc_20": 0.30783894962295044
+      },
+      "hybrid": {
+        "roc_auc": 0.9227843387594425,
+        "ci_low": 0.8711226913396434,
+        "ci_high": 0.9795190977763591,
+        "pr_auc": 0.13641698059020627,
+        "ef_1pct": 30.028723404255317,
+        "ef_5pct": 12.011489361702127,
+        "bedroc_20": 0.5008319934475635
+      }
+    },
+    {
+      "target_id": "CNR1",
+      "gene_symbol": "CNR1",
+      "n_library_positives": 5,
+      "n_train_actives": 155,
+      "n_train_negatives": 76,
+      "lambda": 0.01,
+      "has_cocrystal": false,
+      "single_reference": null,
+      "group_fusion": {
+        "roc_auc": 0.9996809868141217,
+        "ci_low": 0.9990433673469388,
+        "ci_high": 1,
+        "pr_auc": 0.7060606060606062,
+        "ef_1pct": 100.09574468085107,
+        "ef_5pct": 20.01914893617021,
+        "bedroc_20": 0.9936864701144825
+      },
+      "supervised_model": {
+        "roc_auc": 0.9994045087196938,
+        "ci_low": 0.9987244897959183,
+        "ci_high": 0.9999468254812294,
+        "pr_auc": 0.3912044817927171,
+        "ef_1pct": 100.09574468085107,
+        "ef_5pct": 20.01914893617021,
+        "bedroc_20": 0.9882255560390077
+      },
+      "hybrid": {
+        "roc_auc": 0.9997235219055721,
+        "ci_low": 0.9993622448979592,
+        "ci_high": 1,
+        "pr_auc": 0.5634920634920635,
+        "ef_1pct": 100.09574468085107,
+        "ef_5pct": 20.01914893617021,
+        "bedroc_20": 0.9945050525639095
+      }
+    },
+    {
+      "target_id": "HSP90AA1",
+      "gene_symbol": "HSP90AA1",
+      "n_library_positives": 7,
+      "n_train_actives": 153,
+      "n_train_negatives": 79,
+      "lambda": 0.003,
+      "has_cocrystal": false,
+      "single_reference": null,
+      "group_fusion": {
+        "roc_auc": 0.9791153857841797,
+        "ci_low": 0.9282714999468481,
+        "ci_high": 1,
+        "pr_auc": 0.6520892478911782,
         "ef_1pct": 85.79635258358662,
         "ef_5pct": 17.159270516717324,
-        "bedroc_20": 0.8586696980466527
+        "bedroc_20": 0.8570889249436071
+      },
+      "supervised_model": {
+        "roc_auc": 0.7364086668489986,
+        "ci_low": 0.6231525784157363,
+        "ci_high": 0.8756061250531688,
+        "pr_auc": 0.0016336742750213973,
+        "ef_1pct": 0,
+        "ef_5pct": 0,
+        "bedroc_20": 0.049615863065512654
+      },
+      "hybrid": {
+        "roc_auc": 0.9211717871577476,
+        "ci_low": 0.8746410719982984,
+        "ci_high": 0.9839004678860059,
+        "pr_auc": 0.009658677134990726,
+        "ef_1pct": 14.299392097264437,
+        "ef_5pct": 8.579635258358662,
+        "bedroc_20": 0.3862383695569659
+      }
+    },
+    {
+      "target_id": "CHRM3",
+      "gene_symbol": "CHRM3",
+      "n_library_positives": 5,
+      "n_train_actives": 155,
+      "n_train_negatives": 80,
+      "lambda": 0.003,
+      "has_cocrystal": false,
+      "single_reference": null,
+      "group_fusion": {
+        "roc_auc": 0.949808592088473,
+        "ci_low": 0.8357785810475583,
+        "ci_high": 0.99996456162733,
+        "pr_auc": 0.460384272165824,
+        "ef_1pct": 80.07659574468084,
+        "ef_5pct": 16.01531914893617,
+        "bedroc_20": 0.797129036225294
+      },
+      "supervised_model": {
+        "roc_auc": 0.8140578477243726,
+        "ci_low": 0.46084059819973067,
+        "ci_high": 0.9937473415567843,
+        "pr_auc": 0.20528283290207552,
+        "ef_1pct": 20.01914893617021,
+        "ef_5pct": 12.011489361702127,
+        "bedroc_20": 0.4735700293730575
+      },
+      "hybrid": {
+        "roc_auc": 0.8925031901318587,
+        "ci_low": 0.6550428804309306,
+        "ci_high": 0.9994470438111442,
+        "pr_auc": 0.24313279977645813,
+        "ef_1pct": 60.05744680851063,
+        "ef_5pct": 16.01531914893617,
+        "bedroc_20": 0.7320968702883652
+      }
+    },
+    {
+      "target_id": "ESR1",
+      "gene_symbol": "ESR1",
+      "n_library_positives": 8,
+      "n_train_actives": 152,
+      "n_train_negatives": 79,
+      "lambda": 0.003,
+      "has_cocrystal": true,
+      "single_reference": {
+        "roc_auc": 0.9307586958834166,
+        "ci_low": 0.8647140123325537,
+        "ci_high": 0.9934506717714204,
+        "pr_auc": 0.10799403930843623,
+        "ef_1pct": 37.535904255319146,
+        "ef_5pct": 12.511968085106382,
+        "bedroc_20": 0.5752184998868333
+      },
+      "group_fusion": {
+        "roc_auc": 0.9935578661844484,
+        "ci_low": 0.9802957761463985,
+        "ci_high": 0.9996012759170654,
+        "pr_auc": 0.30430660732686904,
+        "ef_1pct": 87.58377659574467,
+        "ef_5pct": 20.01914893617021,
+        "bedroc_20": 0.9098401311748371
+      },
+      "supervised_model": {
+        "roc_auc": 0.8817080629720242,
+        "ci_low": 0.6003585863190203,
+        "ci_high": 0.9992402832224146,
+        "pr_auc": 0.18173185429578195,
+        "ef_1pct": 75.07180851063829,
+        "ef_5pct": 17.516755319148935,
+        "bedroc_20": 0.8327649222579657
+      },
+      "hybrid": {
+        "roc_auc": 0.9419476651420061,
+        "ci_low": 0.8017443097213359,
+        "ci_high": 0.9994859796518841,
+        "pr_auc": 0.25391236608471285,
+        "ef_1pct": 87.58377659574467,
+        "ef_5pct": 17.516755319148935,
+        "bedroc_20": 0.8575112919058969
+      }
+    },
+    {
+      "target_id": "CHRM4",
+      "gene_symbol": "CHRM4",
+      "n_library_positives": 9,
+      "n_train_actives": 151,
+      "n_train_negatives": 76,
+      "lambda": 0.003,
+      "has_cocrystal": false,
+      "single_reference": null,
+      "group_fusion": {
+        "roc_auc": 0.9865661938534279,
+        "ci_low": 0.9727804359383306,
+        "ci_high": 0.9977988090174393,
+        "pr_auc": 0.2776243364909131,
+        "ef_1pct": 72.29137115839244,
+        "ef_5pct": 17.794799054373524,
+        "bedroc_20": 0.8169963430090288
+      },
+      "supervised_model": {
+        "roc_auc": 0.7882387706855792,
+        "ci_low": 0.6336242063069774,
+        "ci_high": 0.9124136097820308,
+        "pr_auc": 0.005216694212460519,
+        "ef_1pct": 11.121749408983451,
+        "ef_5pct": 4.448699763593381,
+        "bedroc_20": 0.24277184810803515
+      },
+      "hybrid": {
+        "roc_auc": 0.9293321513002364,
+        "ci_low": 0.8516075650118203,
+        "ci_high": 0.9801190729321709,
+        "pr_auc": 0.0871799806705722,
+        "ef_1pct": 44.486997635933804,
+        "ef_5pct": 8.897399527186762,
+        "bedroc_20": 0.5283083016721911
+      }
+    },
+    {
+      "target_id": "CA4",
+      "gene_symbol": "CA4",
+      "n_library_positives": 14,
+      "n_train_actives": 146,
+      "n_train_negatives": 73,
+      "lambda": 0.003,
+      "has_cocrystal": false,
+      "single_reference": null,
+      "group_fusion": {
+        "roc_auc": 0.9348057477381586,
+        "ci_low": 0.8277664345124762,
+        "ci_high": 0.9904398468248059,
+        "pr_auc": 0.22589325712103467,
+        "ef_1pct": 42.89817629179331,
+        "ef_5pct": 17.159270516717324,
+        "bedroc_20": 0.708322475090721
+      },
+      "supervised_model": {
+        "roc_auc": 0.8331179198661902,
+        "ci_low": 0.724941445757479,
+        "ci_high": 0.9256595453508705,
+        "pr_auc": 0.03875100688462136,
+        "ef_1pct": 14.299392097264437,
+        "ef_5pct": 8.579635258358662,
+        "bedroc_20": 0.37987414609021625
+      },
+      "hybrid": {
+        "roc_auc": 0.9135064243898731,
+        "ci_low": 0.8193666699413826,
+        "ci_high": 0.9861672696318365,
+        "pr_auc": 0.18035888703592057,
+        "ef_1pct": 42.89817629179331,
+        "ef_5pct": 15.729331306990881,
+        "bedroc_20": 0.6698500741955713
+      }
+    },
+    {
+      "target_id": "ADRA2C",
+      "gene_symbol": "ADRA2C",
+      "n_library_positives": 18,
+      "n_train_actives": 142,
+      "n_train_negatives": 23,
+      "lambda": 0.01,
+      "has_cocrystal": false,
+      "single_reference": null,
+      "group_fusion": {
+        "roc_auc": 0.892583324459589,
+        "ci_low": 0.7691860877585045,
+        "ci_high": 0.9724006501877698,
+        "pr_auc": 0.29008376878057135,
+        "ef_1pct": 33.36524822695035,
+        "ef_5pct": 12.233924349881796,
+        "bedroc_20": 0.5541624060903528
+      },
+      "supervised_model": {
+        "roc_auc": 0.7506803204013299,
+        "ci_low": 0.5956821825834252,
+        "ci_high": 0.8706546415522685,
+        "pr_auc": 0.14351417576084335,
+        "ef_1pct": 22.243498817966902,
+        "ef_5pct": 5.5608747044917255,
+        "bedroc_20": 0.27876684241971217
+      },
+      "hybrid": {
+        "roc_auc": 0.8477916208189874,
+        "ci_low": 0.718885336743393,
+        "ci_high": 0.9503953470691097,
+        "pr_auc": 0.21167071764922124,
+        "ef_1pct": 22.243498817966902,
+        "ef_5pct": 10.009574468085106,
+        "bedroc_20": 0.4539602311270144
+      }
+    },
+    {
+      "target_id": "CHRNA7",
+      "gene_symbol": "CHRNA7",
+      "n_library_positives": 9,
+      "n_train_actives": 151,
+      "n_train_negatives": 75,
+      "lambda": 0.01,
+      "has_cocrystal": false,
+      "single_reference": null,
+      "group_fusion": {
+        "roc_auc": 0.8980437352245862,
+        "ci_low": 0.6942022822312,
+        "ci_high": 0.9995745586045522,
+        "pr_auc": 0.3419010939702126,
+        "ef_1pct": 77.85224586288416,
+        "ef_5pct": 17.794799054373524,
+        "bedroc_20": 0.8135770722789482
+      },
+      "supervised_model": {
+        "roc_auc": 0.8105082742316785,
+        "ci_low": 0.5663390663390664,
+        "ci_high": 0.997201829981913,
+        "pr_auc": 0.26893867682837724,
+        "ef_1pct": 55.60874704491726,
+        "ef_5pct": 13.34609929078014,
+        "bedroc_20": 0.6031124655153655
+      },
+      "hybrid": {
+        "roc_auc": 0.866548463356974,
+        "ci_low": 0.6147140123325537,
+        "ci_high": 0.9994681982556903,
+        "pr_auc": 0.43266841379875876,
+        "ef_1pct": 66.7304964539007,
+        "ef_5pct": 15.570449172576833,
+        "bedroc_20": 0.7044396100566638
+      }
+    },
+    {
+      "target_id": "HTR3A",
+      "gene_symbol": "HTR3A",
+      "n_library_positives": 12,
+      "n_train_actives": 148,
+      "n_train_negatives": 79,
+      "lambda": 0.003,
+      "has_cocrystal": false,
+      "single_reference": null,
+      "group_fusion": {
+        "roc_auc": 0.9188260437728353,
+        "ci_low": 0.8139663615073451,
+        "ci_high": 0.9902273775318364,
+        "pr_auc": 0.2560352614365506,
+        "ef_1pct": 41.70656028368794,
+        "ef_5pct": 15.01436170212766,
+        "bedroc_20": 0.6501984359064624
+      },
+      "supervised_model": {
+        "roc_auc": 0.8209712319534603,
+        "ci_low": 0.64587542982736,
+        "ci_high": 0.9497675266660589,
+        "pr_auc": 0.03559843367458069,
+        "ef_1pct": 33.36524822695036,
+        "ef_5pct": 6.673049645390071,
+        "bedroc_20": 0.3733064838710551
+      },
+      "hybrid": {
+        "roc_auc": 0.8967800007094463,
+        "ci_low": 0.7458484138812007,
+        "ci_high": 0.9890570152111477,
+        "pr_auc": 0.1194773053729052,
+        "ef_1pct": 33.36524822695036,
+        "ef_5pct": 16.68262411347518,
+        "bedroc_20": 0.6227057379343093
+      }
+    },
+    {
+      "target_id": "THRB",
+      "gene_symbol": "THRB",
+      "n_library_positives": 6,
+      "n_train_actives": 154,
+      "n_train_negatives": 46,
+      "lambda": 0.03,
+      "has_cocrystal": false,
+      "single_reference": null,
+      "group_fusion": {
+        "roc_auc": 0.999734127406147,
+        "ci_low": 0.9993088782562467,
+        "ci_high": 1,
+        "pr_auc": 0.625,
+        "ef_1pct": 100.09574468085106,
+        "ef_5pct": 20.01914893617021,
+        "bedroc_20": 0.9947269033555923
+      },
+      "supervised_model": {
+        "roc_auc": 0.9868836187032507,
+        "ci_low": 0.9614914425427873,
+        "ci_high": 0.9999544169933449,
+        "pr_auc": 0.4728772990677752,
+        "ef_1pct": 83.41312056737588,
+        "ef_5pct": 16.68262411347518,
+        "bedroc_20": 0.8655357668975843
+      },
+      "hybrid": {
+        "roc_auc": 0.9980059555461023,
+        "ci_low": 0.9942583732057416,
+        "ci_high": 1,
+        "pr_auc": 0.6238095238095237,
+        "ef_1pct": 83.41312056737588,
+        "ef_5pct": 20.01914893617021,
+        "bedroc_20": 0.9642593561567298
+      }
+    },
+    {
+      "target_id": "CYP17A1",
+      "gene_symbol": "CYP17A1",
+      "n_library_positives": 9,
+      "n_train_actives": 151,
+      "n_train_negatives": 15,
+      "lambda": 0.003,
+      "has_cocrystal": false,
+      "single_reference": null,
+      "group_fusion": {
+        "roc_auc": 0.9730378250591016,
+        "ci_low": 0.9549128030625266,
+        "ci_high": 0.992770507500798,
+        "pr_auc": 0.19656699926471666,
+        "ef_1pct": 44.486997635933804,
+        "ef_5pct": 15.570449172576833,
+        "bedroc_20": 0.6630532504172006
+      },
+      "supervised_model": {
+        "roc_auc": 0.9667375886524823,
+        "ci_low": 0.9395519356149278,
+        "ci_high": 0.9870848147810496,
+        "pr_auc": 0.05801679873291941,
+        "ef_1pct": 44.486997635933804,
+        "ef_5pct": 13.34609929078014,
+        "bedroc_20": 0.6083739203729706
+      },
+      "hybrid": {
+        "roc_auc": 0.9841489361702128,
+        "ci_low": 0.9727405635300372,
+        "ci_high": 0.9940131858783496,
+        "pr_auc": 0.2083178216429309,
+        "ef_1pct": 44.486997635933804,
+        "ef_5pct": 20.01914893617021,
+        "bedroc_20": 0.7586931053911814
+      }
+    },
+    {
+      "target_id": "ADRB1",
+      "gene_symbol": "ADRB1",
+      "n_library_positives": 8,
+      "n_train_actives": 152,
+      "n_train_negatives": 73,
+      "lambda": 0.03,
+      "has_cocrystal": false,
+      "single_reference": null,
+      "group_fusion": {
+        "roc_auc": 0.9961706201467929,
+        "ci_low": 0.9929189265837144,
+        "ci_high": 0.9985460992907801,
+        "pr_auc": 0.27203825834489126,
+        "ef_1pct": 87.58377659574467,
+        "ef_5pct": 20.01914893617021,
+        "bedroc_20": 0.9289365936240065
+      },
+      "supervised_model": {
+        "roc_auc": 0.8440857355600468,
+        "ci_low": 0.600668860726332,
+        "ci_high": 0.9956507868991918,
+        "pr_auc": 0.034184639816917314,
+        "ef_1pct": 62.55984042553191,
+        "ef_5pct": 12.511968085106382,
+        "bedroc_20": 0.6010816158336606
+      },
+      "hybrid": {
+        "roc_auc": 0.9350135623869801,
+        "ci_low": 0.8217408389822183,
+        "ci_high": 0.9981926429938337,
+        "pr_auc": 0.08787661665534746,
+        "ef_1pct": 62.55984042553191,
+        "ef_5pct": 15.014361702127658,
+        "bedroc_20": 0.7328123666355368
+      }
+    },
+    {
+      "target_id": "RET",
+      "gene_symbol": "RET",
+      "n_library_positives": 11,
+      "n_train_actives": 149,
+      "n_train_negatives": 80,
+      "lambda": 0.03,
+      "has_cocrystal": false,
+      "single_reference": null,
+      "group_fusion": {
+        "roc_auc": 0.9173034881696299,
+        "ci_low": 0.8406904989892542,
+        "ci_high": 0.9913927013512076,
+        "pr_auc": 0.09543411468754258,
+        "ef_1pct": 54.597678916827846,
+        "ef_5pct": 14.559381044487427,
+        "bedroc_20": 0.635610878316155
+      },
+      "supervised_model": {
+        "roc_auc": 0.9126796803962158,
+        "ci_low": 0.8624912632570577,
+        "ci_high": 0.9581162040483534,
+        "pr_auc": 0.011281584699753681,
+        "ef_1pct": 9.099613152804642,
+        "ef_5pct": 9.099613152804642,
+        "bedroc_20": 0.3799996036090013
+      },
+      "hybrid": {
+        "roc_auc": 0.9496749792025383,
+        "ci_low": 0.9093067426400759,
+        "ci_high": 0.9831772551523535,
+        "pr_auc": 0.037787723802489695,
+        "ef_1pct": 45.49806576402321,
+        "ef_5pct": 12.7394584139265,
+        "bedroc_20": 0.5820998553789564
+      }
+    },
+    {
+      "target_id": "CHRM5",
+      "gene_symbol": "CHRM5",
+      "n_library_positives": 8,
+      "n_train_actives": 152,
+      "n_train_negatives": 78,
+      "lambda": 0.01,
+      "has_cocrystal": false,
+      "single_reference": null,
+      "group_fusion": {
+        "roc_auc": 0.9163719285182428,
+        "ci_low": 0.7875159506592939,
+        "ci_high": 0.9967304625199362,
+        "pr_auc": 0.18124407168810056,
+        "ef_1pct": 50.04787234042553,
+        "ef_5pct": 12.511968085106382,
+        "bedroc_20": 0.6508684183161583
+      },
+      "supervised_model": {
+        "roc_auc": 0.6399851079672375,
+        "ci_low": 0.46555444130428175,
+        "ci_high": 0.9130342334679992,
+        "pr_auc": 0.002095449549295395,
+        "ef_1pct": 0,
+        "ef_5pct": 2.5023936170212764,
+        "bedroc_20": 0.1155703747317935
+      },
+      "hybrid": {
+        "roc_auc": 0.8076467928943729,
+        "ci_low": 0.6322301967038809,
+        "ci_high": 0.9809635222801234,
+        "pr_auc": 0.008799535997261304,
+        "ef_1pct": 12.511968085106382,
+        "ef_5pct": 10.009574468085106,
+        "bedroc_20": 0.35930319978658903
+      }
+    },
+    {
+      "target_id": "DHFR",
+      "gene_symbol": "DHFR",
+      "n_library_positives": 7,
+      "n_train_actives": 153,
+      "n_train_negatives": 76,
+      "lambda": 0.003,
+      "has_cocrystal": false,
+      "single_reference": null,
+      "group_fusion": {
+        "roc_auc": 0.9989819795180357,
+        "ci_low": 0.9976144893183821,
+        "ci_high": 0.9999291006416392,
+        "pr_auc": 0.5198801198801198,
+        "ef_1pct": 100.09574468085107,
+        "ef_5pct": 20.019148936170215,
+        "bedroc_20": 0.9804451077272293
+      },
+      "supervised_model": {
+        "roc_auc": 0.8570668854650986,
+        "ci_low": 0.6719564061669325,
+        "ci_high": 0.9976780460136836,
+        "pr_auc": 0.1781342680740175,
+        "ef_1pct": 42.89817629179331,
+        "ef_5pct": 11.43951367781155,
+        "bedroc_20": 0.5706581557059647
+      },
+      "hybrid": {
+        "roc_auc": 0.954265049989364,
+        "ci_low": 0.8874269005847953,
+        "ci_high": 0.9996810207336523,
+        "pr_auc": 0.36967603628214035,
+        "ef_1pct": 57.19756838905775,
+        "ef_5pct": 14.299392097264437,
+        "bedroc_20": 0.7131472182869235
+      }
+    },
+    {
+      "target_id": "CA5A",
+      "gene_symbol": "CA5A",
+      "n_library_positives": 17,
+      "n_train_actives": 143,
+      "n_train_negatives": 36,
+      "lambda": 0.1,
+      "has_cocrystal": false,
+      "single_reference": null,
+      "group_fusion": {
+        "roc_auc": 0.9238494588636136,
+        "ci_low": 0.8649425287356322,
+        "ci_high": 0.9624687267113808,
+        "pr_auc": 0.08385659301930946,
+        "ef_1pct": 17.6639549436796,
+        "ef_5pct": 11.775969962453066,
+        "bedroc_20": 0.4698554302312298
+      },
+      "supervised_model": {
+        "roc_auc": 0.9130924942378996,
+        "ci_low": 0.8361190516226669,
+        "ci_high": 0.973809777399084,
+        "pr_auc": 0.11291336069864773,
+        "ef_1pct": 23.551939924906133,
+        "ef_5pct": 12.953566958698373,
+        "bedroc_20": 0.501493306130748
+      },
+      "hybrid": {
+        "roc_auc": 0.9577362461168454,
+        "ci_low": 0.9237398312172128,
+        "ci_high": 0.9802862101712676,
+        "pr_auc": 0.13294766845246092,
+        "ef_1pct": 29.439924906132667,
+        "ef_5pct": 15.308760951188985,
+        "bedroc_20": 0.6054099359695869
+      }
+    },
+    {
+      "target_id": "TACR2",
+      "gene_symbol": "TACR2",
+      "n_library_positives": 5,
+      "n_train_actives": 155,
+      "n_train_negatives": 34,
+      "lambda": 0.003,
+      "has_cocrystal": false,
+      "single_reference": null,
+      "group_fusion": {
+        "roc_auc": 0.9999468311356869,
+        "ci_low": 0.9997873697639804,
+        "ci_high": 1,
+        "pr_auc": 0.9064285714285716,
+        "ef_1pct": 100.09574468085107,
+        "ef_5pct": 20.01914893617021,
+        "bedroc_20": 0.9989423743786036
+      },
+      "supervised_model": {
+        "roc_auc": 0.989323692045938,
+        "ci_low": 0.9696438064859118,
+        "ci_high": 1,
+        "pr_auc": 0.5610002320724066,
+        "ef_1pct": 80.07659574468084,
+        "ef_5pct": 20.01914893617021,
+        "bedroc_20": 0.8489809376852486
+      },
+      "hybrid": {
+        "roc_auc": 0.9978732454274777,
+        "ci_low": 0.9934793394287335,
+        "ci_high": 1,
+        "pr_auc": 0.6494588744588745,
+        "ef_1pct": 100.09574468085107,
+        "ef_5pct": 20.01914893617021,
+        "bedroc_20": 0.9607063965510868
+      }
+    },
+    {
+      "target_id": "KIT",
+      "gene_symbol": "KIT",
+      "n_library_positives": 10,
+      "n_train_actives": 150,
+      "n_train_negatives": 43,
+      "lambda": 0.003,
+      "has_cocrystal": false,
+      "single_reference": null,
+      "group_fusion": {
+        "roc_auc": 0.9083891903393978,
+        "ci_low": 0.7947776467891411,
+        "ci_high": 0.9898197951803568,
+        "pr_auc": 0.25596261214650956,
+        "ef_1pct": 50.047872340425535,
+        "ef_5pct": 12.011489361702127,
+        "bedroc_20": 0.5996524288710124
+      },
+      "supervised_model": {
+        "roc_auc": 0.7495159059474412,
+        "ci_low": 0.4826045323970635,
+        "ci_high": 0.9908378156623211,
+        "pr_auc": 0.041293559327353103,
+        "ef_1pct": 50.047872340425535,
+        "ef_5pct": 14.01340425531915,
+        "bedroc_20": 0.574479754556146
+      },
+      "hybrid": {
+        "roc_auc": 0.840105330354293,
+        "ci_low": 0.6738445378151261,
+        "ci_high": 0.9933600753639044,
+        "pr_auc": 0.11200016005331695,
+        "ef_1pct": 50.047872340425535,
+        "ef_5pct": 14.01340425531915,
+        "bedroc_20": 0.6037316463595247
+      }
+    },
+    {
+      "target_id": "PTGS1",
+      "gene_symbol": "PTGS1",
+      "n_library_positives": 9,
+      "n_train_actives": 151,
+      "n_train_negatives": 77,
+      "lambda": 0.01,
+      "has_cocrystal": false,
+      "single_reference": null,
+      "group_fusion": {
+        "roc_auc": 0.971418439716312,
+        "ci_low": 0.9349154884660359,
+        "ci_high": 0.9990428586621292,
+        "pr_auc": 0.19886799219064752,
+        "ef_1pct": 66.7304964539007,
+        "ef_5pct": 15.570449172576833,
+        "bedroc_20": 0.7633490281916203
+      },
+      "supervised_model": {
+        "roc_auc": 0.7316312056737588,
+        "ci_low": 0.5726359338061465,
+        "ci_high": 0.8909390620014889,
+        "pr_auc": 0.0036877532273002964,
+        "ef_1pct": 11.121749408983451,
+        "ef_5pct": 4.448699763593381,
+        "bedroc_20": 0.17993753920873673
+      },
+      "hybrid": {
+        "roc_auc": 0.9117966903073286,
+        "ci_low": 0.8431174447871247,
+        "ci_high": 0.9755080327694435,
+        "pr_auc": 0.027443609185992736,
+        "ef_1pct": 22.243498817966902,
+        "ef_5pct": 11.121749408983451,
+        "bedroc_20": 0.4261139478206296
+      }
+    },
+    {
+      "target_id": "CA5B",
+      "gene_symbol": "CA5B",
+      "n_library_positives": 18,
+      "n_train_actives": 142,
+      "n_train_negatives": 18,
+      "lambda": 0.1,
+      "has_cocrystal": false,
+      "single_reference": null,
+      "group_fusion": {
+        "roc_auc": 0.9440185047149162,
+        "ci_low": 0.8958562982262752,
+        "ci_high": 0.9778065186892474,
+        "pr_auc": 0.12444464862575381,
+        "ef_1pct": 33.36524822695035,
+        "ef_5pct": 15.21657532774554,
+        "bedroc_20": 0.5826541391046778
+      },
+      "supervised_model": {
+        "roc_auc": 0.8819969474319383,
+        "ci_low": 0.7937150226576273,
+        "ci_high": 0.9590725299386716,
+        "pr_auc": 0.1412648288712011,
+        "ef_1pct": 27.80437352245863,
+        "ef_5pct": 11.121749408983451,
+        "bedroc_20": 0.4921452825839999
+      },
+      "hybrid": {
+        "roc_auc": 0.9485914409777683,
+        "ci_low": 0.9085169025575538,
+        "ci_high": 0.9773060963932333,
+        "pr_auc": 0.14300842766873229,
+        "ef_1pct": 44.486997635933804,
+        "ef_5pct": 12.233924349881796,
+        "bedroc_20": 0.6180278069567756
+      }
+    },
+    {
+      "target_id": "AKR1B1",
+      "gene_symbol": "AKR1B1",
+      "n_library_positives": 6,
+      "n_train_actives": 154,
+      "n_train_negatives": 71,
+      "lambda": 0.01,
+      "has_cocrystal": false,
+      "single_reference": null,
+      "group_fusion": {
+        "roc_auc": 0.9766741110992946,
+        "ci_low": 0.904351832163867,
+        "ci_high": 1,
+        "pr_auc": 0.6597965763265802,
+        "ef_1pct": 83.41312056737588,
+        "ef_5pct": 16.68262411347518,
+        "bedroc_20": 0.8410283807588927
+      },
+      "supervised_model": {
+        "roc_auc": 0.8401042220567904,
+        "ci_low": 0.4146643986108158,
+        "ci_high": 0.9998936848819903,
+        "pr_auc": 0.41052613232372565,
+        "ef_1pct": 50.04787234042553,
+        "ef_5pct": 13.346099290780142,
+        "bedroc_20": 0.6616428508179281
+      },
+      "hybrid": {
+        "roc_auc": 0.9130153497110851,
+        "ci_low": 0.6566376072010773,
+        "ci_high": 1,
+        "pr_auc": 0.5237738199544419,
+        "ef_1pct": 83.41312056737588,
+        "ef_5pct": 16.68262411347518,
+        "bedroc_20": 0.8066661486291089
+      }
+    },
+    {
+      "target_id": "PTGIR",
+      "gene_symbol": "PTGIR",
+      "n_library_positives": 6,
+      "n_train_actives": 154,
+      "n_train_negatives": 19,
+      "lambda": 0.003,
+      "has_cocrystal": false,
+      "single_reference": null,
+      "group_fusion": {
+        "roc_auc": 0.9720922400652274,
+        "ci_low": 0.9161350345560871,
+        "ci_high": 1,
+        "pr_auc": 0.46835818185407996,
+        "ef_1pct": 83.41312056737588,
+        "ef_5pct": 16.68262411347518,
+        "bedroc_20": 0.8271573932781846
+      },
+      "supervised_model": {
+        "roc_auc": 0.8469105604594278,
+        "ci_low": 0.7074428495481127,
+        "ci_high": 0.9556353003721425,
+        "pr_auc": 0.004385685712139844,
+        "ef_1pct": 0,
+        "ef_5pct": 6.673049645390071,
+        "bedroc_20": 0.2599930809111608
+      },
+      "hybrid": {
+        "roc_auc": 0.9500248147754263,
+        "ci_low": 0.8755361763976036,
+        "ci_high": 0.9957473952796088,
+        "pr_auc": 0.0555139086518415,
+        "ef_1pct": 33.36524822695036,
+        "ef_5pct": 16.68262411347518,
+        "bedroc_20": 0.6559507282939478
+      }
+    },
+    {
+      "target_id": "PDGFRA",
+      "gene_symbol": "PDGFRA",
+      "n_library_positives": 12,
+      "n_train_actives": 148,
+      "n_train_negatives": 48,
+      "lambda": 0.1,
+      "has_cocrystal": false,
+      "single_reference": null,
+      "group_fusion": {
+        "roc_auc": 0.9531410733922173,
+        "ci_low": 0.9076032455100739,
+        "ci_high": 0.990348530820824,
+        "pr_auc": 0.18497408549642688,
+        "ef_1pct": 58.38918439716312,
+        "ef_5pct": 13.346099290780142,
+        "bedroc_20": 0.6602747106469085
+      },
+      "supervised_model": {
+        "roc_auc": 0.7466744705757157,
+        "ci_low": 0.5833446187776896,
+        "ci_high": 0.8661774610939771,
+        "pr_auc": 0.03598366145930531,
+        "ef_1pct": 16.68262411347518,
+        "ef_5pct": 5.004787234042553,
+        "bedroc_20": 0.23665698897042162
+      },
+      "hybrid": {
+        "roc_auc": 0.8864309531410733,
+        "ci_low": 0.7989283492157055,
+        "ci_high": 0.9413287928771594,
+        "pr_auc": 0.08445907452194176,
+        "ef_1pct": 25.023936170212764,
+        "ef_5pct": 5.004787234042553,
+        "bedroc_20": 0.3486395172578023
+      }
+    },
+    {
+      "target_id": "AXL",
+      "gene_symbol": "AXL",
+      "n_library_positives": 13,
+      "n_train_actives": 147,
+      "n_train_negatives": 80,
+      "lambda": 0.1,
+      "has_cocrystal": false,
+      "single_reference": null,
+      "group_fusion": {
+        "roc_auc": 0.8984633395552936,
+        "ci_low": 0.8112702896167463,
+        "ci_high": 0.9663727609129908,
+        "pr_auc": 0.0989966354348226,
+        "ef_1pct": 30.798690671031096,
+        "ef_5pct": 9.239607201309328,
+        "bedroc_20": 0.4762443554337019
+      },
+      "supervised_model": {
+        "roc_auc": 0.6847512853259979,
+        "ci_low": 0.48947760400042556,
+        "ci_high": 0.8728800936269816,
+        "pr_auc": 0.1884535465727142,
+        "ef_1pct": 30.798690671031096,
+        "ef_5pct": 6.159738134206219,
+        "bedroc_20": 0.321726768376421
+      },
+      "hybrid": {
+        "roc_auc": 0.8167264302321774,
+        "ci_low": 0.7017486722116445,
+        "ci_high": 0.9236172512034581,
+        "pr_auc": 0.23630354881387425,
+        "ef_1pct": 23.09901800327332,
+        "ef_5pct": 6.159738134206219,
+        "bedroc_20": 0.336279748947209
+      }
+    },
+    {
+      "target_id": "PARP2",
+      "gene_symbol": "PARP2",
+      "n_library_positives": 7,
+      "n_train_actives": 153,
+      "n_train_negatives": 65,
+      "lambda": 0.003,
+      "has_cocrystal": false,
+      "single_reference": null,
+      "group_fusion": {
+        "roc_auc": 0.9991795058802079,
+        "ci_low": 0.9978424043516577,
+        "ci_high": 1,
+        "pr_auc": 0.6319109461966606,
+        "ef_1pct": 100.09574468085107,
+        "ef_5pct": 20.019148936170215,
+        "bedroc_20": 0.984164566008293
+      },
+      "supervised_model": {
+        "roc_auc": 0.9965660801653143,
+        "ci_low": 0.9925776265418971,
+        "ci_high": 0.9993614303959132,
+        "pr_auc": 0.40979185308390725,
+        "ef_1pct": 85.79635258358662,
+        "ef_5pct": 20.019148936170215,
+        "bedroc_20": 0.9366930588078991
+      },
+      "hybrid": {
+        "roc_auc": 0.9995821557723281,
+        "ci_low": 0.9990642279880901,
+        "ci_high": 0.9999291232546601,
+        "pr_auc": 0.6888296227581943,
+        "ef_1pct": 100.09574468085107,
+        "ef_5pct": 20.019148936170215,
+        "bedroc_20": 0.9917507620817726
       }
     }
   ]

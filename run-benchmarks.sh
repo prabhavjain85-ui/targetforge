@@ -75,6 +75,10 @@ NODE_HARNESSES=(
   "fetch_pack_weak_binders.mjs"
   # Screens the shipped rankers against the clinical library the app actually
   # serves, so it needs the reference pack, the models and the weak-binder pool.
+  # Extended actives for every pack target with negatives on file, so the
+  # clinical-library screen can cover the whole batch rather than 16 targets.
+  # Must run before that screen.
+  "fetch_pack_actives_extended.mjs"
   "task19_clinical_library_screen.mjs"
 )
 

@@ -66,6 +66,14 @@ const LIBRARY = path.join(ROOT, "server", "data", "clinicalLibrary.json");
 const MANIFEST = path.join(DOCKING_DIR, "manifests", "enrichment_expanded_targets.json");
 const ACTIVES_POOL = path.join(DOCKING_DIR, "data", "chembl_15_targets_actives_pool.json");
 const WEAK_POOL = path.join(DOCKING_DIR, "data", "chembl_60_targets_weak_binder_pool.json");
+/**
+ * The whole batch: actives and negatives for every reference-pack target that
+ * has both, keyed by gene symbol. The 60-target manifest pools above are kept
+ * as a fallback so this still runs before those fetches exist.
+ */
+const PACK_ACTIVES = path.join(DOCKING_DIR, "data", "pack_actives_extended.json.gz");
+const PACK_WEAK = path.join(DOCKING_DIR, "data", "pack_weak_binders.json.gz");
+const REF_PACK = path.join(ROOT, "server", "data", "reference-ligands.json.gz");
 const OUT_JSON = path.join(DOCKING_DIR, "results", "task19_clinical_library_screen.json");
 const OUT_MD = path.join(DOCKING_DIR, "TASK19_CLINICAL_LIBRARY.md");
 
@@ -159,6 +167,63 @@ async function main() {
   const activesPool = JSON.parse(fs.readFileSync(ACTIVES_POOL, "utf8"));
   const weakPool = JSON.parse(fs.readFileSync(WEAK_POOL, "utf8")).pool || {};
 
+  // Prefer the whole-batch pools keyed by gene symbol; fall back to the
+  // 60-target manifest when they are not present.
+  const readGz = (p) =>
+    JSON.parse(zlib.gunzipSync(fs.readFileSync(p)).toString("utf8"));
+  const packActives = fs.existsSync(PACK_ACTIVES) ? readGz(PACK_ACTIVES).pool || {} : {};
+  const packWeak = fs.existsSync(PACK_WEAK) ? readGz(PACK_WEAK).pool || {} : {};
+  const wholeBatch = Object.keys(packActives).length > 0;
+
+  // Each entry is { key, gene_symbol, reference_smiles, actives, weak }, with
+  // compounds normalised to { molecule_chembl_id, smiles, pchembl }.
+  const norm = (rows) =>
+    rows.map((r) =>
+      Array.isArray(r)
+        ? { molecule_chembl_id: r[0], smiles: r[1], pchembl: r[2] }
+        : { molecule_chembl_id: r.molecule_chembl_id, smiles: r.smiles, pchembl: r.pchembl }
+    );
+
+  const bySymbolRef = new Map();
+  for (const t of manifest.targets) {
+    const sym = String(t.gene_symbol || "").toUpperCase();
+    if (sym && t.reference_smiles) bySymbolRef.set(sym, t.reference_smiles);
+  }
+
+  const targetsToScreen = [];
+  if (wholeBatch) {
+    const refPack = fs.existsSync(REF_PACK) ? readGz(REF_PACK) : { bySymbol: {} };
+    for (const sym of Object.keys(packActives)) {
+      const weak = packWeak[sym] || [];
+      if (!weak.length) continue;
+      targetsToScreen.push({
+        key: sym,
+        gene_symbol: sym,
+        // A co-crystal reference exists only for manifest targets. Elsewhere the
+        // single-reference ranker has nothing to rank by, which is reported
+        // rather than substituted with a stand-in ligand.
+        reference_smiles: bySymbolRef.get(sym) || null,
+        actives: norm(packActives[sym]),
+        weak: norm(weak),
+        pack_actives: (refPack.bySymbol?.[sym] || []).length,
+      });
+    }
+  } else {
+    for (const t of manifest.targets) {
+      targetsToScreen.push({
+        key: t.target_id,
+        gene_symbol: String(t.gene_symbol || "").toUpperCase(),
+        reference_smiles: t.reference_smiles || null,
+        actives: norm(activesPool[t.target_id] || []),
+        weak: norm(weakPool[t.target_id] || []),
+        pack_actives: null,
+      });
+    }
+  }
+  process.stderr.write(
+    `[task19] ${wholeBatch ? "whole batch" : "manifest"}: ${targetsToScreen.length} candidate targets\n`
+  );
+
   process.stderr.write(`[task19] library: ${library.length} compounds\n`);
 
   // Fingerprint the library once; every target reuses it.
@@ -171,10 +236,10 @@ async function main() {
   const perTarget = [];
   const skipped = {};
 
-  for (const t of manifest.targets) {
-    const sym = String(t.gene_symbol || "").toUpperCase();
-    const poolActives = activesPool[t.target_id] || [];
-    const weak = weakPool[t.target_id] || [];
+  for (const t of targetsToScreen) {
+    const sym = t.gene_symbol;
+    const poolActives = t.actives;
+    const weak = t.weak;
     if (!poolActives.length || !weak.length) {
       skipped[sym] = "no actives or no measured weak binders";
       continue;
@@ -225,30 +290,40 @@ async function main() {
     const cocrystal = t.reference_smiles ? binaryFingerprint(RDKit, t.reference_smiles, FP) : null;
     const refFps = [cocrystal, ...actFps].filter(Boolean);
 
-    const singleScores = libFps.map((fp) => (fp && cocrystal ? tanimotoBinary(cocrystal, fp) ?? 0 : 0));
+    // Most reference-pack targets have no staged structure, so there is no
+    // co-crystal ligand to rank by. Scoring every compound zero would report a
+    // ROC-AUC of 0.5 for a ranker that did not run, which would drag its mean
+    // toward chance and read as a measurement. Recorded as absent instead.
+    const singleScores = cocrystal
+      ? libFps.map((fp) => (fp ? tanimotoBinary(cocrystal, fp) ?? 0 : 0))
+      : null;
     const fusionScores = libFps.map((fp) => fuseMax(fp, refFps));
     const modelScores = libBits.map((bits) => (bits ? logisticScore(model, bitsToFp(bits)) : null));
     const hybridScores = rankAverage([modelScores.map((v) => (v === null ? -1e9 : v)), fusionScores]);
 
     const metricsFor = (scores) => evaluateRankerMetrics(labels, scores, { nBoot: 200, seed: SEED });
     perTarget.push({
-      target_id: t.target_id,
+      target_id: t.key,
       gene_symbol: sym,
       n_library_positives: nPos,
       n_train_actives: actFps.length,
       n_train_negatives: negFps.length,
       lambda: pick.lambda,
-      single_reference: metricsFor(singleScores),
+      has_cocrystal: Boolean(cocrystal),
+      single_reference: singleScores ? metricsFor(singleScores) : null,
       group_fusion: metricsFor(fusionScores),
       supervised_model: metricsFor(modelScores.map((v) => (v === null ? -1e9 : v))),
       hybrid: metricsFor(hybridScores),
     });
+    const last = perTarget.at(-1);
+    const show = (block) =>
+      block && Number.isFinite(block.roc_auc) ? block.roc_auc.toFixed(3) : "  -  ";
     process.stderr.write(
       `[task19] ${sym.padEnd(10)} ${String(nPos).padStart(3)} positives  ` +
-        `single ${perTarget.at(-1).single_reference.roc_auc.toFixed(3)}  ` +
-        `fusion ${perTarget.at(-1).group_fusion.roc_auc.toFixed(3)}  ` +
-        `model ${perTarget.at(-1).supervised_model.roc_auc.toFixed(3)}  ` +
-        `hybrid ${perTarget.at(-1).hybrid.roc_auc.toFixed(3)}\n`
+        `single ${show(last.single_reference)}  ` +
+        `fusion ${show(last.group_fusion)}  ` +
+        `model ${show(last.supervised_model)}  ` +
+        `hybrid ${show(last.hybrid)}\n`
     );
   }
 
@@ -264,13 +339,20 @@ async function main() {
   for (const r of RANKERS) {
     const e = {};
     for (const metric of ["roc_auc", "bedroc_20", "ef_1pct", "ef_5pct"]) {
-      const v = perTarget.map((t) => t[r][metric]).filter((x) => Number.isFinite(x));
+      const v = perTarget
+        .map((t) => (t[r] ? t[r][metric] : null))
+        .filter((x) => Number.isFinite(x));
+      if (!v.length) {
+        e[metric] = { mean: null, median: null, ci_low: null, ci_high: null, n: 0 };
+        continue;
+      }
       const ci = panelCi(v);
       e[metric] = {
         mean: Number(mean(v).toFixed(4)),
         median: Number(median(v).toFixed(4)),
         ci_low: ci[0],
         ci_high: ci[1],
+        n: v.length,
       };
     }
     summary[r] = e;
@@ -283,13 +365,21 @@ async function main() {
     ["fusion_vs_single", "single_reference", "group_fusion"],
     ["model_vs_fusion", "group_fusion", "supervised_model"],
   ]) {
+    // A comparison against the single-reference ranker only uses targets where
+    // that ranker could run at all.
     const diffs = perTarget
-      .map((t) => t[other].roc_auc - t[base].roc_auc)
-      .filter((x) => Number.isFinite(x));
-    comparisons[label] = pairedCi(diffs);
+      .map((t) => (t[other] && t[base] ? t[other].roc_auc - t[base].roc_auc : null))
+      .filter((x) => x !== null && Number.isFinite(x));
+    if (diffs.length < 3) {
+      comparisons[label] = { n_targets: diffs.length, skipped: "fewer than 3 paired targets" };
+      continue;
+    }
+    comparisons[label] = { n_targets: diffs.length, ...pairedCi(diffs) };
   }
   // Four comparisons, so Holm over four.
-  const ordered = Object.entries(comparisons).sort((a, b) => a[1].p_value - b[1].p_value);
+  const ordered = Object.entries(comparisons)
+    .filter(([, v]) => Number.isFinite(v.p_value))
+    .sort((a, b) => a[1].p_value - b[1].p_value);
   let worst = 0;
   ordered.forEach(([k, v], i) => {
     const adj = Math.min(1, v.p_value * (ordered.length - i));
@@ -373,8 +463,11 @@ function renderMd(r) {
   L.push("|---|---:|---|---:|---:|---:|");
   for (const k of ["single_reference", "group_fusion", "supervised_model", "hybrid"]) {
     const e = r.summary[k];
+    const n = e.roc_auc.n;
     L.push(
-      `| ${NAMES[k]} | **${f(e.roc_auc.mean)}** | [${f(e.roc_auc.ci_low, 3)}, ${f(e.roc_auc.ci_high, 3)}] | ` +
+      `| ${NAMES[k]}${n && n !== r.n_targets ? ` (${n} targets)` : ""} | ` +
+        `**${f(e.roc_auc.mean)}** | ` +
+        `${e.roc_auc.ci_low === null ? "—" : `[${f(e.roc_auc.ci_low, 3)}, ${f(e.roc_auc.ci_high, 3)}]`} | ` +
         `${f(e.bedroc_20.mean)} | ${f(e.ef_1pct.mean, 2)} | ${f(e.ef_5pct.mean, 2)} |`
     );
   }
@@ -382,9 +475,14 @@ function renderMd(r) {
   L.push("| comparison | Δ ROC-AUC | 95% CI | p_holm | |");
   L.push("|---|---:|---|---:|---|");
   for (const [k, v] of Object.entries(r.comparisons)) {
+    if (v.skipped) {
+      L.push(`| ${k.replace(/_/g, " ")} | — | — | — | ${v.skipped} |`);
+      continue;
+    }
     L.push(
-      `| ${k.replace(/_/g, " ")} | ${sgn(v.delta)} | [${sgn(v.ci_low)}, ${sgn(v.ci_high)}] | ` +
-        `${f(v.p_holm, 4)} | ${v.survives_holm_05 && v.delta > 0 ? "demonstrated" : "not demonstrated"} |`
+      `| ${k.replace(/_/g, " ")}${v.n_targets ? ` (${v.n_targets})` : ""} | ${sgn(v.delta)} | ` +
+        `[${sgn(v.ci_low)}, ${sgn(v.ci_high)}] | ${f(v.p_holm, 4)} | ` +
+        `${v.survives_holm_05 ? (v.delta > 0 ? "demonstrated" : "the reverse is demonstrated") : "not demonstrated"} |`
     );
   }
   L.push("");
