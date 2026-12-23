@@ -2,6 +2,7 @@ import React from "react";
 import { PainsBadge } from "./benchUi";
 import { LLM_NARRATION_LABEL, isModelNarration } from "./shared/llmNarration";
 import compoundRanking from "./shared/compoundRanking.generated.json";
+import fragmentEvidence from "./shared/fragmentEvidence.generated.json";
 
 const TOP_SHOWN = 15;
 
@@ -91,6 +92,49 @@ function SimilarityModeNote({ mode }) {
           <span className="muted">{compoundRanking.limitationNote}</span>
         </>
       )}
+    </div>
+  );
+}
+
+/**
+ * What a fragment screen did differently, and what is not validated.
+ *
+ * Every figure comes from fragmentEvidence.generated.json, built from the
+ * committed benchmark results. Fragments are a new scope for this pipeline and
+ * the retrospective behind the rest of it does not cover them, which is stated
+ * here rather than left for a user to infer from its absence.
+ */
+function FragmentModeNote({ mode }) {
+  if (!mode || !mode.active) return null;
+  const sim = fragmentEvidence.similarityOnFragments;
+  return (
+    <div className="similarity-mode-note">
+      <strong>Fragment screen — ranked by score per heavy atom</strong>{" "}
+      — fragments bind weakly by design, so they are screened for efficiency and
+      growth potential rather than for direct potency. A fragment loses on raw score
+      simply for having fewer atoms to make contacts with.{" "}
+      <span className="muted">
+        Compounds were filtered on {mode.filterCitation} rather than Lipinski–Veber:
+        every fragment passes Lipinski trivially because it is small, so that filter
+        would admit the whole library while discriminating nothing. This is a
+        size-normalised heuristic score and <strong>not</strong> ligand efficiency — no
+        binding energy is computed in this screen, so no ΔG-based efficiency can be.
+      </span>
+      <div className="muted">
+        Similarity to known ligands is shown but did not rank fragments as well as
+        drug-sized molecules on the committed benchmark:{" "}
+        {sim.fragmentSubsetRocAuc.toFixed(4)} against{" "}
+        {sim.fullTestSetRocAuc.toFixed(4)} ROC-AUC across {sim.nTargets} targets, a
+        paired difference of {sim.pairedDelta >= 0 ? "+" : ""}
+        {sim.pairedDelta.toFixed(4)} [{sim.ciLow.toFixed(4)}, {sim.ciHigh.toFixed(4)}]
+        that is <strong>{sim.demonstrated ? "demonstrated" : "not demonstrated"}</strong>.
+        Fragments set fewer fingerprint bits ({sim.fragmentOnBitsMedian} against{" "}
+        {sim.drugSizedOnBitsMedian} on average), which is the mechanism. It is not the
+        ranking signal for this library.
+      </div>
+      <div className="muted">
+        <strong>Not validated:</strong> {fragmentEvidence.validationGap}
+      </div>
     </div>
   );
 }
@@ -185,6 +229,7 @@ export default function LibraryScreenPanel({
             {result.fromDailyCache ? " · reused today's cached screen" : ""}
           </div>
 
+          <FragmentModeNote mode={result.fragmentMode} />
           <SimilarityModeNote mode={result.similarityMode} />
 
           <div className="score-table-wrap">
@@ -194,6 +239,9 @@ export default function LibraryScreenPanel({
                   <th>Rank</th>
                   <th>Compound</th>
                   <th>Score</th>
+                  {result.rankBy === "score_per_heavy_atom" ? (
+                    <th>Score / heavy atom</th>
+                  ) : null}
                   <th>
                     {result.similarityMode?.mode === "group_fusion"
                       ? "Best similarity to a known ligand"
@@ -217,6 +265,16 @@ export default function LibraryScreenPanel({
                         <PainsBadge result={row.pains} tipId={`lib-pains-${row.cid}`} />
                       </td>
                       <td className="mono score-num">{row.score}/100</td>
+                      {result.rankBy === "score_per_heavy_atom" ? (
+                        <td className="mono score-num">
+                          {Number.isFinite(row.scorePerHeavyAtom)
+                            ? row.scorePerHeavyAtom.toFixed(2)
+                            : "—"}
+                          {Number.isFinite(row.heavyAtoms) ? (
+                            <div className="known-ligand-flag">{row.heavyAtoms} heavy atoms</div>
+                          ) : null}
+                        </td>
+                      ) : null}
                       <td className="mono">
                         {sim ? `${sim} Tanimoto` : "—"}
                         {row.structuralSimilarityKnownLigand ? (
