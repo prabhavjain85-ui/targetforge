@@ -70,3 +70,7 @@ benchmark/docking/data/.reference_ligands_partial.json
 # Resume file for benchmark/docking/scripts/fetch_weak_binders.mjs; regenerated.
 # The pool it produces (data/chembl_60_targets_weak_binder_pool.json) is committed.
 benchmark/docking/data/.weak_binders_partial.json
+
+# Resume file for benchmark/docking/scripts/fetch_pack_weak_binders.mjs.
+# Its output (data/pack_weak_binders.json.gz) is committed; this is not.
+benchmark/docking/data/.pack_weak_binders_partial.json

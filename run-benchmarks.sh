@@ -70,6 +70,9 @@ NODE_HARNESSES=(
   # before that builder and after the expanded manifest exists.
   "fetch_weak_binders.mjs"
   "build_task18_weak_binder_benchmark.mjs"
+  # Negatives for every reference-pack target, used only to fit the shipped
+  # ranking models. Needs the reference pack to exist first.
+  "fetch_pack_weak_binders.mjs"
 )
 
 PYTHON_HARNESSES=(

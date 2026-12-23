@@ -237,4 +237,15 @@ export async function annotateStructuralSimilarity(candidates, protein, options 
   };
 }
 
+/**
+ * Packed Morgan fingerprint for a SMILES, from the same cache the similarity
+ * pass fills. Exposed so the supervised half of the hybrid ranker can score a
+ * library without fingerprinting it a second time.
+ */
+export async function fingerprintBytesFor(smiles) {
+  const RDKit = await getRDKit();
+  if (!RDKit) return null;
+  return fingerprintFor(RDKit, smiles);
+}
+
 export const __testing = { fingerprintCache, FP_RADIUS, FP_BITS };
