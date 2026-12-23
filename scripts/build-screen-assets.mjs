@@ -111,6 +111,18 @@ const TASK16_RANKING = path.join(
  * screening library contains compounds somebody tested and found weak, not
  * property-matched decoys drawn from an unrelated library.
  */
+/**
+ * Task 19 ranks the actual clinical library the app serves. It is the most
+ * directly relevant evidence for what a user of the library screen gets, and
+ * it is also what caused the hybrid ranker to be reverted.
+ */
+const TASK19_LIBRARY = path.join(
+  repoRoot,
+  "benchmark",
+  "docking",
+  "results",
+  "task19_clinical_library_screen.json"
+);
 const TASK18_RANKING = path.join(
   repoRoot,
   "benchmark",
@@ -476,7 +488,7 @@ export function buildRepurposing(task10, task7) {
  * lost a field this throws rather than shipping a sentence with a number typed
  * into it - the same rule the rest of these assets follow.
  */
-export function buildCompoundRanking(task16, task18) {
+export function buildCompoundRanking(task16, task18, task19) {
   const S = task16?.summary;
   const baseKey = task16?.protocol?.baseline;
   const fusionKey = "fusion_max__morgan_r2_8192__tanimoto";
@@ -559,7 +571,36 @@ export function buildCompoundRanking(task16, task18) {
       n_improved: paired.n_improved,
       n_worsened: paired.n_worsened,
     },
-    // The hybrid is what the app now orders by where a model shipped for the
+    // What a user of the library screen actually gets, measured on that library.
+    clinicalLibrary: (() => {
+      if (!task19 || !task19.summary || !task19.comparisons) {
+        throw new Error(
+          "buildCompoundRanking needs the Task 19 clinical-library screen. It is the " +
+            "only measurement taken on the library this app serves, and the interface " +
+            "reports it. Run " +
+            "benchmark/docking/scripts/task19_clinical_library_screen.mjs."
+        );
+      }
+      const fv = task19.comparisons.fusion_vs_single;
+      return {
+        n_targets: task19.n_targets,
+        n_compounds: task19.library.n_compounds,
+        singleReference_roc_auc: task19.summary.single_reference.roc_auc.mean,
+        groupFusion_roc_auc: task19.summary.group_fusion.roc_auc.mean,
+        groupFusion_ef_1pct: task19.summary.group_fusion.ef_1pct.mean,
+        singleReference_ef_1pct: task19.summary.single_reference.ef_1pct.mean,
+        delta_roc_auc: fv.delta,
+        ci_low: fv.ci_low,
+        ci_high: fv.ci_high,
+        p_holm: fv.p_holm,
+        demonstrated: Boolean(fv.survives_holm_05 && fv.delta > 0),
+        n_improved: fv.n_improved,
+        n_targets_compared: fv.n_improved + fv.n_worsened,
+      };
+    })(),
+    // Retained as the record of a ranker that was tried and reverted: it beat
+    // fusion on measured weak binders and lost to it on the real library.
+    // Nothing renders it as a live claim.
     // target. Both comparisons are carried: against fusion, which is what it
     // replaces and where it is demonstrated, and against the single-reference
     // ranker, where it is not.
@@ -607,15 +648,11 @@ export function buildCompoundRanking(task16, task18) {
       demonstrated: Boolean(mDelta && mDelta.survives_holm_05 && mDelta.delta > 0),
       control_roc_auc: mControl.roc_auc_mean,
     },
-    hybridNote:
-      "Where a model shipped for the staged target, candidates are ordered by the " +
-      "rank-average of that model with group fusion. The model is an L2 logistic " +
-      "regression fitted offline on the target's known actives against compounds " +
-      "measured against the same target and found weak. On the measured-negative " +
-      "panel this beat fusion alone by a margin that survived multiplicity " +
-      "correction; against the original single-reference ranker the same comparison " +
-      "did not survive it. The similarity column is unchanged and still reports " +
-      "resemblance, not the ordering signal.",
+    hybridRevertedNote:
+      "A supervised model rank-averaged with group fusion was tried as the ordering " +
+      "signal and reverted. It beat fusion on compounds measured and found weak, and " +
+      "lost to it on this clinical library, which is the population actually " +
+      "screened. Ordering is group fusion alone.",
     methodNote:
       "Group fusion scores each candidate against the ligand co-crystallised in the " +
       "staged structure together with ligands already measured as potent against the " +
@@ -1129,11 +1166,19 @@ function main() {
     ) && ok;
 
   // The interface only claims what fusion did if the benchmark result is present.
-  if (fs.existsSync(TASK16_RANKING) && fs.existsSync(TASK18_RANKING)) {
+  if (
+    fs.existsSync(TASK16_RANKING) &&
+    fs.existsSync(TASK18_RANKING) &&
+    fs.existsSync(TASK19_LIBRARY)
+  ) {
     ok =
       writeIfChanged(
         OUT_COMPOUND_RANKING,
-        buildCompoundRanking(readJson(TASK16_RANKING), readJson(TASK18_RANKING)),
+        buildCompoundRanking(
+          readJson(TASK16_RANKING),
+          readJson(TASK18_RANKING),
+          readJson(TASK19_LIBRARY)
+        ),
         { check }
       ) && ok;
   } else {

@@ -92,7 +92,6 @@ const OPS = Object.assign(Object.create(null), {
     const { rankCandidates } = await import("./aiCandidateRanking.js");
     const { annotateStructuralSimilarity } = await import("./structuralSimilarity.js");
     const { referenceSetFor } = await import("./knownActives.js");
-    const { annotateHybridRank } = await import("./rankingModel.js");
 
     // Compare the shortlist to the staged structure's co-crystal ligand before
     // scoring, so unnamed compounds still get a target-specific signal.
@@ -109,24 +108,11 @@ const OPS = Object.assign(Object.create(null), {
       fusion: "max",
     });
 
-    // Where a model shipped for this target, order by its rank-average with
-    // fusion. Must run before rankCandidates, which does the sorting.
-    const hybrid = await annotateHybridRank(candidates, refSet.symbol);
-
     const ranked = await rankCandidates(candidates, protein, painsByCid);
     return {
       ...ranked,
       similarityMode: {
-        mode: hybrid.available
-          ? "hybrid_model_plus_fusion"
-          : refSet.available
-            ? "group_fusion"
-            : "single_reference",
-        hybridAvailable: hybrid.available,
-        hybridScored: hybrid.scored,
-        modelActives: hybrid.modelActives ?? null,
-        modelNegatives: hybrid.modelNegatives ?? null,
-        hybridReason: hybrid.reason || "",
+        mode: refSet.available ? "group_fusion" : "single_reference",
         referenceCount: similarity?.nReferences ?? (refSet.available ? refSet.references.length + 1 : 1),
         knownLigandCount: refSet.references.length,
         geneSymbol: refSet.symbol,

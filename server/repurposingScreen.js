@@ -4,7 +4,6 @@ import { DEFAULT_LIBRARY_ID, loadCompoundLibrary, resolveLibraryId } from "./com
 import { checkPainsFast } from "./painsCheck.js";
 import { annotateStructuralSimilarity } from "./structuralSimilarity.js";
 import { referenceSetFor } from "./knownActives.js";
-import { annotateHybridRank } from "./rankingModel.js";
 import { getCachedScore, pdbIdOf, rememberScores } from "./rankingCache.js";
 import { rankingCacheKey, targetDisplayName, summarizeTargetData } from "./targetContext.js";
 import {
@@ -483,10 +482,6 @@ export async function screenApprovedLibrary(
     extraReferences: refSet.references,
     fusion: "max",
   });
-  // The supervised half, where a model shipped for this target. Annotates in
-  // place before any scoring pass, since the sort is what consumes it.
-  const hybrid = await annotateHybridRank(kept, refSet.symbol);
-
   report({
     phase: "similarity",
     done: 0,
@@ -635,15 +630,7 @@ export async function screenApprovedLibrary(
     library: { id: library.id, label: library.label, source: library.source, generatedAt: library.generatedAt },
     scoredCount: allRows.length,
     similarityMode: {
-      mode: hybrid.available
-        ? "hybrid_model_plus_fusion"
-        : refSet.available
-          ? "group_fusion"
-          : "single_reference",
-      hybridAvailable: hybrid.available,
-      hybridScored: hybrid.scored,
-      modelActives: hybrid.modelActives ?? null,
-      modelNegatives: hybrid.modelNegatives ?? null,
+      mode: refSet.available ? "group_fusion" : "single_reference",
       referenceCount: similarity?.nReferences ?? 1,
       knownLigandCount: refSet.references.length,
       geneSymbol: refSet.symbol,
