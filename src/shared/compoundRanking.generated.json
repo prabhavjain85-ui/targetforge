@@ -23,6 +23,21 @@
     "n_improved": 45,
     "n_worsened": 13
   },
+  "clinicalLibrary": {
+    "n_targets": 16,
+    "n_compounds": 9409,
+    "singleReference_roc_auc": 0.6881,
+    "groupFusion_roc_auc": 0.9357,
+    "groupFusion_ef_1pct": 65.6921,
+    "singleReference_ef_1pct": 15.6657,
+    "delta_roc_auc": 0.2476,
+    "ci_low": 0.1539,
+    "ci_high": 0.3459,
+    "p_holm": 0.0004,
+    "demonstrated": true,
+    "n_improved": 15,
+    "n_targets_compared": 16
+  },
   "hybrid": {
     "roc_auc": 0.6282,
     "vsFusion": {
@@ -49,7 +64,7 @@
     "demonstrated": false,
     "control_roc_auc": 0.505
   },
-  "hybridNote": "Where a model shipped for the staged target, candidates are ordered by the rank-average of that model with group fusion. The model is an L2 logistic regression fitted offline on the target's known actives against compounds measured against the same target and found weak. On the measured-negative panel this beat fusion alone by a margin that survived multiplicity correction; against the original single-reference ranker the same comparison did not survive it. The similarity column is unchanged and still reports resemblance, not the ordering signal.",
+  "hybridRevertedNote": "A supervised model rank-averaged with group fusion was tried as the ordering signal and reverted. It beat fusion on compounds measured and found weak, and lost to it on this clinical library, which is the population actually screened. Ordering is group fusion alone.",
   "methodNote": "Group fusion scores each candidate against the ligand co-crystallised in the staged structure together with ligands already measured as potent against the same protein, and keeps the best match. It is 2D fingerprint similarity, not docking: it says a molecule resembles things known to bind this target, never that it binds.",
   "limitationNote": "Fusion only helps where chemistry already exists. It used 16.1 reference ligands per target on the benchmark panel against the single-reference ranker's one, so it performs best on well-studied targets and falls back to the single reference where nothing is known. Ranking quality therefore tracks how much work a target has already had.",
   "measuredNegativesNote": "Against compounds that were tested against these targets and found weak, rather than decoys drawn from an unrelated library, the same ranker scores 0.5763 against 0.5498 for the single reference, a difference of +0.0265 that is NOT statistically demonstrated on that panel. A real screening library looks more like the second case than the first, so treat the larger figure as the ceiling rather than the expectation."

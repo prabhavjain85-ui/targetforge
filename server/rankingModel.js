@@ -9,7 +9,22 @@
  * (pChEMBL < 5). Only the weights ship; no training data and no fitting happens
  * in a request.
  *
- * WHY IT IS COMBINED WITH FUSION RATHER THAN REPLACING IT
+ * NOT WIRED INTO RANKING. READ THIS BEFORE REINSTATING IT.
+ *
+ * This was briefly the ordering signal and was reverted. On measured weak
+ * binders (Task 18) the hybrid beat group fusion by +0.0519 ROC-AUC at p_holm
+ * 0.0027. On the clinical library the app actually screens (Task 19) it LOST to
+ * fusion by -0.0245 [-0.0493, -0.0003] at p_holm 0.0476, better on only 7 of 16
+ * targets, and the supervised half alone lost by -0.0967. The models are fitted
+ * on ChEMBL research compounds; a similarity transfers to a library of drugs and
+ * 834 fitted weights do not.
+ *
+ * The code and the model pack are kept so the question stays measurable by
+ * benchmark/docking/scripts/task19_clinical_library_screen.mjs. Nothing in a
+ * request path calls it. Anything that reinstates it should beat fusion on the
+ * clinical library first, not only on a benchmark panel.
+ *
+ * WHY IT WAS COMBINED WITH FUSION RATHER THAN REPLACING IT
  *
  * On Task 18's 29 clean targets - measured weak binders, scaffold split, no
  * property matching - the hybrid of this model with group fusion scored +0.0519

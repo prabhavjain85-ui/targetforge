@@ -842,7 +842,6 @@ function scoreOne(candidate, protein = null) {
     expectedMoA,
     candidateMoA,
     structuralSimilarity: similarity,
-    structuralSimilarityHybrid: num(candidate.structuralSimilarityHybrid),
     similarityApplied,
   };
 }
@@ -933,24 +932,12 @@ function rankCandidatesLocal(candidates, protein = null, options = {}) {
   const simOf = (row) => (Number.isFinite(row.structuralSimilarity) ? row.structuralSimilarity : null);
   const haveSimilarity = scored.some((row) => simOf(row) !== null);
 
-  // Where a supervised model shipped for this target, the ranking signal is the
-  // rank-average of that model with group fusion rather than fusion alone. On
-  // Task 18's 29 clean targets that hybrid was +0.0519 ROC-AUC against fusion at
-  // p_holm 0.0027, one of two configurations to survive Holm correction there;
-  // the model alone scored higher but varied twice as much and did not survive.
-  // The displayed similarity column is untouched and stays a real Tanimoto.
-  const hybridOf = (row) =>
-    Number.isFinite(row.structuralSimilarityHybrid) ? row.structuralSimilarityHybrid : null;
-  const haveHybrid = scored.some((row) => hybridOf(row) !== null);
-
+  // Ordering is group fusion alone. A supervised model rank-averaged with fusion
+  // was tried and reverted: it won against fusion on measured weak binders
+  // (Task 18) and LOST on the clinical library this app actually screens
+  // (Task 19, -0.0245 ROC-AUC, p_holm 0.0476, better on 7 of 16 targets). The
+  // model is still built and still measurable; it just does not order anything.
   scored.sort((a, b) => {
-    if (haveHybrid) {
-      const hA = hybridOf(a);
-      const hB = hybridOf(b);
-      // A row the model could not score falls through to the similarity
-      // comparison rather than being pushed to the bottom.
-      if (hA !== null && hB !== null && hB !== hA) return hB - hA;
-    }
     if (haveSimilarity) {
       const simA = simOf(a) ?? -1;
       const simB = simOf(b) ?? -1;
