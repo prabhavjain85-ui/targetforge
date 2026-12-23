@@ -1,6 +1,6 @@
 # Task 19 — The Shipped Ranker on the Library It Actually Screens
 
-Generated 2026-12-23T07:28:14.326Z by `benchmark/docking/scripts/task19_clinical_library_screen.mjs`.
+Generated 2026-12-23T09:23:50.751Z by `benchmark/docking/scripts/task19_clinical_library_screen.mjs`.
 
 ## Why
 
@@ -8,21 +8,21 @@ Every figure behind the shipped ranker was measured on ChEMBL compounds. The lib
 
 ## Result
 
-16 targets with at least 5 held-out clinical positives.
+56 targets with at least 5 held-out clinical positives.
 
 | ranker | ROC-AUC | 95% CI | BEDROC(20) | EF@1% | EF@5% |
 |---|---:|---|---:|---:|---:|
-| single reference | **0.6881** | [0.580, 0.791] | 0.2776 | 15.67 | 6.24 |
-| group fusion | **0.9357** | [0.899, 0.967] | 0.7329 | 65.69 | 15.76 |
-| supervised model | **0.8389** | [0.779, 0.897] | 0.5465 | 41.97 | 12.01 |
-| hybrid (shipped) | **0.9112** | [0.872, 0.948] | 0.6626 | 55.99 | 14.46 |
+| single reference (18 targets) | **0.7440** | [0.656, 0.826] | 0.3515 | 25.15 | 7.52 |
+| group fusion | **0.9411** | [0.919, 0.958] | 0.7293 | 63.68 | 15.60 |
+| supervised model | **0.7960** | [0.758, 0.832] | 0.4520 | 34.14 | 9.88 |
+| hybrid (shipped) | **0.8948** | [0.870, 0.917] | 0.6017 | 47.43 | 13.12 |
 
 | comparison | Δ ROC-AUC | 95% CI | p_holm | |
 |---|---:|---|---:|---|
-| hybrid vs fusion | -0.0245 | [-0.0493, -0.0003] | 0.0476 | not demonstrated |
-| hybrid vs single | +0.2231 | [+0.1334, +0.3154] | 0.0004 | demonstrated |
-| fusion vs single | +0.2476 | [+0.1539, +0.3459] | 0.0004 | demonstrated |
-| model vs fusion | -0.0967 | [-0.1443, -0.0506] | 0.0004 | not demonstrated |
+| hybrid vs fusion (56) | -0.0462 | [-0.0624, -0.0314] | 0.0004 | the reverse is demonstrated |
+| hybrid vs single (18) | +0.1674 | [+0.0847, +0.2539] | 0.0004 | demonstrated |
+| fusion vs single (18) | +0.2029 | [+0.1210, +0.2933] | 0.0004 | demonstrated |
+| model vs fusion (56) | -0.1450 | [-0.1801, -0.1117] | 0.0004 | the reverse is demonstrated |
 
 ## How positives and negatives were defined
 
@@ -34,9 +34,10 @@ Every figure behind the shipped ranker was measured on ChEMBL compounds. The lib
 
 EF@1% is meaningful here: 1% of 9409 compounds is 94, against 0.68 on the benchmark panels where the metric had to be discarded.
 
-## 44 targets skipped
+## 151 targets skipped
 
-- 44 — N library positives, need N
+- 140 — N library positives, need N
+- 11 — after removing library compounds: N actives, N weak binders
 
 ## Reproducing
 

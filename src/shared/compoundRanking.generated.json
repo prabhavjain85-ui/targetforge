@@ -24,19 +24,21 @@
     "n_worsened": 13
   },
   "clinicalLibrary": {
-    "n_targets": 16,
+    "n_targets": 56,
     "n_compounds": 9409,
-    "singleReference_roc_auc": 0.6881,
-    "groupFusion_roc_auc": 0.9357,
-    "groupFusion_ef_1pct": 65.6921,
-    "singleReference_ef_1pct": 15.6657,
-    "delta_roc_auc": 0.2476,
-    "ci_low": 0.1539,
-    "ci_high": 0.3459,
+    "singleReference_roc_auc": 0.744,
+    "singleReference_n_targets": 18,
+    "groupFusion_roc_auc": 0.9411,
+    "groupFusion_n_targets": 56,
+    "groupFusion_ef_1pct": 63.683,
+    "singleReference_ef_1pct": 25.1461,
+    "delta_roc_auc": 0.2029,
+    "ci_low": 0.121,
+    "ci_high": 0.2933,
     "p_holm": 0.0004,
     "demonstrated": true,
-    "n_improved": 15,
-    "n_targets_compared": 16
+    "n_improved": 17,
+    "n_targets_compared": 18
   },
   "hybrid": {
     "roc_auc": 0.6282,
