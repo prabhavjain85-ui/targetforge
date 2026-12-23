@@ -37,15 +37,19 @@ function leadReason(row) {
  */
 function SimilarityModeNote({ mode }) {
   if (!mode || !mode.available) return null;
-  const fused = mode.mode === "group_fusion";
+  const hybrid = mode.mode === "hybrid_model_plus_fusion";
+  const fused = hybrid || mode.mode === "group_fusion";
   const b = compoundRanking.benchmark;
   const mn = compoundRanking.measuredNegatives;
+  const hy = compoundRanking.hybrid;
   return (
     <div className="similarity-mode-note">
       <strong>
-        {fused
-          ? `Ranked against ${mode.referenceCount} reference ligands`
-          : "Ranked against the one co-crystal ligand"}
+        {hybrid
+          ? `Ranked by a model fitted for ${mode.geneSymbol}, combined with ${mode.referenceCount} reference ligands`
+          : fused
+            ? `Ranked against ${mode.referenceCount} reference ligands`
+            : "Ranked against the one co-crystal ligand"}
       </strong>
       {fused ? (
         <>
@@ -54,17 +58,38 @@ function SimilarityModeNote({ mode }) {
           {mode.knownLigandCount} already measured as potent against {mode.geneSymbol}. Each
           compound keeps its best match of the set.{" "}
           <span className="muted">
-            Against compounds measured against these targets and found weak, this scored{" "}
-            {mn.groupFusion_roc_auc.toFixed(4)} mean ROC-AUC on {mn.n_targets} targets against{" "}
-            {mn.singleReference_roc_auc.toFixed(4)} for the single-reference ranker — a
-            difference of {mn.delta_roc_auc >= 0 ? "+" : ""}
-            {mn.delta_roc_auc.toFixed(4)} that is{" "}
-            <strong>{mn.demonstrated ? "demonstrated" : "not demonstrated"}</strong>. Against
-            property-matched decoys from an unrelated library it reached{" "}
-            {compoundRanking.groupFusion.roc_auc.toFixed(4)} against{" "}
-            {compoundRanking.singleReference.roc_auc.toFixed(4)} on {b.n_targets} targets;
-            treat that as the ceiling rather than the expectation, since a real library
-            looks more like the first case.
+            {hybrid ? (
+              <>
+                On {mn.n_targets} targets scored against compounds measured and found weak,
+                this combination reached {hy.roc_auc.toFixed(4)} mean ROC-AUC. Against group
+                fusion alone that is {hy.vsFusion.delta >= 0 ? "+" : ""}
+                {hy.vsFusion.delta.toFixed(4)} and{" "}
+                <strong>
+                  {hy.vsFusion.demonstrated ? "demonstrated" : "not demonstrated"}
+                </strong>
+                ; against ranking by the co-crystal ligand alone it is{" "}
+                {hy.vsSingleReference.delta >= 0 ? "+" : ""}
+                {hy.vsSingleReference.delta.toFixed(4)} and{" "}
+                <strong>
+                  {hy.vsSingleReference.demonstrated ? "demonstrated" : "not demonstrated"}
+                </strong>
+                . The model was fitted on {mode.modelActives} known actives against{" "}
+                {mode.modelNegatives} measured weak binders for this target.
+              </>
+            ) : (
+              <>
+                Against compounds measured against these targets and found weak, this
+                scored {mn.groupFusion_roc_auc.toFixed(4)} mean ROC-AUC on {mn.n_targets}{" "}
+                targets against {mn.singleReference_roc_auc.toFixed(4)} for the
+                single-reference ranker — a difference of{" "}
+                {mn.delta_roc_auc >= 0 ? "+" : ""}
+                {mn.delta_roc_auc.toFixed(4)} that is{" "}
+                <strong>{mn.demonstrated ? "demonstrated" : "not demonstrated"}</strong>.
+                Against property-matched decoys from an unrelated library it reached{" "}
+                {compoundRanking.groupFusion.roc_auc.toFixed(4)} on {b.n_targets} targets;
+                treat that as the ceiling rather than the expectation.
+              </>
+            )}
           </span>
           {mode.knownLigandMatches > 0 ? (
             <div className="muted">
@@ -189,7 +214,8 @@ export default function LibraryScreenPanel({
                   <th>Compound</th>
                   <th>Score</th>
                   <th>
-                    {result.similarityMode?.mode === "group_fusion"
+                    {result.similarityMode?.mode === "group_fusion" ||
+                    result.similarityMode?.mode === "hybrid_model_plus_fusion"
                       ? "Best similarity to a known ligand"
                       : "Similarity to bound ligand"}
                   </th>
@@ -247,10 +273,13 @@ export default function LibraryScreenPanel({
 
           <div className="lipinski-note">
             heuristic-v2 is a drug-likeness and liability filter, not a binding or activity prediction (held-out ROC-AUC 0.523 against 0.520 for random).
-            {result.similarityMode?.mode === "group_fusion"
-              ? compoundRanking.methodNote
-              : "The similarity column is Morgan fingerprint (radius 2, 2048-bit) Tanimoto against the ligand co-crystallised in this structure — chemical resemblance only."}
-            {result.similarityMode?.mode === "group_fusion"
+            {result.similarityMode?.mode === "hybrid_model_plus_fusion"
+              ? compoundRanking.hybridNote
+              : result.similarityMode?.mode === "group_fusion"
+                ? compoundRanking.methodNote
+                : "The similarity column is Morgan fingerprint (radius 2, 2048-bit) Tanimoto against the ligand co-crystallised in this structure — chemical resemblance only."}
+            {result.similarityMode?.mode === "group_fusion" ||
+            result.similarityMode?.mode === "hybrid_model_plus_fusion"
               ? ` ${compoundRanking.limitationNote}`
               : ""}
             {result.library?.generatedAt

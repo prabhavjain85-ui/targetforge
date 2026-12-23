@@ -559,6 +559,45 @@ export function buildCompoundRanking(task16, task18) {
       n_improved: paired.n_improved,
       n_worsened: paired.n_worsened,
     },
+    // The hybrid is what the app now orders by where a model shipped for the
+    // target. Both comparisons are carried: against fusion, which is what it
+    // replaces and where it is demonstrated, and against the single-reference
+    // ranker, where it is not.
+    hybrid: (() => {
+      const vsFusion = (task18.comparisons["roc_auc__vs__ref_fusion_max__morgan_r2_8192"] || {})
+        .tests || [];
+      const vsSingle = (task18.comparisons["roc_auc__vs__ref_single__morgan_r2_2048"] || {})
+        .tests || [];
+      const key = "hybrid_logistic_plus_fusion";
+      const hf = vsFusion.find((t) => t.name === key);
+      const hs = vsSingle.find((t) => t.name === key);
+      const row = m[key];
+      if (!hf || !hs || !row) {
+        throw new Error(
+          "buildCompoundRanking needs the hybrid_logistic_plus_fusion result from " +
+            "Task 18, compared against both the fusion bar and the single-reference " +
+            "ranker. The app orders by that configuration, so its figures may not be " +
+            "missing from what the interface reports."
+        );
+      }
+      return {
+        roc_auc: row.roc_auc.mean,
+        vsFusion: {
+          delta: hf.delta,
+          ci_low: hf.ci_low,
+          ci_high: hf.ci_high,
+          p_holm: hf.p_holm,
+          demonstrated: Boolean(hf.survives_holm_05 && hf.delta > 0),
+        },
+        vsSingleReference: {
+          delta: hs.delta,
+          ci_low: hs.ci_low,
+          ci_high: hs.ci_high,
+          p_holm: hs.p_holm,
+          demonstrated: Boolean(hs.survives_holm_05 && hs.delta > 0),
+        },
+      };
+    })(),
     measuredNegatives: {
       n_targets: task18.n_targets_evaluated,
       singleReference_roc_auc: mSingle.roc_auc.mean,
@@ -568,6 +607,15 @@ export function buildCompoundRanking(task16, task18) {
       demonstrated: Boolean(mDelta && mDelta.survives_holm_05 && mDelta.delta > 0),
       control_roc_auc: mControl.roc_auc_mean,
     },
+    hybridNote:
+      "Where a model shipped for the staged target, candidates are ordered by the " +
+      "rank-average of that model with group fusion. The model is an L2 logistic " +
+      "regression fitted offline on the target's known actives against compounds " +
+      "measured against the same target and found weak. On the measured-negative " +
+      "panel this beat fusion alone by a margin that survived multiplicity " +
+      "correction; against the original single-reference ranker the same comparison " +
+      "did not survive it. The similarity column is unchanged and still reports " +
+      "resemblance, not the ordering signal.",
     methodNote:
       "Group fusion scores each candidate against the ligand co-crystallised in the " +
       "staged structure together with ligands already measured as potent against the " +
