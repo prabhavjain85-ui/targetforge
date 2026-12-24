@@ -83,6 +83,15 @@ const REF_PACK = path.join(ROOT, "server", "data", "reference-ligands.json.gz");
  * in the NEGATIVE set, penalising any ranker that correctly surfaced them.
  */
 const LIBRARY_ACTIVES = path.join(DOCKING_DIR, "data", "library_actives_complete.json.gz");
+/**
+ * Library compounds MEASURED AND FOUND INACTIVE against each target.
+ *
+ * The main evaluation's negatives are "no recorded potent activity", which
+ * includes compounds nobody tested. These were put in front of the target and
+ * did not bind, so scoring against them answers the question a user actually
+ * has. Expect lower numbers: it is a harder test, not a kinder one.
+ */
+const LIBRARY_INACTIVES = path.join(DOCKING_DIR, "data", "library_inactives_measured.json.gz");
 const OUT_JSON = path.join(DOCKING_DIR, "results", "task19_clinical_library_screen.json");
 const OUT_MD = path.join(DOCKING_DIR, "TASK19_CLINICAL_LIBRARY.md");
 
@@ -185,6 +194,10 @@ async function main() {
     ? readGz(LIBRARY_ACTIVES).pool || {}
     : {};
   const haveComplete = Object.keys(completeActives).length > 0;
+  const measuredInactives = fs.existsSync(LIBRARY_INACTIVES)
+    ? readGz(LIBRARY_INACTIVES).pool || {}
+    : {};
+  const haveInactives = Object.keys(measuredInactives).length > 0;
   const packWeak = fs.existsSync(PACK_WEAK) ? readGz(PACK_WEAK).pool || {} : {};
   const wholeBatch = Object.keys(packActives).length > 0;
 
@@ -325,6 +338,29 @@ async function main() {
     const hybridScores = rankAverage([modelScores.map((v) => (v === null ? -1e9 : v)), fusionScores]);
 
     const metricsFor = (scores) => evaluateRankerMetrics(labels, scores, { nBoot: 200, seed: SEED });
+
+    // Measured-negative evaluation: keep only compounds with a definite call in
+    // either direction, so every untested compound drops out instead of being
+    // scored as a negative the ranker is penalised for surfacing.
+    const inactiveIds = new Set(
+      (measuredInactives[sym] || []).map((x) => String(x).toUpperCase())
+    );
+    const definiteIdx = [];
+    for (let i = 0; i < libIds.length; i += 1) {
+      const id = libIds[i];
+      if (!id) continue;
+      if (activeIds.has(id) || inactiveIds.has(id)) definiteIdx.push(i);
+    }
+    const definiteLabels = definiteIdx.map((i) => labels[i]);
+    const nMeasuredNeg = definiteLabels.filter((x) => x === 0).length;
+    const nMeasuredPos = definiteLabels.length - nMeasuredNeg;
+    const metricsMeasured = (scores) => {
+      if (nMeasuredPos < 3 || nMeasuredNeg < 5) return null;
+      return evaluateRankerMetrics(definiteLabels, definiteIdx.map((i) => scores[i]), {
+        nBoot: 200,
+        seed: SEED,
+      });
+    };
     perTarget.push({
       target_id: t.key,
       gene_symbol: sym,
@@ -339,6 +375,17 @@ async function main() {
       group_fusion: metricsFor(fusionScores),
       supervised_model: metricsFor(modelScores.map((v) => (v === null ? -1e9 : v))),
       hybrid: metricsFor(hybridScores),
+      measured_negatives: {
+        n_compounds: definiteIdx.length,
+        n_positives: nMeasuredPos,
+        n_negatives: nMeasuredNeg,
+        single_reference: singleScores ? metricsMeasured(singleScores) : null,
+        group_fusion: metricsMeasured(fusionScores),
+        supervised_model: metricsMeasured(
+          modelScores.map((v) => (v === null ? -1e9 : v))
+        ),
+        hybrid: metricsMeasured(hybridScores),
+      },
     });
     const last = perTarget.at(-1);
     const show = (block) =>
@@ -382,6 +429,36 @@ async function main() {
     }
     summary[r] = e;
   }
+
+  const measuredSummary = (() => {
+    const out = { available: haveInactives };
+    if (!haveInactives) return out;
+    const usable = perTarget.filter((t) => t.measured_negatives?.group_fusion);
+    out.n_targets = usable.length;
+    out.median_negatives = usable.length
+      ? median(usable.map((t) => t.measured_negatives.n_negatives))
+      : null;
+    for (const r of RANKERS) {
+      const v = usable
+        .map((t) => t.measured_negatives[r]?.roc_auc)
+        .filter(Number.isFinite);
+      out[r] = v.length
+        ? { n: v.length, roc_auc_mean: Number(mean(v).toFixed(4)) }
+        : { n: 0, roc_auc_mean: null };
+    }
+    const diffs = usable
+      .map((t) =>
+        Number.isFinite(t.measured_negatives.group_fusion?.roc_auc) &&
+        Number.isFinite(t.measured_negatives.single_reference?.roc_auc)
+          ? t.measured_negatives.group_fusion.roc_auc -
+            t.measured_negatives.single_reference.roc_auc
+          : null
+      )
+      .filter((x) => x !== null);
+    out.fusion_vs_single =
+      diffs.length >= 3 ? { n_targets: diffs.length, ...pairedCi(diffs) } : null;
+    return out;
+  })();
 
   const comparisons = {};
   for (const [label, base, other] of [
@@ -456,6 +533,7 @@ async function main() {
     n_skipped: Object.keys(skipped).length,
     skipped,
     summary,
+    measured_negative_evaluation: measuredSummary,
     comparisons,
     per_target: perTarget,
   };

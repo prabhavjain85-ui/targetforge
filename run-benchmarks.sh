@@ -82,6 +82,10 @@ NODE_HARNESSES=(
   # Completes each target's active list so known actives are not scored as
   # negatives. Must run before the clinical-library screen.
   "fetch_library_actives.mjs"
+  # Library compounds measured and found inactive per target, so the screen can
+  # score against tested negatives instead of counting untested compounds against
+  # the ranker. Runs after the actives scan, before the screen.
+  "fetch_library_inactives.mjs"
   "task19_clinical_library_screen.mjs"
   # Measures whether Morgan/Tanimoto ranks fragment-sized compounds as well as
   # drug-sized ones. Reads the Task 16 panel; builds nothing.

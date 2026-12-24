@@ -40,6 +40,7 @@ function SimilarityModeNote({ mode }) {
   if (!mode || !mode.available) return null;
   const fused = mode.mode === "group_fusion";
   const cl = compoundRanking.clinicalLibrary;
+  const mi = compoundRanking.measuredInactives;
   const mn = compoundRanking.measuredNegatives;
   return (
     <div className="similarity-mode-note">
@@ -56,17 +57,20 @@ function SimilarityModeNote({ mode }) {
           compound keeps its best match of the set.{" "}
           <span className="muted">
             <>
-                Screening this library of {cl.n_compounds.toLocaleString()} compounds with known
-                drugs held out, this scored {cl.groupFusion_roc_auc.toFixed(4)} mean ROC-AUC
-                across {cl.groupFusion_n_targets} targets, placing known actives in the top 1%
-                at {cl.groupFusion_ef_1pct.toFixed(0)}× the base rate. On the{" "}
-                {cl.n_targets_compared} of those with a staged structure to compare against,
-                ranking by the co-crystal ligand alone scores{" "}
-                {cl.singleReference_roc_auc.toFixed(4)} — a paired difference of{" "}
-                {cl.delta_roc_auc >= 0 ? "+" : ""}
-                {cl.delta_roc_auc.toFixed(4)} that is{" "}
-                <strong>{cl.demonstrated ? "demonstrated" : "not demonstrated"}</strong>,
-                better on {cl.n_improved} of {cl.n_targets_compared}.
+                Scored against library compounds that were tested against these targets
+                and found inactive — a median of {mi.median_negatives_per_target} such
+                compounds across {mi.n_targets} targets — this reached{" "}
+                {mi.groupFusion_roc_auc.toFixed(4)} mean ROC-AUC. On the{" "}
+                {mi.n_compared} targets with a staged structure to compare against, ranking
+                by the co-crystal ligand alone scores {mi.singleReference_roc_auc.toFixed(4)}
+                — a paired difference of {mi.delta_roc_auc >= 0 ? "+" : ""}
+                {mi.delta_roc_auc.toFixed(4)} [{mi.ci_low.toFixed(4)}, {mi.ci_high.toFixed(4)}]
+                that is{" "}
+                <strong>{mi.demonstrated ? "demonstrated" : "not demonstrated"}</strong>.{" "}
+                Counting every compound with no activity record as a negative instead —
+                which includes compounds nobody tested — raises the same figure to{" "}
+                {cl.groupFusion_roc_auc.toFixed(4)} and EF@1% to{" "}
+                {cl.groupFusion_ef_1pct.toFixed(0)}×; treat those as the ceiling.
                 On the harder test of telling potent compounds from ones measured and found
                 weak, the same ranker is {mn.groupFusion_roc_auc.toFixed(4)} against{" "}
                 {mn.singleReference_roc_auc.toFixed(4)}, a difference that is{" "}
