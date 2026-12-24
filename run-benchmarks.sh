@@ -79,6 +79,9 @@ NODE_HARNESSES=(
   # clinical-library screen can cover the whole batch rather than 16 targets.
   # Must run before that screen.
   "fetch_pack_actives_extended.mjs"
+  # Completes each target's active list so known actives are not scored as
+  # negatives. Must run before the clinical-library screen.
+  "fetch_library_actives.mjs"
   "task19_clinical_library_screen.mjs"
   # Measures whether Morgan/Tanimoto ranks fragment-sized compounds as well as
   # drug-sized ones. Reads the Task 16 panel; builds nothing.

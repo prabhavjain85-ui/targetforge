@@ -1,6 +1,6 @@
 # Task 19 — The Shipped Ranker on the Library It Actually Screens
 
-Generated 2026-12-23T09:23:50.751Z by `benchmark/docking/scripts/task19_clinical_library_screen.mjs`.
+Generated 2026-12-24T04:58:10.593Z by `benchmark/docking/scripts/task19_clinical_library_screen.mjs`.
 
 ## Why
 
@@ -12,23 +12,23 @@ Every figure behind the shipped ranker was measured on ChEMBL compounds. The lib
 
 | ranker | ROC-AUC | 95% CI | BEDROC(20) | EF@1% | EF@5% |
 |---|---:|---|---:|---:|---:|
-| single reference (18 targets) | **0.7440** | [0.656, 0.826] | 0.3515 | 25.15 | 7.52 |
-| group fusion | **0.9411** | [0.919, 0.958] | 0.7293 | 63.68 | 15.60 |
-| supervised model | **0.7960** | [0.758, 0.832] | 0.4520 | 34.14 | 9.88 |
-| hybrid (shipped) | **0.8948** | [0.870, 0.917] | 0.6017 | 47.43 | 13.12 |
+| single reference (18 targets) | **0.6920** | [0.615, 0.766] | 0.2655 | 15.73 | 5.54 |
+| group fusion | **0.8625** | [0.839, 0.884] | 0.5305 | 37.23 | 11.45 |
+| supervised model | **0.7035** | [0.667, 0.739] | 0.3215 | 19.79 | 6.99 |
+| hybrid (shipped) | **0.8115** | [0.785, 0.837] | 0.4335 | 29.30 | 9.44 |
 
 | comparison | Δ ROC-AUC | 95% CI | p_holm | |
 |---|---:|---|---:|---|
-| hybrid vs fusion (56) | -0.0462 | [-0.0624, -0.0314] | 0.0004 | the reverse is demonstrated |
-| hybrid vs single (18) | +0.1674 | [+0.0847, +0.2539] | 0.0004 | demonstrated |
-| fusion vs single (18) | +0.2029 | [+0.1210, +0.2933] | 0.0004 | demonstrated |
-| model vs fusion (56) | -0.1450 | [-0.1801, -0.1117] | 0.0004 | the reverse is demonstrated |
+| hybrid vs fusion (56) | -0.0509 | [-0.0678, -0.0351] | 0.0004 | the reverse is demonstrated |
+| hybrid vs single (18) | +0.1346 | [+0.0588, +0.2102] | 0.0004 | demonstrated |
+| fusion vs single (18) | +0.1698 | [+0.1061, +0.2392] | 0.0004 | demonstrated |
+| model vs fusion (56) | -0.1590 | [-0.1942, -0.1259] | 0.0004 | the reverse is demonstrated |
 
 ## How positives and negatives were defined
 
-**Positives:** library compounds ChEMBL records at pChEMBL >= 6 against the target
+**Positives:** library compounds ChEMBL records at pChEMBL >= 6 against the target, from a COMPLETE paginated scan of that target's activities
 
-**Negatives:** every other library compound. Some were never tested against the target, so a few are false negatives; absolute figures are therefore a floor rather than a point estimate. This is the situation a user screening a library is in.
+**Negatives:** every library compound with no recorded potent activity against the target. Known actives are no longer among them. They are still not MEASURED inactives: a compound with no record may never have been tested against this target, so absolute figures remain a floor.
 
 **Hold-out:** every compound present in the library is removed from the model's training data and the model refitted, so no positive was trained on. Reference ligands for fusion are likewise the training actives only.
 

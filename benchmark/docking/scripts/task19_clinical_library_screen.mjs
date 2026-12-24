@@ -74,6 +74,15 @@ const WEAK_POOL = path.join(DOCKING_DIR, "data", "chembl_60_targets_weak_binder_
 const PACK_ACTIVES = path.join(DOCKING_DIR, "data", "pack_actives_extended.json.gz");
 const PACK_WEAK = path.join(DOCKING_DIR, "data", "pack_weak_binders.json.gz");
 const REF_PACK = path.join(ROOT, "server", "data", "reference-ligands.json.gz");
+/**
+ * The COMPLETE set of library compounds ChEMBL records as potent per target.
+ *
+ * The extended pool caps at the 160 most potent ligands, and EVERY screened
+ * target is capped - the median has 2,628 recorded actives, the worst 22,422.
+ * Taking positives from that cap left roughly 2,400 recorded actives per target
+ * in the NEGATIVE set, penalising any ranker that correctly surfaced them.
+ */
+const LIBRARY_ACTIVES = path.join(DOCKING_DIR, "data", "library_actives_complete.json.gz");
 const OUT_JSON = path.join(DOCKING_DIR, "results", "task19_clinical_library_screen.json");
 const OUT_MD = path.join(DOCKING_DIR, "TASK19_CLINICAL_LIBRARY.md");
 
@@ -172,6 +181,10 @@ async function main() {
   const readGz = (p) =>
     JSON.parse(zlib.gunzipSync(fs.readFileSync(p)).toString("utf8"));
   const packActives = fs.existsSync(PACK_ACTIVES) ? readGz(PACK_ACTIVES).pool || {} : {};
+  const completeActives = fs.existsSync(LIBRARY_ACTIVES)
+    ? readGz(LIBRARY_ACTIVES).pool || {}
+    : {};
+  const haveComplete = Object.keys(completeActives).length > 0;
   const packWeak = fs.existsSync(PACK_WEAK) ? readGz(PACK_WEAK).pool || {} : {};
   const wholeBatch = Object.keys(packActives).length > 0;
 
@@ -245,8 +258,18 @@ async function main() {
       continue;
     }
 
-    const activeIds = new Set(poolActives.map((c) => String(c.molecule_chembl_id).toUpperCase()));
+    // Positives come from the complete scan where it exists, falling back to the
+    // capped pool so this still runs before that fetch. Everything the complete
+    // scan adds was previously scored as a negative.
+    const cappedIds = new Set(
+      poolActives.map((c) => String(c.molecule_chembl_id).toUpperCase())
+    );
+    const completeIds = new Set(
+      (completeActives[sym] || []).map((x) => String(x).toUpperCase())
+    );
+    const activeIds = completeIds.size ? new Set([...cappedIds, ...completeIds]) : cappedIds;
     const labels = libIds.map((id) => (id && activeIds.has(id) ? 1 : 0));
+    const nFromCap = libIds.filter((id) => id && cappedIds.has(id)).length;
     const nPos = labels.filter((x) => x === 1).length;
     if (nPos < MIN_LIBRARY_POSITIVES) {
       skipped[sym] = `${nPos} library positives, need ${MIN_LIBRARY_POSITIVES}`;
@@ -306,6 +329,8 @@ async function main() {
       target_id: t.key,
       gene_symbol: sym,
       n_library_positives: nPos,
+      n_positives_from_capped_pool: nFromCap,
+      n_positives_added_by_complete_scan: nPos - nFromCap,
       n_train_actives: actFps.length,
       n_train_negatives: negFps.length,
       lambda: pick.lambda,
@@ -398,11 +423,26 @@ async function main() {
       n_fingerprinted: libFps.filter(Boolean).length,
     },
     design: {
-      positives: "library compounds ChEMBL records at pChEMBL >= 6 against the target",
+      positives:
+        "library compounds ChEMBL records at pChEMBL >= 6 against the target, from " +
+        (haveComplete
+          ? "a COMPLETE paginated scan of that target's activities"
+          : "the 160-deep extended pool; the complete scan is absent from this build"),
+      positives_fix: haveComplete
+        ? "Earlier runs took positives from the 160-deep pool while every target has " +
+          "far more recorded actives, so thousands of known actives per target were " +
+          "scored as negatives. They are now positives."
+        : "Not applied: run fetch_library_actives.mjs.",
       negatives:
-        "every other library compound. Some were never tested against the target, so a " +
-        "few are false negatives; absolute figures are therefore a floor rather than a " +
-        "point estimate. This is the situation a user screening a library is in.",
+        "every library compound with no recorded potent activity against the target. " +
+        "Known actives are no longer among them. They are still not MEASURED " +
+        "inactives: a compound with no record may never have been tested against this " +
+        "target, so absolute figures remain a floor.",
+      negatives_limit:
+        "Restricting negatives to library compounds measured and found weak was tried " +
+        "and is not viable: the clinical library holds a mean of 3.6 such compounds " +
+        "per target and several have none, so a per-target AUC over roughly 8 " +
+        "positives and 3 negatives would be noise. Reported rather than worked around.",
       holdout:
         "every compound present in the library is removed from the model's training data " +
         "and the model refitted, so no positive was trained on. Reference ligands for " +
