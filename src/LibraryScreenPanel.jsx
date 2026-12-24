@@ -134,6 +134,16 @@ function FragmentModeNote({ mode }) {
       </div>
       <div className="muted">
         <strong>Not validated:</strong> {fragmentEvidence.validationGap}
+        {fragmentEvidence.retrospective ? (
+          <>
+            {" "}Measured on {fragmentEvidence.retrospective.nTargets} targets with{" "}
+            {fragmentEvidence.retrospective.nPositives} fragments crystallised after{" "}
+            {fragmentEvidence.retrospective.cutoff}: this ranking scored{" "}
+            {fragmentEvidence.retrospective.shippedRankingRocAuc.toFixed(4)} ROC-AUC against{" "}
+            {fragmentEvidence.retrospective.randomControlRocAuc.toFixed(4)} for a random
+            control.
+          </>
+        ) : null}
       </div>
     </div>
   );

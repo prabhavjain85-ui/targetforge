@@ -121,6 +121,18 @@ const TASK16_RANKING = path.join(
  * drug-sized molecules. The fragment library ships behind that ranker, so the
  * interface states the answer instead of leaving the assumption untested.
  */
+/**
+ * Task 22 is the fragment-specific retrospective. Until it existed the
+ * interface could only say "not validated"; now it can say what the validation
+ * found, which is that nothing beat a random control.
+ */
+const TASK22_FRAGMENTS = path.join(
+  repoRoot,
+  "benchmark",
+  "docking",
+  "results",
+  "task22_fragment_retrospective.json"
+);
 const TASK20_FRAGMENTS = path.join(
   repoRoot,
   "benchmark",
@@ -715,7 +727,7 @@ export function buildCompoundRanking(task16, task18, task19) {
  * validation gap is stated rather than inferred: the 2021-2026 retrospective
  * validates target ranking and says nothing about fragment selection.
  */
-export function buildFragmentEvidence(task20) {
+export function buildFragmentEvidence(task20, task22) {
   const s = task20 && task20.summary;
   const sp = task20 && task20.fingerprint_sparsity;
   const p = s && s.paired_difference;
@@ -748,11 +760,44 @@ export function buildFragmentEvidence(task20) {
       drugSizedOnBitsMedian: sp.drug_sized_on_bits.median,
       verdict: s.verdict,
     },
+    retrospective: (() => {
+      if (!task22) return null;
+      const s = task22.tier_a_only;
+      const shipped = s && s.score_per_heavy_atom;
+      const fusion = s && s.group_fusion;
+      const random = s && s.random;
+      const vsRandom = s && s.vs_random && s.vs_random.score_per_heavy_atom;
+      if (!shipped || !random || !vsRandom) {
+        throw new Error(
+          "buildFragmentEvidence needs the Task 22 tier-A summary with the shipped " +
+            "ranking, the random control and their paired comparison. The interface " +
+            "reports whether fragment recovery was demonstrated and may not ship " +
+            "that claim unmeasured."
+        );
+      }
+      const anyBeatRandom = Object.values(s.vs_random).some(
+        (d) => d && !d.skipped && d.ci_low > 0
+      );
+      return {
+        nTargets: task22.n_targets,
+        nPositives: task22.total_positives,
+        cutoff: task22.cutoff,
+        shippedRankingRocAuc: shipped.roc_auc_mean,
+        groupFusionRocAuc: fusion ? fusion.roc_auc_mean : null,
+        randomControlRocAuc: random.roc_auc_mean,
+        shippedVsRandomDelta: vsRandom.delta,
+        shippedVsRandomCiLow: vsRandom.ci_low,
+        shippedVsRandomCiHigh: vsRandom.ci_high,
+        shippedVsRandomP: vsRandom.p_value,
+        anyRankerBeatRandom: anyBeatRandom,
+      };
+    })(),
     validationGap:
-      "The 2021-2026 retrospective in this repository validates TARGET ranking. No " +
-      "fragment-specific validation exists: the compound-ranking figures quoted " +
-      "elsewhere were measured on drug-sized molecules, and nothing here has been " +
-      "checked against fragment screening outcomes.",
+      "The 2021-2026 retrospective in this repository validates TARGET ranking, not " +
+      "fragment selection. A fragment-specific retrospective now exists and found no " +
+      "ranker that beat a random control at recovering fragments later crystallised " +
+      "with these targets. Treat fragment ordering as unvalidated: it reflects " +
+      "chemical resemblance and size normalisation, not demonstrated hit recovery.",
   };
 }
 
@@ -1260,9 +1305,14 @@ function main() {
   // The fragment library's interface copy may only claim what Task 20 measured.
   if (fs.existsSync(TASK20_FRAGMENTS)) {
     ok =
-      writeIfChanged(OUT_FRAGMENT_EVIDENCE, buildFragmentEvidence(readJson(TASK20_FRAGMENTS)), {
-        check,
-      }) && ok;
+      writeIfChanged(
+        OUT_FRAGMENT_EVIDENCE,
+        buildFragmentEvidence(
+          readJson(TASK20_FRAGMENTS),
+          fs.existsSync(TASK22_FRAGMENTS) ? readJson(TASK22_FRAGMENTS) : null
+        ),
+        { check }
+      ) && ok;
   } else {
     process.stderr.write(
       "[screen-assets] task20 fragment result absent; skipping " +

@@ -15,5 +15,18 @@
     "drugSizedOnBitsMedian": 53,
     "verdict": "No degradation demonstrated: the interval spans zero. The point estimate and the sparsity figures are still reported, and the panel is small."
   },
-  "validationGap": "The 2021-2026 retrospective in this repository validates TARGET ranking. No fragment-specific validation exists: the compound-ranking figures quoted elsewhere were measured on drug-sized molecules, and nothing here has been checked against fragment screening outcomes."
+  "retrospective": {
+    "nTargets": 8,
+    "nPositives": 107,
+    "cutoff": "2021-01-01",
+    "shippedRankingRocAuc": 0.5217,
+    "groupFusionRocAuc": 0.6055,
+    "randomControlRocAuc": 0.5465,
+    "shippedVsRandomDelta": -0.0248,
+    "shippedVsRandomCiLow": -0.1645,
+    "shippedVsRandomCiHigh": 0.1183,
+    "shippedVsRandomP": 0.71116,
+    "anyRankerBeatRandom": false
+  },
+  "validationGap": "The 2021-2026 retrospective in this repository validates TARGET ranking, not fragment selection. A fragment-specific retrospective now exists and found no ranker that beat a random control at recovering fragments later crystallised with these targets. Treat fragment ordering as unvalidated: it reflects chemical resemblance and size normalisation, not demonstrated hit recovery."
 }

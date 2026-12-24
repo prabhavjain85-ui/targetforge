@@ -1,0 +1,1374 @@
+{
+  "benchmark_id": "task22_fragment_retrospective",
+  "generated_at": "2026-12-23T11:22:13.549Z",
+  "generator": "benchmark/docking/scripts/task22_fragment_retrospective.mjs",
+  "cutoff": "2021-01-01",
+  "library": {
+    "path": "server/data/fragmentLibrary.json",
+    "n_compounds": 8323
+  },
+  "question": "Does the shipped pipeline rank fragments that were later crystallised with a target above fragments it has no evidence for? This is the fragment-specific validation the library shipped without.",
+  "design": {
+    "positives": "library fragments observed bound to the target in PDB entries released on or after 2021-01-01",
+    "negatives": "reported twice: against the whole library, and against tier A only. Positives are all tier A by construction, so the whole-library figure rewards any signal that merely separates PDB-derived from ChEMBL-derived chemistry. The tier-A-only figure is the one that isolates fragment recovery.",
+    "holdout": "by date, not by a split of our choosing. The staged structures are pre-2021 by construction, so a target's own co-crystal reference can never be one of its positives.",
+    "what_a_positive_is_not": "Observed bound is not progressed to a lead. This measures ranking of fragments someone later crystallised, not whether those fragments became anything.",
+    "reference_caveat": "Group fusion references include pack actives from ChEMBL, which carry no deposition date, so they are not date-filtered. The co-crystal reference is."
+  },
+  "n_targets": 8,
+  "n_skipped": 52,
+  "skipped": {
+    "ERBB2": "0 library fragments observed post-2021-01-01 across 30 entries, need 3",
+    "ABL1": "0 library fragments observed post-2021-01-01 across 19 entries, need 3",
+    "BRAF": "0 library fragments observed post-2021-01-01 across 52 entries, need 3",
+    "JAK2": "0 library fragments observed post-2021-01-01 across 75 entries, need 3",
+    "ADRB2": "1 library fragments observed post-2021-01-01 across 114 entries, need 3",
+    "PTGS2": "0 library fragments observed post-2021-01-01 across 0 entries, need 3",
+    "HMGCR": "0 library fragments observed post-2021-01-01 across 2 entries, need 3",
+    "DPP4": "0 library fragments observed post-2021-01-01 across 16 entries, need 3",
+    "HIV1PR": "no reviewed human UniProt accession (viral or non-human target)",
+    "MPRO": "no reviewed human UniProt accession (viral or non-human target)",
+    "PDE5A": "0 library fragments observed post-2021-01-01 across 13 entries, need 3",
+    "HDAC1": "0 library fragments observed post-2021-01-01 across 14 entries, need 3",
+    "ESR1": "1 library fragments observed post-2021-01-01 across 209 entries, need 3",
+    "F2": "2 library fragments observed post-2021-01-01 across 56 entries, need 3",
+    "JAK1": "0 library fragments observed post-2021-01-01 across 4 entries, need 3",
+    "DRD2": "0 library fragments observed post-2021-01-01 across 7 entries, need 3",
+    "HDAC6": "0 library fragments observed post-2021-01-01 across 5 entries, need 3",
+    "CA9": "0 library fragments observed post-2021-01-01 across 10 entries, need 3",
+    "SLC6A4": "2 library fragments observed post-2021-01-01 across 15 entries, need 3",
+    "BACE1": "0 library fragments observed post-2021-01-01 across 13 entries, need 3",
+    "JAK3": "1 library fragments observed post-2021-01-01 across 5 entries, need 3",
+    "CA1": "0 library fragments observed post-2021-01-01 across 21 entries, need 3",
+    "CA12": "0 library fragments observed post-2021-01-01 across 20 entries, need 3",
+    "DRD3": "1 library fragments observed post-2021-01-01 across 13 entries, need 3",
+    "HDAC3": "0 library fragments observed post-2021-01-01 across 0 entries, need 3",
+    "HDAC8": "0 library fragments observed post-2021-01-01 across 0 entries, need 3",
+    "HSD11B1": "0 library fragments observed post-2021-01-01 across 1 entries, need 3",
+    "KDR": "0 library fragments observed post-2021-01-01 across 0 entries, need 3",
+    "OPRK1": "1 library fragments observed post-2021-01-01 across 38 entries, need 3",
+    "ADORA1": "0 library fragments observed post-2021-01-01 across 2 entries, need 3",
+    "HDAC4": "0 library fragments observed post-2021-01-01 across 2 entries, need 3",
+    "PIK3CD": "0 library fragments observed post-2021-01-01 across 9 entries, need 3",
+    "F10": "0 library fragments observed post-2021-01-01 across 51 entries, need 3",
+    "PTGDR2": "0 library fragments observed post-2021-01-01 across 4 entries, need 3",
+    "OPRD1": "0 library fragments observed post-2021-01-01 across 13 entries, need 3",
+    "SYK": "0 library fragments observed post-2021-01-01 across 21 entries, need 3",
+    "CNR2": "0 library fragments observed post-2021-01-01 across 9 entries, need 3",
+    "HTR2C": "2 library fragments observed post-2021-01-01 across 6 entries, need 3",
+    "MAOB": "0 library fragments observed post-2021-01-01 across 10 entries, need 3",
+    "PIK3CG": "0 library fragments observed post-2021-01-01 across 10 entries, need 3",
+    "PARP1": "1 library fragments observed post-2021-01-01 across 38 entries, need 3",
+    "GRM5": "0 library fragments observed post-2021-01-01 across 19 entries, need 3",
+    "PIM2": "0 library fragments observed post-2021-01-01 across 0 entries, need 3",
+    "AR": "0 library fragments observed post-2021-01-01 across 13 entries, need 3",
+    "CYP19A1": "0 library fragments observed post-2021-01-01 across 0 entries, need 3",
+    "MET": "0 library fragments observed post-2021-01-01 across 36 entries, need 3",
+    "PPARG": "1 library fragments observed post-2021-01-01 across 152 entries, need 3",
+    "GSK3B": "0 library fragments observed post-2021-01-01 across 33 entries, need 3",
+    "MMP13": "0 library fragments observed post-2021-01-01 across 1 entries, need 3",
+    "S1PR1": "0 library fragments observed post-2021-01-01 across 19 entries, need 3",
+    "DRD4": "0 library fragments observed post-2021-01-01 across 0 entries, need 3",
+    "CCR2": "0 library fragments observed post-2021-01-01 across 2 entries, need 3"
+  },
+  "total_positives": 107,
+  "whole_library": {
+    "single_reference": {
+      "n": 8,
+      "roc_auc_mean": 0.5146,
+      "roc_auc_median": 0.464,
+      "roc_auc_sd": 0.215,
+      "ef_1pct_mean": 1.14
+    },
+    "group_fusion": {
+      "n": 8,
+      "roc_auc_mean": 0.6151,
+      "roc_auc_median": 0.5788,
+      "roc_auc_sd": 0.2261,
+      "ef_1pct_mean": 16.37
+    },
+    "heuristic_score": {
+      "n": 8,
+      "roc_auc_mean": 0.479,
+      "roc_auc_median": 0.5089,
+      "roc_auc_sd": 0.1608,
+      "ef_1pct_mean": 0.91
+    },
+    "score_per_heavy_atom": {
+      "n": 8,
+      "roc_auc_mean": 0.6087,
+      "roc_auc_median": 0.6227,
+      "roc_auc_sd": 0.1928,
+      "ef_1pct_mean": 5.4
+    },
+    "random": {
+      "n": 8,
+      "roc_auc_mean": 0.5465,
+      "roc_auc_median": 0.545,
+      "roc_auc_sd": 0.0893,
+      "ef_1pct_mean": 2.09
+    },
+    "vs_random": {
+      "single_reference": {
+        "delta": -0.0319,
+        "ci_low": -0.2004,
+        "ci_high": 0.1336,
+        "p_value": 0.72456,
+        "n_improved": 3,
+        "n_worsened": 5
+      },
+      "group_fusion": {
+        "delta": 0.0686,
+        "ci_low": -0.118,
+        "ci_high": 0.2495,
+        "p_value": 0.47618,
+        "n_improved": 5,
+        "n_worsened": 3
+      },
+      "heuristic_score": {
+        "delta": -0.0675,
+        "ci_low": -0.215,
+        "ci_high": 0.0463,
+        "p_value": 0.34128,
+        "n_improved": 4,
+        "n_worsened": 4
+      },
+      "score_per_heavy_atom": {
+        "delta": 0.0622,
+        "ci_low": -0.0686,
+        "ci_high": 0.1937,
+        "p_value": 0.33198,
+        "n_improved": 5,
+        "n_worsened": 3
+      }
+    }
+  },
+  "tier_a_only": {
+    "single_reference": {
+      "n": 8,
+      "roc_auc_mean": 0.5175,
+      "roc_auc_median": 0.5308,
+      "roc_auc_sd": 0.1976,
+      "ef_1pct_mean": 1.14
+    },
+    "group_fusion": {
+      "n": 8,
+      "roc_auc_mean": 0.6055,
+      "roc_auc_median": 0.6451,
+      "roc_auc_sd": 0.2263,
+      "ef_1pct_mean": 16.41
+    },
+    "heuristic_score": {
+      "n": 8,
+      "roc_auc_mean": 0.5223,
+      "roc_auc_median": 0.5506,
+      "roc_auc_sd": 0.1622,
+      "ef_1pct_mean": 1.05
+    },
+    "score_per_heavy_atom": {
+      "n": 8,
+      "roc_auc_mean": 0.5217,
+      "roc_auc_median": 0.5168,
+      "roc_auc_sd": 0.2179,
+      "ef_1pct_mean": 2.84
+    },
+    "random": {
+      "n": 8,
+      "roc_auc_mean": 0.5465,
+      "roc_auc_median": 0.5453,
+      "roc_auc_sd": 0.0892,
+      "ef_1pct_mean": 2.09
+    },
+    "vs_random": {
+      "single_reference": {
+        "delta": -0.029,
+        "ci_low": -0.1939,
+        "ci_high": 0.1314,
+        "p_value": 0.74066,
+        "n_improved": 4,
+        "n_worsened": 4
+      },
+      "group_fusion": {
+        "delta": 0.059,
+        "ci_low": -0.1289,
+        "ci_high": 0.2435,
+        "p_value": 0.54477,
+        "n_improved": 5,
+        "n_worsened": 3
+      },
+      "heuristic_score": {
+        "delta": -0.0242,
+        "ci_low": -0.173,
+        "ci_high": 0.0904,
+        "p_value": 0.79546,
+        "n_improved": 5,
+        "n_worsened": 3
+      },
+      "score_per_heavy_atom": {
+        "delta": -0.0248,
+        "ci_low": -0.1645,
+        "ci_high": 0.1183,
+        "p_value": 0.71116,
+        "n_improved": 4,
+        "n_worsened": 4
+      }
+    }
+  },
+  "per_target": [
+    {
+      "target_id": "egfr",
+      "gene_symbol": "EGFR",
+      "accession": "P00533",
+      "pdb_id": "1M17",
+      "post_cutoff_entries": 180,
+      "n_positives": 6,
+      "n_references": 41,
+      "evidence": [
+        {
+          "comp_id": "N6N",
+          "entry": "8HV1",
+          "released": "2023-12-13T00:00:00Z"
+        },
+        {
+          "comp_id": "MWU",
+          "entry": "8HV2",
+          "released": "2023-12-13T00:00:00Z"
+        },
+        {
+          "comp_id": "N7C",
+          "entry": "8HV5",
+          "released": "2023-12-13T00:00:00Z"
+        },
+        {
+          "comp_id": "N86",
+          "entry": "8HV6",
+          "released": "2023-12-13T00:00:00Z"
+        },
+        {
+          "comp_id": "N99",
+          "entry": "8HV8",
+          "released": "2023-12-13T00:00:00Z"
+        },
+        {
+          "comp_id": "N9L",
+          "entry": "8HV9",
+          "released": "2023-12-13T00:00:00Z"
+        }
+      ],
+      "whole_library": {
+        "single_reference": {
+          "roc_auc": 0.8096268686625786,
+          "ci_low": 0.7138980757666867,
+          "ci_high": 0.9099266915034251,
+          "pr_auc": 0.001837330523940856,
+          "ef_1pct": 0,
+          "ef_5pct": 0,
+          "bedroc_20": 0.09756479149544134
+        },
+        "group_fusion": {
+          "roc_auc": 0.9950803575007013,
+          "ci_low": 0.9880019235393124,
+          "ci_high": 0.9995390966293937,
+          "pr_auc": 0.22277377180426597,
+          "ef_1pct": 83.56425702811245,
+          "ef_5pct": 20.00721153846154,
+          "bedroc_20": 0.9177865471429467
+        },
+        "heuristic_score": {
+          "roc_auc": 0.632449601218388,
+          "ci_low": 0.5048082702247866,
+          "ci_high": 0.6987850354865873,
+          "pr_auc": 0.0009823352386001268,
+          "ef_1pct": 1.3655903393056374,
+          "ef_5pct": 1.3655903393056374,
+          "bedroc_20": 0.06877285813217601
+        },
+        "score_per_heavy_atom": {
+          "roc_auc": 0.47604304436695927,
+          "ci_low": 0.31501562875691275,
+          "ci_high": 0.6114016107705253,
+          "pr_auc": 0.0006168521150603431,
+          "ef_1pct": 0,
+          "ef_5pct": 0,
+          "bedroc_20": 0.001992268789434755
+        },
+        "random": {
+          "roc_auc": 0.46867861007574846,
+          "ci_low": 0.21067564318345755,
+          "ci_high": 0.720942534263044,
+          "pr_auc": 0.0027934178332172164,
+          "ef_1pct": 16.71285140562249,
+          "ef_5pct": 3.3345352564102564,
+          "bedroc_20": 0.14100000508447635
+        }
+      },
+      "tier_a_only": {
+        "single_reference": {
+          "roc_auc": 0.7938769207011042,
+          "ci_low": 0.6843308636258393,
+          "ci_high": 0.8982295764869244,
+          "pr_auc": 0.0032920311108048913,
+          "ef_1pct": 0,
+          "ef_5pct": 0,
+          "bedroc_20": 0.0813003449744271
+        },
+        "group_fusion": {
+          "roc_auc": 0.9932244614315496,
+          "ci_low": 0.9821925062888919,
+          "ci_high": 0.9993058769088385,
+          "pr_auc": 0.27963663230905955,
+          "ef_1pct": 83.77906976744187,
+          "ef_5pct": 20.01388888888889,
+          "bedroc_20": 0.8926141956877647
+        },
+        "heuristic_score": {
+          "roc_auc": 0.6768396262836847,
+          "ci_low": 0.5401330597113729,
+          "ci_high": 0.7398148148148148,
+          "pr_auc": 0.0021595552812141107,
+          "ef_1pct": 1.566304347826087,
+          "ef_5pct": 1.5663043478260867,
+          "bedroc_20": 0.07940653545793207
+        },
+        "score_per_heavy_atom": {
+          "roc_auc": 0.35904563354181146,
+          "ci_low": 0.2329163771137364,
+          "ci_high": 0.5345392559247981,
+          "pr_auc": 0.0009733127044769107,
+          "ef_1pct": 0,
+          "ef_5pct": 0,
+          "bedroc_20": 0.0003450409786692121
+        },
+        "random": {
+          "roc_auc": 0.4674156435796464,
+          "ci_low": 0.23646459972235076,
+          "ci_high": 0.7567145172493632,
+          "pr_auc": 0.005646546197041993,
+          "ef_1pct": 16.75581395348837,
+          "ef_5pct": 3.335648148148148,
+          "bedroc_20": 0.1437126879118459
+        }
+      }
+    },
+    {
+      "target_id": "ca2",
+      "gene_symbol": "CA2",
+      "accession": "P00918",
+      "pdb_id": "3K34",
+      "post_cutoff_entries": 322,
+      "n_positives": 7,
+      "n_references": 41,
+      "evidence": [
+        {
+          "comp_id": "BEZ",
+          "entry": "6YH5",
+          "released": "2021-04-07T00:00:00Z"
+        },
+        {
+          "comp_id": "010",
+          "entry": "7BI5",
+          "released": "2021-03-17T00:00:00Z"
+        },
+        {
+          "comp_id": "XO9",
+          "entry": "8FAL",
+          "released": "2023-03-01T00:00:00Z"
+        },
+        {
+          "comp_id": "JKE",
+          "entry": "9FAO",
+          "released": "2025-05-21T00:00:00Z"
+        },
+        {
+          "comp_id": "A1IRU",
+          "entry": "9H0W",
+          "released": "2025-10-29T00:00:00Z"
+        },
+        {
+          "comp_id": "A1IT7",
+          "entry": "9HD6",
+          "released": "2025-11-19T00:00:00Z"
+        },
+        {
+          "comp_id": "A1JX9",
+          "entry": "9TYE",
+          "released": "2026-05-13T00:00:00Z"
+        }
+      ],
+      "whole_library": {
+        "single_reference": {
+          "roc_auc": 0.7467618360475503,
+          "ci_low": 0.6694454468904126,
+          "ci_high": 0.8194761732996674,
+          "pr_auc": 0.0015092857547441899,
+          "ef_1pct": 0,
+          "ef_5pct": 0,
+          "bedroc_20": 0.03117629587751297
+        },
+        "group_fusion": {
+          "roc_auc": 0.7893647357933072,
+          "ci_low": 0.6152680932916567,
+          "ci_high": 0.9366185897435897,
+          "pr_auc": 0.003038915926612164,
+          "ef_1pct": 0,
+          "ef_5pct": 2.858173076923077,
+          "bedroc_20": 0.1795896325521336
+        },
+        "heuristic_score": {
+          "roc_auc": 0.3531831924689068,
+          "ci_low": 0.18047372850787544,
+          "ci_high": 0.5498350855493712,
+          "pr_auc": 0.0005937926902404247,
+          "ef_1pct": 0.4682024020476472,
+          "ef_5pct": 0.4682024020476472,
+          "bedroc_20": 0.023608168705475358
+        },
+        "score_per_heavy_atom": {
+          "roc_auc": 0.8098673812959527,
+          "ci_low": 0.6796966261251975,
+          "ci_high": 0.9044241404183698,
+          "pr_auc": 0.0023187891671562723,
+          "ef_1pct": 0,
+          "ef_5pct": 0,
+          "bedroc_20": 0.0955876441592476
+        },
+        "random": {
+          "roc_auc": 0.48816395244966676,
+          "ci_low": 0.26391727786461466,
+          "ci_high": 0.6924001924001923,
+          "pr_auc": 0.001128412787210632,
+          "ef_1pct": 0,
+          "ef_5pct": 2.858173076923077,
+          "bedroc_20": 0.05361292269059222
+        }
+      },
+      "tier_a_only": {
+        "single_reference": {
+          "roc_auc": 0.6933668740897656,
+          "ci_low": 0.6000385802469136,
+          "ci_high": 0.7815998764574165,
+          "pr_auc": 0.002410156239556273,
+          "ef_1pct": 0,
+          "ef_5pct": 0,
+          "bedroc_20": 0.014465855695813013
+        },
+        "group_fusion": {
+          "roc_auc": 0.7535085396531179,
+          "ci_low": 0.5358451194064456,
+          "ci_high": 0.9105088410161377,
+          "pr_auc": 0.004861985317205202,
+          "ef_1pct": 0,
+          "ef_5pct": 2.8591269841269837,
+          "bedroc_20": 0.12319402137607185
+        },
+        "heuristic_score": {
+          "roc_auc": 0.3986991923738912,
+          "ci_low": 0.20196987253765933,
+          "ci_high": 0.6253086419753087,
+          "pr_auc": 0.0012389440021209801,
+          "ef_1pct": 0.5370186335403727,
+          "ef_5pct": 0.5370186335403726,
+          "bedroc_20": 0.027290590921013335
+        },
+        "score_per_heavy_atom": {
+          "roc_auc": 0.7423043823646234,
+          "ci_low": 0.5724872626215841,
+          "ci_high": 0.8512042612320518,
+          "pr_auc": 0.0031874985866611394,
+          "ef_1pct": 0,
+          "ef_5pct": 0,
+          "bedroc_20": 0.04254341290269838
+        },
+        "random": {
+          "roc_auc": 0.48728981861511983,
+          "ci_low": 0.24364913906262065,
+          "ci_high": 0.7228399351401437,
+          "pr_auc": 0.0021765656545819838,
+          "ef_1pct": 0,
+          "ef_5pct": 2.8591269841269837,
+          "bedroc_20": 0.05458656854327541
+        }
+      }
+    },
+    {
+      "target_id": "hdac2",
+      "gene_symbol": "HDAC2",
+      "accession": "Q92769",
+      "pdb_id": "7KBG",
+      "post_cutoff_entries": 36,
+      "n_positives": 5,
+      "n_references": 41,
+      "evidence": [
+        {
+          "comp_id": "KK0",
+          "entry": "7ZZS",
+          "released": "2022-09-21T00:00:00Z"
+        },
+        {
+          "comp_id": "KRU",
+          "entry": "8A0B",
+          "released": "2022-09-21T00:00:00Z"
+        },
+        {
+          "comp_id": "2OP",
+          "entry": "7ZZP",
+          "released": "2022-09-21T00:00:00Z"
+        },
+        {
+          "comp_id": "KJ6",
+          "entry": "7ZZP",
+          "released": "2022-09-21T00:00:00Z"
+        },
+        {
+          "comp_id": "KIZ",
+          "entry": "7ZZO",
+          "released": "2022-09-21T00:00:00Z"
+        }
+      ],
+      "whole_library": {
+        "single_reference": {
+          "roc_auc": 0.4189709064679009,
+          "ci_low": 0.163622160797981,
+          "ci_high": 0.87929584234559,
+          "pr_auc": 0.0005109195741572304,
+          "ef_1pct": 0,
+          "ef_5pct": 0,
+          "bedroc_20": 0.019688477277133683
+        },
+        "group_fusion": {
+          "roc_auc": 0.5077542678528493,
+          "ci_low": 0.2882011217948718,
+          "ci_high": 0.8233986299723591,
+          "pr_auc": 0.0005660509426664996,
+          "ef_1pct": 0,
+          "ef_5pct": 0,
+          "bedroc_20": 0.006995030550294522
+        },
+        "heuristic_score": {
+          "roc_auc": 0.15200769415724935,
+          "ci_low": 0.08834134615384616,
+          "ci_high": 0.18622264967540275,
+          "pr_auc": 0.0003413015558185023,
+          "ef_1pct": 0,
+          "ef_5pct": 0,
+          "bedroc_20": 8.110115174386333e-8
+        },
+        "score_per_heavy_atom": {
+          "roc_auc": 0.5178288050012022,
+          "ci_low": 0.1593349358974359,
+          "ci_high": 0.9099867804350439,
+          "pr_auc": 0.0026453235221437464,
+          "ef_1pct": 20.05542168674699,
+          "ef_5pct": 4.001442307692308,
+          "bedroc_20": 0.20826428734682584
+        },
+        "random": {
+          "roc_auc": 0.6769415724933878,
+          "ci_low": 0.5239961529213754,
+          "ci_high": 0.8220512203919682,
+          "pr_auc": 0.0011972168341414647,
+          "ef_1pct": 0,
+          "ef_5pct": 0,
+          "bedroc_20": 0.05096007395835987
+        }
+      },
+      "tier_a_only": {
+        "single_reference": {
+          "roc_auc": 0.39057433997220936,
+          "ci_low": 0.14367762853172766,
+          "ci_high": 0.6498696407879491,
+          "pr_auc": 0.0009091614621928429,
+          "ef_1pct": 0,
+          "ef_5pct": 0,
+          "bedroc_20": 0.009715590873582343
+        },
+        "group_fusion": {
+          "roc_auc": 0.4644048170449282,
+          "ci_low": 0.25890791300323923,
+          "ci_high": 0.6497163695299838,
+          "pr_auc": 0.0009989454365518817,
+          "ef_1pct": 0,
+          "ef_5pct": 0,
+          "bedroc_20": 0.003310488970718749
+        },
+        "heuristic_score": {
+          "roc_auc": 0.18990273274664196,
+          "ci_low": 0.05542698449433001,
+          "ci_high": 0.23454503357258624,
+          "pr_auc": 0.0006816921687264543,
+          "ef_1pct": 0,
+          "ef_5pct": 0,
+          "bedroc_20": 2.3602426922659494e-7
+        },
+        "score_per_heavy_atom": {
+          "roc_auc": 0.45993515516442796,
+          "ci_low": 0.11333642046770086,
+          "ci_high": 0.9875,
+          "pr_auc": 0.0031733529571872894,
+          "ef_1pct": 5.291309669522644,
+          "ef_5pct": 4.002777777777777,
+          "bedroc_20": 0.17576454713190678
+        },
+        "random": {
+          "roc_auc": 0.677535896248263,
+          "ci_low": 0.525451180009255,
+          "ci_high": 0.8361278369615562,
+          "pr_auc": 0.0023187293314099596,
+          "ef_1pct": 0,
+          "ef_5pct": 0,
+          "bedroc_20": 0.052493257126372435
+        }
+      }
+    },
+    {
+      "target_id": "htr2a",
+      "gene_symbol": "HTR2A",
+      "accession": "P28223",
+      "pdb_id": "6A94",
+      "post_cutoff_entries": 44,
+      "n_positives": 5,
+      "n_references": 41,
+      "evidence": [
+        {
+          "comp_id": "91Q",
+          "entry": "22WP",
+          "released": "2026-09-16T00:00:00Z"
+        },
+        {
+          "comp_id": "3IQ",
+          "entry": "7RAN",
+          "released": "2022-07-06T00:00:00Z"
+        },
+        {
+          "comp_id": "A1AFV",
+          "entry": "9AS1",
+          "released": "2025-04-02T00:00:00Z"
+        },
+        {
+          "comp_id": "F5U",
+          "entry": "9J87",
+          "released": "2026-02-25T00:00:00Z"
+        },
+        {
+          "comp_id": "A1EYD",
+          "entry": "9WQ5",
+          "released": "2026-09-16T00:00:00Z"
+        }
+      ],
+      "whole_library": {
+        "single_reference": {
+          "roc_auc": 0.4531858619860543,
+          "ci_low": 0.19186395865881506,
+          "ci_high": 0.6946881384448984,
+          "pr_auc": 0.0005133264117329786,
+          "ef_1pct": 0,
+          "ef_5pct": 0,
+          "bedroc_20": 0.0006207733066429432
+        },
+        "group_fusion": {
+          "roc_auc": 0.5788290454436162,
+          "ci_low": 0.4394030448717949,
+          "ci_high": 0.7603340543138669,
+          "pr_auc": 0.0006522826443074248,
+          "ef_1pct": 0,
+          "ef_5pct": 0,
+          "bedroc_20": 0.002721952145998691
+        },
+        "heuristic_score": {
+          "roc_auc": 0.48886751622986296,
+          "ci_low": 0.1837581149314739,
+          "ci_high": 0.6976324960942194,
+          "pr_auc": 0.0005877305406463828,
+          "ef_1pct": 0.9832250443000591,
+          "ef_5pct": 0.9832250443000591,
+          "bedroc_20": 0.049456968852411236
+        },
+        "score_per_heavy_atom": {
+          "roc_auc": 0.3320028853089685,
+          "ci_low": 0.22214208438514244,
+          "ci_high": 0.4654965135849964,
+          "pr_auc": 0.0004176852836080475,
+          "ef_1pct": 0,
+          "ef_5pct": 0,
+          "bedroc_20": 0.000012326122774442834
+        },
+        "random": {
+          "roc_auc": 0.46936763645107,
+          "ci_low": 0.21349597404158155,
+          "ci_high": 0.7523134238673237,
+          "pr_auc": 0.0006809559653851099,
+          "ef_1pct": 0,
+          "ef_5pct": 0,
+          "bedroc_20": 0.0038148256140275484
+        }
+      },
+      "tier_a_only": {
+        "single_reference": {
+          "roc_auc": 0.5308244557665586,
+          "ci_low": 0.23871788937745891,
+          "ci_high": 0.7390889094697847,
+          "pr_auc": 0.0012088461380326463,
+          "ef_1pct": 0,
+          "ef_5pct": 0,
+          "bedroc_20": 0.003967997221886899
+        },
+        "group_fusion": {
+          "roc_auc": 0.6451366373320981,
+          "ci_low": 0.4983800046285582,
+          "ci_high": 0.797558435547327,
+          "pr_auc": 0.0015083550936024163,
+          "ef_1pct": 0,
+          "ef_5pct": 0,
+          "bedroc_20": 0.00936676810974886
+        },
+        "heuristic_score": {
+          "roc_auc": 0.5304539138490042,
+          "ci_low": 0.22181060430655244,
+          "ci_high": 0.7388785912882299,
+          "pr_auc": 0.001257834197715482,
+          "ef_1pct": 1.1277391304347826,
+          "ef_5pct": 1.1277391304347826,
+          "bedroc_20": 0.05704039676917764
+        },
+        "score_per_heavy_atom": {
+          "roc_auc": 0.2143584993052339,
+          "ci_low": 0.11516485213497027,
+          "ci_high": 0.3149733857903263,
+          "pr_auc": 0.0006956008105955742,
+          "ef_1pct": 0,
+          "ef_5pct": 0,
+          "bedroc_20": 8.89655292167808e-7
+        },
+        "random": {
+          "roc_auc": 0.47040296433534046,
+          "ci_low": 0.2151122425364499,
+          "ci_high": 0.7566535524184217,
+          "pr_auc": 0.0013189645972617751,
+          "ef_1pct": 0,
+          "ef_5pct": 0,
+          "bedroc_20": 0.0041845766968821585
+        }
+      }
+    },
+    {
+      "target_id": "adora2a",
+      "gene_symbol": "ADORA2A",
+      "accession": "P29274",
+      "pdb_id": "5NM4",
+      "post_cutoff_entries": 135,
+      "n_positives": 38,
+      "n_references": 41,
+      "evidence": [
+        {
+          "comp_id": "A1COM",
+          "entry": "7IN9",
+          "released": "2026-05-20T00:00:00Z"
+        },
+        {
+          "comp_id": "A1CON",
+          "entry": "7INA",
+          "released": "2026-05-20T00:00:00Z"
+        },
+        {
+          "comp_id": "8ZX",
+          "entry": "7INB",
+          "released": "2026-05-20T00:00:00Z"
+        },
+        {
+          "comp_id": "A1COP",
+          "entry": "7INC",
+          "released": "2026-05-20T00:00:00Z"
+        },
+        {
+          "comp_id": "A1COO",
+          "entry": "7IND",
+          "released": "2026-05-20T00:00:00Z"
+        },
+        {
+          "comp_id": "VN9",
+          "entry": "7INE",
+          "released": "2026-05-20T00:00:00Z"
+        },
+        {
+          "comp_id": "A1COQ",
+          "entry": "7INF",
+          "released": "2026-05-20T00:00:00Z"
+        },
+        {
+          "comp_id": "ES2",
+          "entry": "7ING",
+          "released": "2026-05-20T00:00:00Z"
+        },
+        {
+          "comp_id": "A1COR",
+          "entry": "7INH",
+          "released": "2026-05-20T00:00:00Z"
+        },
+        {
+          "comp_id": "A1COV",
+          "entry": "7INI",
+          "released": "2026-05-20T00:00:00Z"
+        },
+        {
+          "comp_id": "A1COX",
+          "entry": "7INK",
+          "released": "2026-05-20T00:00:00Z"
+        },
+        {
+          "comp_id": "A1COY",
+          "entry": "7INL",
+          "released": "2026-05-20T00:00:00Z"
+        }
+      ],
+      "whole_library": {
+        "single_reference": {
+          "roc_auc": 0.2933090874440174,
+          "ci_low": 0.23074903132440128,
+          "ci_high": 0.3468221526757645,
+          "pr_auc": 0.0029388114372204447,
+          "ef_1pct": 0,
+          "ef_5pct": 0,
+          "bedroc_20": 0.00030725312607253214
+        },
+        "group_fusion": {
+          "roc_auc": 0.5625670997046025,
+          "ci_low": 0.47230991689293855,
+          "ci_high": 0.6446526017993377,
+          "pr_auc": 0.005172004987755857,
+          "ef_1pct": 0,
+          "ef_5pct": 0.5265055668016195,
+          "bedroc_20": 0.04059292849915546
+        },
+        "heuristic_score": {
+          "roc_auc": 0.5038068163770923,
+          "ci_low": 0.42243659311065557,
+          "ci_high": 0.5835564554351712,
+          "pr_auc": 0.004568978826585644,
+          "ef_1pct": 0.9918498253904106,
+          "ef_5pct": 0.9918498253904106,
+          "bedroc_20": 0.05189116276494906
+        },
+        "score_per_heavy_atom": {
+          "roc_auc": 0.6226963758218721,
+          "ci_low": 0.5618503447926174,
+          "ci_high": 0.6797808764940239,
+          "pr_auc": 0.005833204653409711,
+          "ef_1pct": 2.6388712745719727,
+          "ef_5pct": 1.053011133603239,
+          "bedroc_20": 0.05301863175546164
+        },
+        "random": {
+          "roc_auc": 0.46097258838103106,
+          "ci_low": 0.3704007051212759,
+          "ci_high": 0.5465823310942172,
+          "pr_auc": 0.004314227381668849,
+          "ef_1pct": 0,
+          "ef_5pct": 0.5265055668016195,
+          "bedroc_20": 0.03645222962746737
+        }
+      },
+      "tier_a_only": {
+        "single_reference": {
+          "roc_auc": 0.3555855800528158,
+          "ci_low": 0.29168821177687254,
+          "ci_high": 0.4163173124024561,
+          "pr_auc": 0.006135667189417326,
+          "ef_1pct": 0,
+          "ef_5pct": 0,
+          "bedroc_20": 0.0014505506393973492
+        },
+        "group_fusion": {
+          "roc_auc": 0.5339832954615243,
+          "ci_low": 0.44333799208013047,
+          "ci_high": 0.6081339014709316,
+          "pr_auc": 0.008981005486884797,
+          "ef_1pct": 0,
+          "ef_5pct": 0.5266812865497075,
+          "bedroc_20": 0.028191350007628308
+        },
+        "heuristic_score": {
+          "roc_auc": 0.5474052692992691,
+          "ci_low": 0.47988459917294174,
+          "ci_high": 0.6221065394155794,
+          "pr_auc": 0.009824511006604284,
+          "ef_1pct": 1.1376315789473683,
+          "ef_5pct": 1.137631578947368,
+          "bedroc_20": 0.06202763659500047
+        },
+        "score_per_heavy_atom": {
+          "roc_auc": 0.5168181539028435,
+          "ci_low": 0.45452661685734297,
+          "ci_high": 0.5811100746268657,
+          "pr_auc": 0.008516506557690338,
+          "ef_1pct": 0.6962249565161372,
+          "ef_5pct": 1.053362573099415,
+          "bedroc_20": 0.04066424937142007
+        },
+        "random": {
+          "roc_auc": 0.46336670146778847,
+          "ci_low": 0.3781765900291332,
+          "ci_high": 0.5564455746273929,
+          "pr_auc": 0.008361091190596904,
+          "ef_1pct": 0,
+          "ef_5pct": 0.5266812865497075,
+          "bedroc_20": 0.03858481240419492
+        }
+      }
+    },
+    {
+      "target_id": "ache",
+      "gene_symbol": "ACHE",
+      "accession": "P22303",
+      "pdb_id": "4M0E",
+      "post_cutoff_entries": 31,
+      "n_positives": 5,
+      "n_references": 41,
+      "evidence": [
+        {
+          "comp_id": "ELT",
+          "entry": "6WUV",
+          "released": "2021-02-17T00:00:00Z"
+        },
+        {
+          "comp_id": "UCJ",
+          "entry": "6WUZ",
+          "released": "2021-02-24T00:00:00Z"
+        },
+        {
+          "comp_id": "UCY",
+          "entry": "6WVC",
+          "released": "2021-02-17T00:00:00Z"
+        },
+        {
+          "comp_id": "GD8",
+          "entry": "6WVO",
+          "released": "2021-03-31T00:00:00Z"
+        },
+        {
+          "comp_id": "THA",
+          "entry": "7XN1",
+          "released": "2023-03-01T00:00:00Z"
+        }
+      ],
+      "whole_library": {
+        "single_reference": {
+          "roc_auc": 0.2273142582351527,
+          "ci_low": 0.029980773852439316,
+          "ci_high": 0.6849981968986657,
+          "pr_auc": 0.0003885218499172845,
+          "ef_1pct": 0,
+          "ef_5pct": 0,
+          "bedroc_20": 0.010669674672363192
+        },
+        "group_fusion": {
+          "roc_auc": 0.25004808848280835,
+          "ci_low": 0.021181348395625525,
+          "ci_high": 0.7846946748407261,
+          "pr_auc": 0.0336419330085133,
+          "ef_1pct": 20.05542168674699,
+          "ef_5pct": 4.001442307692308,
+          "bedroc_20": 0.1985622586513549
+        },
+        "heuristic_score": {
+          "roc_auc": 0.5448425102188026,
+          "ci_low": 0.3742527313955885,
+          "ci_high": 0.6982095650084115,
+          "pr_auc": 0.0006355869305534419,
+          "ef_1pct": 0.9832250443000591,
+          "ef_5pct": 0.9832250443000591,
+          "bedroc_20": 0.04945760316347707
+        },
+        "score_per_heavy_atom": {
+          "roc_auc": 0.7997715797066602,
+          "ci_low": 0.5212014665224186,
+          "ci_high": 0.9558166701023844,
+          "pr_auc": 0.0021510573104082456,
+          "ef_1pct": 0,
+          "ef_5pct": 4.001442307692308,
+          "bedroc_20": 0.19425114728998083
+        },
+        "random": {
+          "roc_auc": 0.6598461168550133,
+          "ci_low": 0.4743867243867244,
+          "ci_high": 0.8234375,
+          "pr_auc": 0.0010755817009862473,
+          "ef_1pct": 0,
+          "ef_5pct": 0,
+          "bedroc_20": 0.023342891990790038
+        }
+      },
+      "tier_a_only": {
+        "single_reference": {
+          "roc_auc": 0.24553033811949976,
+          "ci_low": 0.03169828782970847,
+          "ci_high": 0.5594769729229345,
+          "pr_auc": 0.0007939868647344575,
+          "ef_1pct": 0,
+          "ef_5pct": 0,
+          "bedroc_20": 0.017678421052758908
+        },
+        "group_fusion": {
+          "roc_auc": 0.26032885595182953,
+          "ci_low": 0.03244598765432099,
+          "ci_high": 0.600009929829207,
+          "pr_auc": 0.06727381147604053,
+          "ef_1pct": 20.106976744186046,
+          "ef_5pct": 4.002777777777777,
+          "bedroc_20": 0.19999573283440994
+        },
+        "heuristic_score": {
+          "roc_auc": 0.5963640574339972,
+          "ci_low": 0.3882461823229986,
+          "ci_high": 0.737968533086534,
+          "pr_auc": 0.0013859369680367494,
+          "ef_1pct": 1.1277391304347826,
+          "ef_5pct": 1.1277391304347826,
+          "bedroc_20": 0.057043233886290075
+        },
+        "score_per_heavy_atom": {
+          "roc_auc": 0.740829087540528,
+          "ci_low": 0.496239296459153,
+          "ci_high": 0.9396604938271605,
+          "pr_auc": 0.0029133575224043976,
+          "ef_1pct": 0,
+          "ef_5pct": 4.002777777777777,
+          "bedroc_20": 0.12419996145772397
+        },
+        "random": {
+          "roc_auc": 0.6617415470125058,
+          "ci_low": 0.47823570270896043,
+          "ci_high": 0.8698008337193145,
+          "pr_auc": 0.002093158792524479,
+          "ef_1pct": 0,
+          "ef_5pct": 0,
+          "bedroc_20": 0.025125065906787238
+        }
+      }
+    },
+    {
+      "target_id": "pde10a",
+      "gene_symbol": "PDE10A",
+      "accession": "Q9Y233",
+      "pdb_id": "2OUU",
+      "post_cutoff_entries": 263,
+      "n_positives": 11,
+      "n_references": 41,
+      "evidence": [
+        {
+          "comp_id": "IWS",
+          "entry": "5SGE",
+          "released": "2022-10-12T00:00:00Z"
+        },
+        {
+          "comp_id": "JD6",
+          "entry": "5SHE",
+          "released": "2022-10-12T00:00:00Z"
+        },
+        {
+          "comp_id": "JIJ",
+          "entry": "5SHQ",
+          "released": "2022-10-12T00:00:00Z"
+        },
+        {
+          "comp_id": "JKX",
+          "entry": "5SHV",
+          "released": "2022-10-12T00:00:00Z"
+        },
+        {
+          "comp_id": "JJF",
+          "entry": "5SHX",
+          "released": "2022-10-12T00:00:00Z"
+        },
+        {
+          "comp_id": "JOF",
+          "entry": "5SIE",
+          "released": "2022-10-12T00:00:00Z"
+        },
+        {
+          "comp_id": "JSY",
+          "entry": "5SIT",
+          "released": "2022-10-12T00:00:00Z"
+        },
+        {
+          "comp_id": "JXO",
+          "entry": "5SJ5",
+          "released": "2022-10-12T00:00:00Z"
+        },
+        {
+          "comp_id": "K6F",
+          "entry": "5SJQ",
+          "released": "2022-10-12T00:00:00Z"
+        },
+        {
+          "comp_id": "KD4",
+          "entry": "5SK9",
+          "released": "2022-10-12T00:00:00Z"
+        },
+        {
+          "comp_id": "K40",
+          "entry": "5SJK",
+          "released": "2022-10-12T00:00:00Z"
+        }
+      ],
+      "whole_library": {
+        "single_reference": {
+          "roc_auc": 0.7035173680986962,
+          "ci_low": 0.5384493393997725,
+          "ci_high": 0.8485685071574642,
+          "pr_auc": 0.008159679215094404,
+          "ef_1pct": 9.116100766703177,
+          "ef_5pct": 5.456512237762238,
+          "bedroc_20": 0.2180761146997589
+        },
+        "group_fusion": {
+          "roc_auc": 0.7494859567766209,
+          "ci_low": 0.5761591064051659,
+          "ci_high": 0.9141160553217078,
+          "pr_auc": 0.06127971446469214,
+          "ef_1pct": 27.34830230010953,
+          "ef_5pct": 10.913024475524477,
+          "bedroc_20": 0.4239750637042559
+        },
+        "heuristic_score": {
+          "roc_auc": 0.6482577215854406,
+          "ci_low": 0.5481172266886553,
+          "ci_high": 0.7000601322910402,
+          "pr_auc": 0.0019298859005824657,
+          "ef_1pct": 1.4897349156061501,
+          "ef_5pct": 1.4897349156061501,
+          "bedroc_20": 0.07547515799693573
+        },
+        "score_per_heavy_atom": {
+          "roc_auc": 0.46042960888966666,
+          "ci_low": 0.3524531892554029,
+          "ci_high": 0.5562973655719957,
+          "pr_auc": 0.0011087582031006115,
+          "ef_1pct": 0,
+          "ef_5pct": 0,
+          "bedroc_20": 0.00048188066851580707
+        },
+        "random": {
+          "roc_auc": 0.6032351911803308,
+          "ci_low": 0.4424204391107749,
+          "ci_high": 0.7593047034764826,
+          "pr_auc": 0.0018609535855818318,
+          "ef_1pct": 0,
+          "ef_5pct": 0,
+          "bedroc_20": 0.024412483381431867
+        }
+      },
+      "tier_a_only": {
+        "single_reference": {
+          "roc_auc": 0.7150236127508854,
+          "ci_low": 0.5245821727019498,
+          "ci_high": 0.8905318579332501,
+          "pr_auc": 0.014191964531690155,
+          "ef_1pct": 9.139534883720929,
+          "ef_5pct": 3.6388888888888884,
+          "bedroc_20": 0.20464402789572106
+        },
+        "group_fusion": {
+          "roc_auc": 0.7390580199021758,
+          "ci_low": 0.6018250289687138,
+          "ci_high": 0.9187013856693967,
+          "pr_auc": 0.0740795709252162,
+          "ef_1pct": 27.418604651162788,
+          "ef_5pct": 10.916666666666666,
+          "bedroc_20": 0.4150003903519823
+        },
+        "heuristic_score": {
+          "roc_auc": 0.68819573283859,
+          "ci_low": 0.6136177048009994,
+          "ci_high": 0.7403801576263329,
+          "pr_auc": 0.004238162432158854,
+          "ef_1pct": 1.708695652173913,
+          "ef_5pct": 1.7086956521739125,
+          "bedroc_20": 0.08762506267729153
+        },
+        "score_per_heavy_atom": {
+          "roc_auc": 0.33964412211165457,
+          "ci_low": 0.2658141451604595,
+          "ci_high": 0.4459694232105629,
+          "pr_auc": 0.001757619703367698,
+          "ef_1pct": 0,
+          "ef_5pct": 0,
+          "bedroc_20": 0.00005940019583607736
+        },
+        "random": {
+          "roc_auc": 0.599025974025974,
+          "ci_low": 0.4438520578993458,
+          "ci_high": 0.7375144843568946,
+          "pr_auc": 0.0035194443806767285,
+          "ef_1pct": 0,
+          "ef_5pct": 0,
+          "bedroc_20": 0.022246321087426815
+        }
+      }
+    },
+    {
+      "target_id": "cdk2",
+      "gene_symbol": "CDK2",
+      "accession": "P24941",
+      "pdb_id": "6Q4G",
+      "post_cutoff_entries": 109,
+      "n_positives": 30,
+      "n_references": 41,
+      "evidence": [
+        {
+          "comp_id": "SY8",
+          "entry": "7B5L",
+          "released": "2021-02-10T00:00:00Z"
+        },
+        {
+          "comp_id": "SGM",
+          "entry": "7B7S",
+          "released": "2021-08-04T00:00:00Z"
+        },
+        {
+          "comp_id": "WHL",
+          "entry": "7UXK",
+          "released": "2022-12-28T00:00:00Z"
+        },
+        {
+          "comp_id": "R7B",
+          "entry": "7ACK",
+          "released": "2021-03-24T00:00:00Z"
+        },
+        {
+          "comp_id": "HHT",
+          "entry": "9ESJ",
+          "released": "2025-04-09T00:00:00Z"
+        },
+        {
+          "comp_id": "W3D",
+          "entry": "9ESK",
+          "released": "2025-04-09T00:00:00Z"
+        },
+        {
+          "comp_id": "V3U",
+          "entry": "9ESL",
+          "released": "2025-04-09T00:00:00Z"
+        },
+        {
+          "comp_id": "UUS",
+          "entry": "9ESN",
+          "released": "2025-04-09T00:00:00Z"
+        },
+        {
+          "comp_id": "W3A",
+          "entry": "9ESO",
+          "released": "2025-04-09T00:00:00Z"
+        },
+        {
+          "comp_id": "UUV",
+          "entry": "9ESP",
+          "released": "2025-04-09T00:00:00Z"
+        },
+        {
+          "comp_id": "IT4",
+          "entry": "9ESQ",
+          "released": "2025-04-09T00:00:00Z"
+        },
+        {
+          "comp_id": "UU1",
+          "entry": "9ESR",
+          "released": "2025-09-03T00:00:00Z"
+        }
+      ],
+      "whole_library": {
+        "single_reference": {
+          "roc_auc": 0.4639575545640902,
+          "ci_low": 0.3629518896956555,
+          "ci_high": 0.5670956857073993,
+          "pr_auc": 0.003196997130367931,
+          "ef_1pct": 0,
+          "ef_5pct": 0.6669070512820513,
+          "bedroc_20": 0.02803238915648405
+        },
+        "group_fusion": {
+          "roc_auc": 0.48771051891153183,
+          "ci_low": 0.3523777055287162,
+          "ci_high": 0.5931086458458942,
+          "pr_auc": 0.0034579827378102865,
+          "ef_1pct": 0,
+          "ef_5pct": 0.6669070512820513,
+          "bedroc_20": 0.027359534740279384
+        },
+        "heuristic_score": {
+          "roc_auc": 0.5089131395956429,
+          "ci_low": 0.41601349722824776,
+          "ci_high": 0.5944997380827658,
+          "pr_auc": 0.0036944831852295345,
+          "ef_1pct": 1.0378486578722845,
+          "ef_5pct": 1.0378486578722845,
+          "bedroc_20": 0.05378522119969043
+        },
+        "score_per_heavy_atom": {
+          "roc_auc": 0.8509465814542385,
+          "ci_low": 0.7881580369689763,
+          "ci_high": 0.9113782106434479,
+          "pr_auc": 0.06733219488004079,
+          "ef_1pct": 20.486721077859823,
+          "ef_5pct": 6.9165391670698275,
+          "bedroc_20": 0.3340765308631006
+        },
+        "random": {
+          "roc_auc": 0.5450098476626875,
+          "ci_low": 0.4351020161777134,
+          "ci_high": 0.6526522001205546,
+          "pr_auc": 0.004807765152027849,
+          "ef_1pct": 0,
+          "ef_5pct": 2.000721153846154,
+          "bedroc_20": 0.08221634547634796
+        }
+      },
+      "tier_a_only": {
+        "single_reference": {
+          "roc_auc": 0.41525739576054044,
+          "ci_low": 0.30784550141360384,
+          "ci_high": 0.5114527525428993,
+          "pr_auc": 0.005436089616505291,
+          "ef_1pct": 0,
+          "ef_5pct": 0.6671296296296296,
+          "bedroc_20": 0.017845707157792972
+        },
+        "group_fusion": {
+          "roc_auc": 0.4547014519760851,
+          "ci_low": 0.34342212067462347,
+          "ci_high": 0.5565168287468101,
+          "pr_auc": 0.005984240238806346,
+          "ef_1pct": 0,
+          "ef_5pct": 0,
+          "bedroc_20": 0.017739409366627056
+        },
+        "heuristic_score": {
+          "roc_auc": 0.5506405776846028,
+          "ci_low": 0.4673266557962575,
+          "ci_high": 0.6242913126575976,
+          "pr_auc": 0.007942603555680241,
+          "ef_1pct": 1.190391304347826,
+          "ef_5pct": 1.190391304347826,
+          "bedroc_20": 0.06374458380160457
+        },
+        "score_per_heavy_atom": {
+          "roc_auc": 0.8006599891295908,
+          "ci_low": 0.7185876560440413,
+          "ci_high": 0.8717112922002328,
+          "pr_auc": 0.07344844699538887,
+          "ef_1pct": 16.75581395348837,
+          "ef_5pct": 6.004166666666666,
+          "bedroc_20": 0.28625719837531716
+        },
+        "random": {
+          "roc_auc": 0.5453140771799053,
+          "ci_low": 0.4457877164376116,
+          "ci_high": 0.6631664252707083,
+          "pr_auc": 0.009402868442224793,
+          "ef_1pct": 0,
+          "ef_5pct": 2.6685185185185185,
+          "bedroc_20": 0.08883450021477421
+        }
+      }
+    }
+  ]
+}

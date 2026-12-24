@@ -83,6 +83,10 @@ NODE_HARNESSES=(
   # Measures whether Morgan/Tanimoto ranks fragment-sized compounds as well as
   # drug-sized ones. Reads the Task 16 panel; builds nothing.
   "task20_fragment_similarity.mjs"
+  # The fragment-specific retrospective: ranks the shipped fragment library
+  # against fragments crystallised with each target after the 2021 cutoff.
+  # Needs the fragment library and the reference pack.
+  "task22_fragment_retrospective.mjs"
 )
 
 PYTHON_HARNESSES=(
