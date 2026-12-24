@@ -81,3 +81,7 @@ benchmark/docking/data/.pack_actives_partial.json
 
 # RCSB response cache for task22_fragment_retrospective.mjs; refetchable.
 benchmark/docking/data/task22_pdb_cache.json
+
+# Resume file for benchmark/docking/scripts/fetch_library_actives.mjs.
+# Its output (data/library_actives_complete.json.gz) is committed; this is not.
+benchmark/docking/data/.library_actives_partial.json
