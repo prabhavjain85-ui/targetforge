@@ -23,6 +23,22 @@
     "n_improved": 45,
     "n_worsened": 13
   },
+  "measuredInactives": {
+    "n_targets": 42,
+    "median_negatives_per_target": 201,
+    "singleReference_roc_auc": 0.6693,
+    "singleReference_n_targets": 14,
+    "groupFusion_roc_auc": 0.7625,
+    "groupFusion_n_targets": 42,
+    "supervisedModel_roc_auc": 0.6693,
+    "hybrid_roc_auc": 0.7349,
+    "delta_roc_auc": 0.1204,
+    "ci_low": 0.0338,
+    "ci_high": 0.2123,
+    "p_value": 0.005,
+    "n_compared": 14,
+    "demonstrated": true
+  },
   "clinicalLibrary": {
     "n_targets": 56,
     "n_compounds": 9409,

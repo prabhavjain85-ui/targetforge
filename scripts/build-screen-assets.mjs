@@ -601,6 +601,41 @@ export function buildCompoundRanking(task16, task18, task19) {
       n_improved: paired.n_improved,
       n_worsened: paired.n_worsened,
     },
+    // The strictest evaluation available: positives against library compounds that
+    // were TESTED against the target and found inactive, with every untested
+    // compound excluded rather than counted against the ranker. This is the figure
+    // the interface leads with, because it is the only one whose negatives are not
+    // partly compounds nobody tried.
+    measuredInactives: (() => {
+      const m = task19.measured_negative_evaluation;
+      if (!m || !m.available || !m.group_fusion || !m.fusion_vs_single) {
+        throw new Error(
+          "buildCompoundRanking needs the Task 19 measured-negative evaluation: " +
+            "fusion and single-reference ROC-AUC over compounds measured and found " +
+            "inactive, plus their paired comparison. Run " +
+            "fetch_library_inactives.mjs then task19_clinical_library_screen.mjs. The " +
+            "looser evaluation counts untested compounds as negatives and overstates " +
+            "every ranker, so it may not ship as the headline."
+        );
+      }
+      const v = m.fusion_vs_single;
+      return {
+        n_targets: m.n_targets,
+        median_negatives_per_target: m.median_negatives,
+        singleReference_roc_auc: m.single_reference.roc_auc_mean,
+        singleReference_n_targets: m.single_reference.n,
+        groupFusion_roc_auc: m.group_fusion.roc_auc_mean,
+        groupFusion_n_targets: m.group_fusion.n,
+        supervisedModel_roc_auc: m.supervised_model.roc_auc_mean,
+        hybrid_roc_auc: m.hybrid.roc_auc_mean,
+        delta_roc_auc: v.delta,
+        ci_low: v.ci_low,
+        ci_high: v.ci_high,
+        p_value: v.p_value,
+        n_compared: v.n_targets,
+        demonstrated: Boolean(v.ci_low > 0),
+      };
+    })(),
     // What a user of the library screen actually gets, measured on that library.
     clinicalLibrary: (() => {
       if (!task19 || !task19.summary || !task19.comparisons) {
