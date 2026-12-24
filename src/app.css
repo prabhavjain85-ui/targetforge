@@ -1294,6 +1294,31 @@ body {
  * Marks a screened compound that IS one of the reference ligands. Plain text,
  * no colour: this is a caveat about the number beside it, not a result.
  */
+/*
+ * Validation warning for a library whose ranking has no demonstrated validity.
+ *
+ * Amber, not red: the finding is that recovery has not been demonstrated on a
+ * small panel, not that the library is broken. Amber, not a plain hint: a user
+ * who skims past prose and reads only the table would otherwise get no signal
+ * at all, and fragment screening is exactly where the tool is most likely to be
+ * assumed to know something.
+ */
+.library-warning {
+  margin: 10px 0 0;
+  padding: 10px 12px;
+  border: 1px solid var(--amber-border);
+  border-left: 3px solid var(--amber);
+  border-radius: var(--radius-md);
+  background: var(--amber-bg);
+  color: var(--amber);
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.library-warning strong {
+  color: var(--amber);
+}
+
 .known-ligand-flag {
   margin-top: 2px;
   color: var(--text-dim);

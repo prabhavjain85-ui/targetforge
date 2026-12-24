@@ -104,6 +104,44 @@ function SimilarityModeNote({ mode }) {
  * the retrospective behind the rest of it does not cover them, which is stated
  * here rather than left for a user to infer from its absence.
  */
+/**
+ * The fragment library's validation warning, shown BEFORE a screen is run.
+ *
+ * The detailed note under the results arrives after a user has already spent a
+ * screen and is reading a ranked table — the worst moment to learn the ranking
+ * has no demonstrated validity. Fragment screening is also where someone would
+ * most reasonably assume the tool knows something, so the warning goes where the
+ * library is chosen and is styled as a caution rather than as one hint among
+ * several.
+ *
+ * Figures come from fragmentEvidence.generated.json, built from the committed
+ * Task 22 retrospective. If that result is absent the asset build throws, so
+ * this cannot silently fall back to a vaguer claim.
+ */
+function FragmentValidationWarning({ libraryId }) {
+  if (libraryId !== "fragments") return null;
+  const r = fragmentEvidence.retrospective;
+  return (
+    <div className="library-warning" role="note">
+      <strong>Fragment ranking is not validated.</strong>{" "}
+      {r ? (
+        <>
+          Tested against {r.nPositives} fragments crystallised with {r.nTargets} of these
+          targets after {r.cutoff}, this ranking scored{" "}
+          {r.shippedRankingRocAuc.toFixed(4)} ROC-AUC against{" "}
+          {r.randomControlRocAuc.toFixed(4)} for a random control —{" "}
+          <strong>no better than chance</strong>, and no other ranker tested beat the
+          control either. The panel is small, so this shows fragment recovery has not
+          been demonstrated rather than that it cannot work.
+        </>
+      ) : (
+        <>No fragment-specific validation result is present in this build.</>
+      )}{" "}
+      Use this library to explore chemistry, not to decide what binds.
+    </div>
+  );
+}
+
 function FragmentModeNote({ mode }) {
   if (!mode || !mode.active) return null;
   const sim = fragmentEvidence.similarityOnFragments;
@@ -134,16 +172,6 @@ function FragmentModeNote({ mode }) {
       </div>
       <div className="muted">
         <strong>Not validated:</strong> {fragmentEvidence.validationGap}
-        {fragmentEvidence.retrospective ? (
-          <>
-            {" "}Measured on {fragmentEvidence.retrospective.nTargets} targets with{" "}
-            {fragmentEvidence.retrospective.nPositives} fragments crystallised after{" "}
-            {fragmentEvidence.retrospective.cutoff}: this ranking scored{" "}
-            {fragmentEvidence.retrospective.shippedRankingRocAuc.toFixed(4)} ROC-AUC against{" "}
-            {fragmentEvidence.retrospective.randomControlRocAuc.toFixed(4)} for a random
-            control.
-          </>
-        ) : null}
       </div>
     </div>
   );
@@ -210,6 +238,8 @@ export default function LibraryScreenPanel({
           </button>
         )}
       </div>
+
+      <FragmentValidationWarning libraryId={libraryId} />
 
       {selected && (
         <div className="hint">
